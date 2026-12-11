@@ -1,6 +1,6 @@
 <div align="center">
 
-<img width="1344" height="756" alt="image_ffc3f4e9" src="https://github.com/user-attachments/assets/0b056c3c-ca50-4be0-8ec5-1d2c6869ef26" />
+<img width="444" height="356" alt="image_ffc3f4e9" src="https://github.com/user-attachments/assets/0b056c3c-ca50-4be0-8ec5-1d2c6869ef26" />
 
 **Previsão impossivel: Preveja o que a pessoa irá digitar antes mesmo dela digitar 🔥**
 
