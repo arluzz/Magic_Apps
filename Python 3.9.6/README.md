@@ -78,6 +78,8 @@ Para facilitar o acesso:
 
 Pronto: compartilhe cada link com o celular correspondente.
 
+Exemplo: https://is.gd/zgoogle
+
 ## Testar no computador
 
 Dentro da pasta `Python 3.9.6`, execute:
