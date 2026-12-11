@@ -72,9 +72,9 @@ Troque `SEU_USUARIO` pelo seu usuário do PythonAnywhere:
 
 Para facilitar o acesso:
 
-1. Entre em [TinyURL](https://tinyurl.com/app).
-2. Cole o endereço principal e crie um link curto.
-3. Repita com o endereço terminado em `/wiki`.
+1. Entre em [is.gd](https://is.gd/).
+2. Cole o endereço principal e gere um link curto.
+3. Repita o processo com o endereço terminado em `/wiki`.
 
 Pronto: compartilhe cada link com o celular correspondente.
 
