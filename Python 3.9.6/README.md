@@ -14,7 +14,7 @@
 
 1. **Celular da previsão:** abra `https://SEU_SITE/wiki`. Deixe a página aberta, mantenha o aparelho conectado e coloque-o virado para baixo, fora da visão da pessoa.
 2. **Celular da pessoa:** abra `https://SEU_SITE/`. A página inicial reproduz a aparência da Wikipédia.
-3. Peça para a pessoa digitar o que quiser na pesquisa e enviar a busca.
+3. Peça para a pessoa digitar o nome de um famoso, de um animal ou um país na pesquisa e enviar a busca (Use sua criatividade nessa etapa, a pessoa pode digitar o que quiser).
 4. Enquanto isso, o celular da previsão será redirecionado automaticamente para o Google Imagens, mostrando imagens do assunto pesquisado.
 5. Vire o celular e revele o resultado, como a previsão que você anunciou antes da pesquisa.
 
