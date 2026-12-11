@@ -2,7 +2,7 @@
 
 # WIKIPEDIA PREVISÃO
 
-**Faça uma busca em um celular. Veja o resultado aparecer no outro.**
+**Previsão impossivel: Preveja o que a pessoa irá digitar antes mesmo de ela digitar 🔥**
 
 <img src="https://img.shields.io/badge/Python-3.9.6-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.9.6">
 <img src="https://img.shields.io/badge/Flask-App-000000?style=flat-square&logo=flask&logoColor=white" alt="Flask">
