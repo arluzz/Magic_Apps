@@ -18,13 +18,15 @@
 4. Enquanto isso, o celular da previsão será redirecionado automaticamente para o Google Imagens, mostrando imagens do assunto pesquisado.
 5. Vire o celular e revele o resultado, como a previsão que você anunciou antes da pesquisa.
 
-**Dica:** deixe a tela do celular da previsão ativa e não feche a aba `/wiki`. A tela fica branca antes da pessoa buscar, o impacto está em anunciar a previsão primeiro e só depois revelar que o outro aparelho já está mostrando o resultado escolhido pela pessoa.
+**Importante:** deixe a tela do celular da previsão ativa e não feche a aba `/wiki`. A tela fica branca até a pessoa buscar algo, o impacto está em anunciar a previsão primeiro (sem mostrar) e só depois revelar que o outro aparelho já está mostrando o resultado que foi digitado pela pessoa, uma previsão impossivel.
+
+⚠️ É necessário dois dispositivos para funcionar. Você pode fazer com os celulares dos espectadores, ou fazer com o seu e com o do espectador, caso seja uma só pessoa.
 
 Celular da "Vitima" - Aquilo que o espectador verá:
 
 [Wikipédia, a enciclopédia livre.webm](https://github.com/user-attachments/assets/d862c114-3902-459b-acae-ca8f3e46a0a3)
 
-Celular da Previsão - Aquilo que acontece por trás das câmeras (o espectador verá depois de ter buscado algo):
+Celular da Previsão - Aquilo que ocorre por trás das câmeras (o espectador verá somente depois de ter buscado algo):
 
 [127.0.0.1_5000_wiki.webm](https://github.com/user-attachments/assets/a1eafc60-06dd-41c4-8114-479227662e47)
 
