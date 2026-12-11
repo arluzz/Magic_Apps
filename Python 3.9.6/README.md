@@ -78,7 +78,7 @@ Para facilitar o acesso:
 
 Pronto: compartilhe cada link com o celular correspondente.
 
-Exemplo: is.gd/zgoogle
+Exemplo: [is.gd/zgoogle](https://is.gd/zgoogle)
 
 ## Testar no computador
 
