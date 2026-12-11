@@ -10,15 +10,15 @@
 
 </div>
 
-## Como usar
+## Como aplicar o Force
 
-1. No **celular 2**, abra seu site com `/wiki` no final e deixe a página aberta.
-2. No **celular 1**, abra a página principal do site.
-3. Anuncie sua previsão e peça para a pessoa pesquisar um assunto.
-4. O celular 2 abrirá o Google Imagens com o assunto pesquisado.
+1. **Celular da previsão:** abra `https://SEU_SITE/wiki`. Deixe a página aberta, mantenha o aparelho conectado e coloque-o virado para baixo, fora da visão da pessoa.
+2. **Celular da pessoa:** abra `https://SEU_SITE/`. A página inicial reproduz a aparência da Wikipédia.
+3. Peça para a pessoa digitar o que quiser na pesquisa e enviar a busca.
+4. Enquanto isso, o celular da previsão será redirecionado automaticamente para o Google Imagens, mostrando imagens do assunto pesquisado.
+5. Vire o celular e revele o resultado, como a previsão que você anunciou antes da pesquisa.
 
-Para repetir, abra novamente a página `/wiki` no celular 2.
-
+**Dica:** deixe a tela do celular da previsão ativa e não feche a aba `/wiki`. O impacto está em anunciar a previsão primeiro e só depois revelar que o outro aparelho já está mostrando o resultado escolhido pela pessoa.
 ## Hospedar no PythonAnywhere
 
 ### 1. Enviar o projeto
