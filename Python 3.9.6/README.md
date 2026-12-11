@@ -81,18 +81,3 @@ Para facilitar o acesso:
 Pronto: compartilhe cada link com o celular correspondente.
 
 Exemplo: <a href="https://is.gd/zgoogle" target="_blank" rel="noopener noreferrer">is.gd/zgoogle</a>
-
-## Testar no computador
-
-Dentro da pasta `Python 3.9.6`, execute:
-
-```bash
-pip install flask requests
-python wikipedia_force.py
-```
-
-Abra `http://127.0.0.1:5000/` e `http://127.0.0.1:5000/wiki` em duas abas.
-
----
-
-<sub>Use buscas simples e não insira informações pessoais. Os dois aparelhos precisam acessar o mesmo site.</sub>
