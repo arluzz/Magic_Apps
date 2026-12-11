@@ -1,63 +1,33 @@
 <div align="center">
 
-# ✨ Magic Apps
+# Magic Apps
 
-### Aplicativos mágicos, simples e gratuitos.
-
-Uma coleção de ferramentas desenvolvidas para facilitar o seu dia a dia. Escolha o aplicativo, hospede e comece a usar!
-
-![Python](https://img.shields.io/badge/Python-3.9.6-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![HTML](https://img.shields.io/badge/HTML-5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
-![CSS](https://img.shields.io/badge/CSS-3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
-![Gratuito](https://img.shields.io/badge/Aplicativos-Gratuitos-2ea44f?style=for-the-badge)
+*Aplicativos simples, úteis e gratuitos.*
 
 </div>
 
 ---
 
-## 🚀 Sobre o projeto
+Bem-vindo ao **Magic Apps**!
 
-O **Magic Apps** reúne aplicativos e ferramentas criados para oferecer soluções práticas, com uma experiência simples e acessível.
+Este repositório reúne aplicativos feitos para serem fáceis de usar. Na pasta **[Python 3.9.6](Python%203.9.6/)** estão todos os aplicativos mágicos. É só escolher o que deseja, hospedar e usar!
 
-Todos os aplicativos estão organizados na pasta **[`Python 3.9.6`](Python%203.9.6/)**.
+Tudo aqui é disponibilizado gratuitamente.
 
-> Basta acessar a pasta, escolher o aplicativo, hospedar e usar!
+### Algumas regras
 
-## 📂 Onde estão os aplicativos?
+- Os aplicativos são gratuitos.
+- Não é permitido modificar os aplicativos.
+- É proibido vender ou comercializar os aplicativos.
 
-**[📁 Abrir pasta Python 3.9.6](Python%203.9.6/)**
+### Especificações técnicas
 
-É nela que você encontrará os arquivos dos aplicativos mágicos e suas respectivas instruções.
-
-### Aplicativo disponível
-
-- **Wikipedia Force** — [Guia de instalação e uso](Python%203.9.6/README.md) · [Código-fonte](Python%203.9.6/wikipedia_force.py)
-
-## 🛠️ Tecnologias utilizadas
-
-| Tecnologia | Finalidade |
-| :--- | :--- |
-| **Python 3.9.6** | Lógica e funcionamento dos aplicativos |
-| **HTML** | Estrutura das interfaces |
-| **CSS** | Estilização das interfaces |
-
-## 📜 Regras de uso
-
-- ✅ Todos os aplicativos são **gratuitos**.
-- ✅ Você pode hospedar e utilizar os aplicativos.
-- 🚫 É proibido modificar os aplicativos para venda.
-- 🚫 É proibido vender ou comercializar qualquer aplicativo deste projeto.
-
-## 💜 Gratuito para todos
-
-O objetivo do **Magic Apps** é disponibilizar ferramentas úteis e acessíveis. Aproveite os aplicativos, hospede e utilize gratuitamente!
+- **Linguagens:** Python 3.9.6, HTML e CSS.
 
 ---
 
 <div align="center">
 
-**Desenvolvido por [@arluzz](https://github.com/arluzz)**
-
-<sub>Magic Apps · Ideias mágicas.</sub>
+Feito por [@arluzz](https://github.com/arluzz)
 
 </div>
