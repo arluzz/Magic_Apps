@@ -2,19 +2,23 @@
 
 # Magic Apps
 
-**Repositório em estruturação.**
+**Pequenos projetos e experiências com aplicativos.**
 
 </div>
 
-## Sobre
+## Projetos
 
-Este repositório está sendo organizado para projetos relacionados a aplicativos.
+### Wikipedia Force
 
-## Estrutura atual
+Demonstração de mentalismo digital feita com Flask e duas sessões em celulares: uma pessoa faz uma busca na página principal e outra página, aberta em outro aparelho, redireciona para o Google Imagens com o mesmo termo.
 
-- `README.md` — informações sobre o repositório.
-- `LICENSE` — licença MIT.
+- **Código:** [Python 3.9.6/wikipedia_force.py](Python%203.9.6/wikipedia_force.py)
+- **Guia rápido:** [Python 3.9.6/README.md](Python%203.9.6/README.md)
 
-## Status
+O guia explica como executar, publicar no PythonAnywhere e criar links curtos para os dois endereços.
 
-A documentação será atualizada quando houver projetos e funcionalidades efetivamente publicados neste repositório.
+> O efeito é uma demonstração de entretenimento: o termo é transmitido entre as páginas pelo servidor; não é uma previsão real.
+
+## Licença
+
+Consulte o arquivo [LICENSE](LICENSE).
