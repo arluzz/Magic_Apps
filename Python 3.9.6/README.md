@@ -78,6 +78,7 @@ Para facilitar o acesso:
 2. Cole o endereço principal e gere um link curto.
 3. Repita o processo com o endereço terminado em `/wiki`.
 
-Pronto: compartilhe cada link com o celular correspondente.
+No que isso ajuda?
+> Encurtar o link torna mais fácil acessar o site, memorizar a URL e navegar com mais rapidez. É essencial encurtar o link.
 
 Exemplo: <a href="https://is.gd/zgoogle" target="_blank" rel="noopener noreferrer">is.gd/zgoogle</a>
