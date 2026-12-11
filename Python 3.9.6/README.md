@@ -72,7 +72,7 @@ path = "/home/SEU_USUARIO/Magic_Apps/Python 3.9.6"
 if path not in sys.path:
     sys.path.insert(0, path)
 
-from wikipedia_previsao import app as application
+from wikipedia_force import app as application
 ```
 
 Salve e clique em **Reload** na aba Web.
@@ -102,7 +102,7 @@ Dentro da pasta `Python 3.9.6`, execute:
 
 ```bash
 pip install flask requests
-python wikipedia_previsao.py
+python wikipedia_force.py
 ```
 
 Abra `http://127.0.0.1:5000/` e `http://127.0.0.1:5000/wiki` em duas abas.
