@@ -40,52 +40,24 @@ Celular da Previsão - Aquilo que acontece por trás das câmeras (o espectador 
 
 ## Hospedar no PythonAnywhere
 
-### 1. Enviar o projeto
+1. **Baixe o código:** abra o arquivo [`wikipedia_force.py`](wikipedia_force.py) e baixe-o para o seu computador.
 
-Acesse [PythonAnywhere](https://www.pythonanywhere.com/), abra **Consoles → Bash** e execute:
+2. **Crie sua conta:** acesse [PythonAnywhere](https://www.pythonanywhere.com/) e crie uma conta gratuita.
 
-```bash
-git clone https://github.com/arluzz/Magic_Apps.git
-```
+3. **Crie o aplicativo:** entre na aba **Web**, clique em **Add a new web app** e escolha **Flask**. Selecione **Python 3.9.6** ou outra versão compatível disponível anterior ao Python 3.9.
 
-### 2. Instalar os pacotes
-
-Ainda no Bash Console:
-
-```bash
-mkvirtualenv --python=/usr/bin/python3.9 magicapps-env
-pip install flask requests
-```
-
-### 3. Criar o site
-
-Na aba **Web**:
-
-1. Clique em **Add a new web app**.
-2. Escolha **Manual Configuration** e **Python 3.9.6**.
-3. Em **Virtualenv**, informe:
-
-```text
-/home/SEU_USUARIO/.virtualenvs/magicapps-env
-```
-
-Troque `SEU_USUARIO` pelo seu nome de usuário do PythonAnywhere.
-
-### 4. Configurar o WSGI
-
-Na mesma aba **Web**, abra o arquivo WSGI. Apague o conteúdo de exemplo e cole:
+4. **Prepare o código para a hospedagem:** abra o arquivo `wikipedia_force.py` que você baixou e remova este trecho do final:
 
 ```python
-import sys
-
-path = "/home/SEU_USUARIO/Magic_Apps/Python 3.9.6"
-if path not in sys.path:
-    sys.path.insert(0, path)
-
-from wikipedia_force import app as application
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000, debug=False, threaded=True)
 ```
 
-Salve e clique em **Reload** na aba Web.
+5. **Abra o arquivo do aplicativo:** volte ao **Dashboard** do PythonAnywhere e abra o arquivo `/home/seuusuario/mysite/app.py` na área **Files**. Substitua o conteúdo dele pelo código de `wikipedia_force.py` — já sem o trecho removido — e salve.
+
+6. **Recarregue o aplicativo:** volte à aba **Web** e clique no botão **Reload**.
+
+Pronto! Seu aplicativo estará hospedado e pronto para usar.
 
 ## Seus endereços
 
