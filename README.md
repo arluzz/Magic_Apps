@@ -45,7 +45,7 @@ Todos os aplicativos estão organizados na pasta **[`Python 3.9.6`](Python%203.9
 
 - ✅ Todos os aplicativos são **gratuitos**.
 - ✅ Você pode hospedar e utilizar os aplicativos.
-- 🚫 É proibido modificar os aplicativos.
+- 🚫 É proibido modificar os aplicativos para venda.
 - 🚫 É proibido vender ou comercializar qualquer aplicativo deste projeto.
 
 ## 💜 Gratuito para todos
@@ -58,6 +58,6 @@ O objetivo do **Magic Apps** é disponibilizar ferramentas úteis e acessíveis.
 
 **Desenvolvido por [@arluzz](https://github.com/arluzz)**
 
-<sub>Magic Apps · Ferramentas simples. Ideias mágicas.</sub>
+<sub>Magic Apps · Ideias mágicas.</sub>
 
 </div>
