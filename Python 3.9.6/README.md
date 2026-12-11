@@ -78,7 +78,7 @@ Para facilitar o acesso:
 
 Pronto: compartilhe cada link com o celular correspondente.
 
-Exemplo: [is.gd/zgoogle](https://is.gd/zgoogle)
+Exemplo: <a href="https://is.gd/zgoogle" target="_blank" rel="noopener noreferrer">is.gd/zgoogle</a>
 
 ## Testar no computador
 
