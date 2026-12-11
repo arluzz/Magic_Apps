@@ -126,6 +126,8 @@ Abra `http://127.0.0.1:5000/` para a página principal e `http://127.0.0.1:5000/
 - Abra `/wiki` no celular 2 **antes** de fazer a busca no celular 1 e mantenha a página ativa.
 - O aplicativo compartilha a busca mais recente entre as sessões. Faça uma demonstração por vez.
 - O termo pesquisado fica disponível pela rota `/api/last` enquanto estiver no estado em memória do aplicativo. Não use pesquisas pessoais, sensíveis ou privadas.
+- Esta versão guarda o estado em memória. Ela foi pensada para **um único worker**: contas gratuitas do PythonAnywhere têm um worker; em contas com vários workers, cada processo pode manter uma cópia diferente do estado, e o efeito pode falhar. Para vários workers, seria necessário adaptar o código para usar armazenamento compartilhado.
+- Em contas gratuitas, o acesso de saída do servidor é limitado a uma lista de domínios permitidos. Como as sugestões consultam `pt.wikipedia.org`, elas podem falhar caso esse domínio não esteja liberado. Se isso acontecer, verifique a lista de permissões do PythonAnywhere; a busca digitada e enviada com Enter ainda aciona a comunicação do efeito.
 - Para repetir a demonstração depois que o celular 2 for redirecionado, recarregue o aplicativo na aba **Web** do PythonAnywhere e abra novamente `/wiki` antes da próxima busca.
 - Use como brincadeira de mágica com participantes; explique o mecanismo depois. Não apresente como previsão real.
 
@@ -133,6 +135,8 @@ Abra `http://127.0.0.1:5000/` para a página principal e `http://127.0.0.1:5000/
 
 - [PythonAnywhere — configuração de aplicações Flask](https://help.pythonanywhere.com/pages/Flask/)
 - [PythonAnywhere — versões de Python disponíveis](https://help.pythonanywhere.com/pages/PythonVersions/)
+- [PythonAnywhere — estado global e múltiplos workers](https://help.pythonanywhere.com/pages/GlobalStateAndWebApps/)
+- [PythonAnywhere — restrições de acesso externo em contas gratuitas](https://help.pythonanywhere.com/pages/403ForbiddenError/)
 - [TinyURL — como criar um link curto](https://tinyurl.com/blog/how-create-tinyurl-link/)
 
 ---
