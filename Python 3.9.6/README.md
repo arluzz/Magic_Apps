@@ -24,7 +24,7 @@ Celular da "Vitima" - Aquilo que o espectador verá:
 
 [Wikipédia, a enciclopédia livre.webm](https://github.com/user-attachments/assets/d862c114-3902-459b-acae-ca8f3e46a0a3)
 
-Celular da Previsão - Aquilo que você verá:
+Celular da Previsão - Aquilo que acontece por trás das câmeras (o espectador verá depois de ter buscado algo):
 
 [127.0.0.1_5000_wiki.webm](https://github.com/user-attachments/assets/a1eafc60-06dd-41c4-8114-479227662e47)
 
