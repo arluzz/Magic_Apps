@@ -28,9 +28,15 @@ Celular da Previsão - Aquilo que acontece por trás das câmeras (o espectador 
 
 [127.0.0.1_5000_wiki.webm](https://github.com/user-attachments/assets/a1eafc60-06dd-41c4-8114-479227662e47)
 
-# Apresentação
+## Apresentação
 
-https://youtu.be/FSgRsjt4fdM?t=21
+<div align="center">
+
+[![Assistir à apresentação no YouTube](https://img.youtube.com/vi/FSgRsjt4fdM/hqdefault.jpg)](https://youtu.be/FSgRsjt4fdM?t=21)
+
+*Clique na miniatura para assistir à apresentação.*
+
+</div>
 
 ## Hospedar no PythonAnywhere
 
