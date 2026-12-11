@@ -30,7 +30,7 @@ Celular da Previsão - Aquilo que acontece por trás das câmeras (o espectador 
 
 # Apresentação
 
-<iframe width="1490" height="498" src="https://www.youtube.com/embed/FSgRsjt4fdM" title="Hacked by Appmazing - Magic App Review" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+https://youtu.be/FSgRsjt4fdM?t=21
 
 ## Hospedar no PythonAnywhere
 
