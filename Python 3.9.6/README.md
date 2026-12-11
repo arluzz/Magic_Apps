@@ -1,6 +1,6 @@
 <div align="center">
 
-# WIKIPEDIA FORCE
+# WIKIPEDIA PREVISÃO
 
 **Faça uma busca em um celular. Veja o resultado aparecer no outro.**
 
@@ -10,7 +10,7 @@
 
 </div>
 
-## Como aplicar o Force
+## Como fazer a previsão
 
 1. **Celular da previsão:** abra `https://SEU_SITE/wiki`. Deixe a página aberta, mantenha o aparelho conectado e coloque-o virado para baixo, fora da visão da pessoa.
 2. **Celular da pessoa:** abra `https://SEU_SITE/`. A página inicial reproduz a aparência da Wikipédia.
@@ -72,7 +72,7 @@ path = "/home/SEU_USUARIO/Magic_Apps/Python 3.9.6"
 if path not in sys.path:
     sys.path.insert(0, path)
 
-from wikipedia_force import app as application
+from wikipedia_previsao import app as application
 ```
 
 Salve e clique em **Reload** na aba Web.
@@ -102,7 +102,7 @@ Dentro da pasta `Python 3.9.6`, execute:
 
 ```bash
 pip install flask requests
-python wikipedia_force.py
+python wikipedia_previsao.py
 ```
 
 Abra `http://127.0.0.1:5000/` e `http://127.0.0.1:5000/wiki` em duas abas.
