@@ -187,8 +187,8 @@ PAGE = r'''<!doctype html>
 html,body{width:100%;height:100%;margin:0;overflow:hidden}
 body{
   background:
-    radial-gradient(ellipse at 50% 48%,rgba(36,105,67,.65) 0%,rgba(16,65,41,.8) 48%,transparent 78%),
-    radial-gradient(ellipse at 50% 50%,#15452e 0%,#082318 72%,#04140d 100%);
+    radial-gradient(ellipse at 50% 48%,rgba(12,36,24,.42) 0%,rgba(4,14,9,.84) 52%,transparent 82%),
+    radial-gradient(ellipse at 50% 50%,#07110b 0%,#030805 72%,#010302 100%);
   font-family:Georgia,"Times New Roman",serif;
   -webkit-tap-highlight-color:transparent;
   user-select:none;
@@ -198,8 +198,13 @@ body{
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
   grid-template-rows:repeat(4,minmax(0,1fr));
   gap:clamp(7px,1.6vw,22px);
-  padding:clamp(10px,2vw,28px);
+  padding:54px clamp(10px,2vw,28px) 16px;
   place-items:center;overflow:hidden;touch-action:none;
+}
+#pageTitle{
+  position:fixed;z-index:5;top:18px;left:50%;transform:translateX(-50%);
+  color:rgba(224,235,226,.58);font:500 11px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;
+  letter-spacing:.2em;text-transform:uppercase;white-space:nowrap;pointer-events:none;
 }
 .playing-card{
   position:relative;display:block;width:min(100%,16.5vh);aspect-ratio:5/7;
@@ -224,22 +229,22 @@ body{
   box-shadow:0 9px 24px rgba(0,0,0,.34),0 2px 5px rgba(0,0,0,.24);
 }
 .back{
-  padding:6px;border:1px solid rgba(255,255,255,.82);
-  background:linear-gradient(145deg,#f1f0e6,#c6d2c7);
+  padding:6px;border:1px solid rgba(166,190,171,.38);
+  background:linear-gradient(145deg,#111a14,#050906);
 }
 .back-pattern{
   position:relative;display:grid;place-items:center;width:100%;height:100%;
-  overflow:hidden;border:2px solid #24533b;border-radius:6px;
+  overflow:hidden;border:2px solid #1b3827;border-radius:6px;
   background:
-    repeating-linear-gradient(45deg,rgba(30,80,54,.93) 0 3px,rgba(53,112,75,.96) 3px 6px),
-    #24583d;
+    repeating-linear-gradient(45deg,rgba(12,39,24,.96) 0 3px,rgba(21,55,34,.98) 3px 6px),
+    #07150c;
 }
 .back-pattern:before,.back-pattern:after{
-  content:"";position:absolute;width:62%;height:62%;border:2px solid rgba(231,248,232,.8);
+  content:"";position:absolute;width:62%;height:62%;border:2px solid rgba(145,177,151,.44);
   transform:rotate(45deg);border-radius:4px;
 }
-.back-pattern:after{width:38%;height:38%;border-color:rgba(231,248,232,.52)}
-.back-mark{width:18%;height:18%;background:#e9f2e8;transform:rotate(45deg);border:3px solid #24533b;z-index:1}
+.back-pattern:after{width:38%;height:38%;border-color:rgba(145,177,151,.28)}
+.back-mark{width:18%;height:18%;background:#819987;transform:rotate(45deg);border:3px solid #1b3827;z-index:1}
 .front{
   transform:rotateY(180deg);padding:7px;color:var(--ink);
   border:1px solid #f5f1e6;background:linear-gradient(145deg,#fffefa,#e9e9df);
@@ -256,7 +261,7 @@ body{
   font-size:clamp(34px,4.5vw,58px);font-family:Georgia,serif;
 }
 @media(max-width:600px){
-  #spread{gap:8px;padding:10px}
+  #spread{gap:8px;padding:48px 10px 10px}
   .playing-card{width:min(100%,13.8vh);border-radius:7px}
   .face,.inner{border-radius:7px}
   .back{padding:4px}
@@ -295,6 +300,7 @@ body{
 </style>
 </head>
 <body>
+<div id="pageTitle">Gerador de cartas aleatórias</div>
 <main id="spread" aria-label="Cartas"></main>
 <div id="settingsModal" hidden>
   <section class="settings-panel" role="dialog" aria-modal="true" aria-label="Configurações">
@@ -370,16 +376,10 @@ async function postJSON(url,body){
 }
 
 async function chooseCard(slot){
-  if(busy)return;
+  if(busy||picks.length>=4)return;
   busy=true;
   let el=spread.querySelector('[data-slot="'+slot+'"]');
   try{
-    if(picks.length>=4){
-      await postJSON('/api/new-round',{});
-      picks=[];
-      createBoard();
-      el=spread.querySelector('[data-slot="'+slot+'"]');
-    }
     if(!el||el.disabled){busy=false;return;}
     el.disabled=true;
     const data=await postJSON('/api/choose',{slot:slot});
@@ -391,6 +391,11 @@ async function chooseCard(slot){
       el.classList.add('revealed');
     });
     el.setAttribute('aria-label',String(card.rank)+' '+String(card.suit));
+    if(picks.length===4){
+      spread.querySelectorAll('.playing-card').forEach(function(otherCard){
+        otherCard.disabled=true;
+      });
+    }
   }catch(error){
     if(el)el.disabled=false;
     console.error(error);
