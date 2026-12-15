@@ -32,6 +32,8 @@ COOKIE_NAME = "quarta_carta_state"
 COOKIE_TTL_SECONDS = 300  # 5 minutos
 MAX_RANDOM_ATTEMPTS = 999
 
+# Imagens de baralho usadas: AustinGabriel/Public-Domain-and-CC0-Playing-Cards (licença CC0).
+
 serializer = URLSafeTimedSerializer(app.config["SECRET_KEY"], salt="quarta-carta-force-v1")
 
 SUITS = [
@@ -69,7 +71,7 @@ def clean_state(raw):
         if isinstance(raw_picks, list):
             safe_picks = []
             used_slots = set()
-            for item in raw_picks[:4]:
+            for item in raw_picks[:16]:
                 if not isinstance(item, dict):
                     continue
                 slot = int(item.get("slot", -1))
@@ -195,11 +197,7 @@ body{
 }
 #spread{
   position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-  grid-template-rows:repeat(4,minmax(0,1fr));
-  gap:clamp(7px,1.6vw,22px);
-  padding:54px clamp(10px,2vw,28px) 16px;
-  place-items:center;overflow:hidden;touch-action:none;
+  overflow:hidden;touch-action:none;
 }
 #pageTitle{
   position:fixed;z-index:5;top:18px;left:50%;transform:translateX(-50%);
@@ -207,13 +205,21 @@ body{
   letter-spacing:.2em;text-transform:uppercase;white-space:nowrap;pointer-events:none;
 }
 .playing-card{
-  position:relative;display:block;width:min(100%,16.5vh);aspect-ratio:5/7;
-  padding:0;border:0;border-radius:10px;background:transparent;
+  position:absolute;display:block;left:var(--x);top:var(--y);
+  width:clamp(66px,7.5vw,112px);aspect-ratio:5/7;
+  padding:0;border:0;border-radius:9px;background:transparent;
   appearance:none;-webkit-appearance:none;outline:none;cursor:pointer;
-  perspective:1100px;transform:rotate(var(--tilt,0deg));
-  transform-style:preserve-3d;isolation:isolate;
+  perspective:1200px;
+  transform:translate(-50%,-50%) rotate(var(--tilt,0deg)) scale(var(--scale,1));
+  transform-origin:center;transform-style:preserve-3d;isolation:isolate;
+  z-index:var(--z,1);
+  transition:filter .16s ease,transform .16s ease;
 }
 .playing-card:focus-visible{outline:2px solid rgba(227,255,236,.9);outline-offset:5px}
+.playing-card:hover:not(:disabled){
+  z-index:60;filter:drop-shadow(0 14px 18px rgba(0,0,0,.58));
+  transform:translate(-50%,-50%) rotate(var(--tilt,0deg)) scale(calc(var(--scale,1) + .08));
+}
 .playing-card:disabled{opacity:1;cursor:default}
 .inner{
   position:absolute;inset:0;width:100%;height:100%;border-radius:10px;
@@ -229,28 +235,17 @@ body{
   box-shadow:0 9px 24px rgba(0,0,0,.34),0 2px 5px rgba(0,0,0,.24);
 }
 .back{
-  padding:6px;border:1px solid rgba(166,190,171,.38);
-  background:linear-gradient(145deg,#111a14,#050906);
+  padding:0;border:1px solid rgba(255,255,255,.78);
+  background:#173c6b;
 }
-.back-pattern{
-  position:relative;display:grid;place-items:center;width:100%;height:100%;
-  overflow:hidden;border:2px solid #1b3827;border-radius:6px;
-  background:
-    repeating-linear-gradient(45deg,rgba(12,39,24,.96) 0 3px,rgba(21,55,34,.98) 3px 6px),
-    #07150c;
+.face-image{
+  display:block;width:100%;height:100%;object-fit:fill;
+  border-radius:8px;pointer-events:none;-webkit-user-drag:none;
 }
-.back-pattern:before,.back-pattern:after{
-  content:"";position:absolute;width:62%;height:62%;border:2px solid rgba(145,177,151,.44);
-  transform:rotate(45deg);border-radius:4px;
-}
-.back-pattern:after{width:38%;height:38%;border-color:rgba(145,177,151,.28)}
-.back-mark{width:18%;height:18%;background:#819987;transform:rotate(45deg);border:3px solid #1b3827;z-index:1}
 .front{
   transform:rotateY(180deg);padding:0;color:var(--ink);
-  border:1px solid #f5f1e6;background:linear-gradient(145deg,#fffefa,#e9e9df);
+  border:1px solid #d8d2c5;background:#fffdf5;
 }
-.card-art{display:block;width:100%;height:100%;border-radius:9px}
-.court-art{background:#fffdf5}
 .front.red{color:#c52e43}
 .corner{
   position:absolute;top:6px;left:7px;display:flex;flex-direction:column;
@@ -324,126 +319,25 @@ let rightSwipes=0;
 let pointerStart=null;
 let swallowClick=false;
 
-const SUIT_PATHS = {
-  '♥':'M50 91 C39 79 7 54 7 30 C7 10 32 3 50 24 C68 3 93 10 93 30 C93 54 61 79 50 91 Z',
-  '♦':'M50 4 L94 50 L50 96 L6 50 Z',
-  '♠':'M50 5 C39 22 8 43 8 61 C8 80 28 87 43 72 C41 84 35 92 26 96 L74 96 C65 92 59 84 57 72 C72 87 92 80 92 61 C92 43 61 22 50 5 Z',
-  '♣':'M50 5 C35 5 25 19 30 33 C15 27 4 39 7 53 C10 68 26 72 39 62 C39 76 34 89 25 96 L75 96 C66 89 61 76 61 62 C74 72 90 68 93 53 C96 39 85 27 70 33 C75 19 65 5 50 5 Z'
-};
+const FRONT_BASE='https://raw.githubusercontent.com/AustinGabriel/Public-Domain-and-CC0-Playing-Cards/main/svg%20cards/card%20fronts/';
+const BACK_IMAGE='https://raw.githubusercontent.com/AustinGabriel/Public-Domain-and-CC0-Playing-Cards/main/svg%20cards/card%20backs/card%20back%20blue.svg';
+const SUIT_FOLDER={'♠':'spades','♥':'hearts','♦':'diamonds','♣':'clubs'};
+const RANK_FILE={'A':'ace','J':'jack','Q':'queen','K':'king'};
 
-function suitShape(suit,x,y,size,color,rotation){
-  const path=SUIT_PATHS[suit]||SUIT_PATHS['♠'];
-  return '<g transform="translate('+x+' '+y+') rotate('+(rotation||0)+') scale('+(size/100)+') translate(-50 -50)" fill="'+color+'"><path d="'+path+'"/></g>';
-}
-
-function cardFrame(rank,suit,color){
-  const index='<g fill="'+color+'" font-family="Georgia,serif" font-weight="bold" text-anchor="middle">'+
-    '<text x="20" y="31" font-size="24">'+rank+'</text></g>'+
-    suitShape(suit,20,48,17,color,0);
-  return '<rect x="1.5" y="1.5" width="197" height="277" rx="9" fill="#fffdf5" stroke="#b8ad98" stroke-width="2"/>'+
-    '<rect x="7" y="7" width="186" height="266" rx="6" fill="none" stroke="#d8cdb9" stroke-width="1"/>'+
-    '<path d="M13 81 V13 H81 M119 13 H187 V81 M13 199 V267 H81 M119 267 H187 V199" fill="none" stroke="#d7cbb5" stroke-width="1"/>'+
-    '<g>'+index+'</g>'+
-    '<g transform="translate(200 280) rotate(180)">'+index+'</g>';
-}
-
-function pipCard(rank,suit,color){
-  const positions={
-    '2':[[100,65],[100,215]],
-    '3':[[100,48],[100,140],[100,232]],
-    '4':[[62,62],[138,62],[62,218],[138,218]],
-    '5':[[62,62],[138,62],[100,140],[62,218],[138,218]],
-    '6':[[62,48],[138,48],[62,140],[138,140],[62,232],[138,232]],
-    '7':[[62,43],[138,43],[100,91],[62,140],[138,140],[62,237],[138,237]],
-    '8':[[62,43],[138,43],[62,91],[138,91],[62,189],[138,189],[62,237],[138,237]],
-    '9':[[62,43],[138,43],[62,91],[138,91],[100,140],[62,189],[138,189],[62,237],[138,237]],
-    '10':[[62,37],[138,37],[62,86],[138,86],[62,140],[138,140],[62,194],[138,194],[62,243],[138,243]]
-  };
-  let marks='';
-  if(rank==='A'){
-    marks=suitShape(suit,100,140,76,color,0)+
-      '<circle cx="100" cy="140" r="46" fill="none" stroke="'+color+'" stroke-width="1.5" opacity=".4"/>'+
-      '<circle cx="100" cy="140" r="51" fill="none" stroke="'+color+'" stroke-width=".8" opacity=".3"/>';
-  }else{
-    const pts=positions[rank]||positions['2'];
-    const size=rank==='10'?27:(rank>='7'?31:35);
-    marks=pts.map(function(p){
-      const turn=p[1]>140?180:0;
-      return suitShape(suit,p[0],p[1],size,color,turn);
-    }).join('');
-  }
-  return '<svg class="card-art" viewBox="0 0 200 280" role="img" aria-label="'+rank+' de '+suit+'" xmlns="http://www.w3.org/2000/svg">'+
-    cardFrame(rank,suit,color)+marks+'</svg>';
-}
-
-function courtHalf(rank,suit,color){
-  const gold='#bd9b55',skin='#e7bf91',hair='#4b3024',robe=rank==='Q'?'#7d2d43':(rank==='K'?'#254a3b':'#29466a');
-  let headwear='';
-  if(rank==='K'){
-    headwear='<path d="M73 53 L68 27 L86 39 L100 14 L114 39 L132 27 L127 53 Z" fill="'+gold+'" stroke="#6b512d" stroke-width="2"/>'+
-      '<path d="M76 48 H124" stroke="#fff0b6" stroke-width="3"/>'+
-      '<circle cx="100" cy="24" r="4" fill="#9c3340"/><circle cx="82" cy="36" r="3" fill="#285e83"/><circle cx="118" cy="36" r="3" fill="#285e83"/>';
-  }else if(rank==='Q'){
-    headwear='<path d="M74 52 Q70 24 88 33 Q100 8 112 33 Q130 24 126 52 Z" fill="'+gold+'" stroke="#6b512d" stroke-width="2"/>'+
-      '<path d="M78 48 Q100 38 122 48" fill="none" stroke="#fff0b6" stroke-width="3"/>'+
-      '<circle cx="100" cy="23" r="5" fill="#9c3340"/><circle cx="83" cy="35" r="3" fill="#285e83"/><circle cx="117" cy="35" r="3" fill="#285e83"/>';
-  }else{
-    headwear='<path d="M81 48 Q65 22 83 11 Q91 25 101 7 Q117 20 119 10 Q134 30 119 50 Z" fill="#d8d4bd" stroke="'+color+'" stroke-width="2"/>'+
-      '<path d="M76 48 Q100 39 124 48 L121 56 H79 Z" fill="'+gold+'" stroke="#6b512d" stroke-width="2"/>'+
-      '<circle cx="100" cy="45" r="4" fill="#9c3340"/>';
-  }
-  const beard=rank==='K'
-    ?'<path d="M80 84 Q100 111 120 84 L116 105 Q100 125 84 105 Z" fill="'+hair+'" stroke="#2b1b16" stroke-width="1.5"/><path d="M91 99 Q100 107 109 99" fill="none" stroke="#d5b08d" stroke-width="2"/>'
-    :'';
-  return '<g stroke-linejoin="round" stroke-linecap="round">'+
-    '<path d="M28 137 Q39 105 69 104 L82 112 H118 L131 104 Q161 105 172 137 Z" fill="'+robe+'" stroke="'+color+'" stroke-width="2"/>'+
-    '<path d="M70 107 L100 135 L130 107 L119 138 H81 Z" fill="#f1e7ce" stroke="'+gold+'" stroke-width="1.6"/>'+
-    '<path d="M80 119 L100 135 L120 119 L113 138 H87 Z" fill="'+color+'" opacity=".92"/>'+
-    '<path d="M70 105 Q57 81 69 57 Q75 42 100 42 Q125 42 131 57 Q143 81 130 105 Q120 119 100 122 Q80 119 70 105 Z" fill="'+hair+'" stroke="#2b1b16" stroke-width="2"/>'+
-    '<ellipse cx="100" cy="78" rx="21" ry="27" fill="'+skin+'" stroke="#916d51" stroke-width="1.5"/>'+
-    '<path d="M79 73 Q80 48 100 48 Q122 48 121 73 Q112 62 105 61 Q94 68 85 62 Z" fill="'+hair+'"/>'+
-    '<path d="M88 77 Q93 73 97 77 M103 77 Q108 73 112 77" fill="none" stroke="#4b3024" stroke-width="2"/>'+
-    '<circle cx="93" cy="80" r="1.7" fill="#29231e"/><circle cx="107" cy="80" r="1.7" fill="#29231e"/>'+
-    '<path d="M100 81 L97 91 L102 92 M93 99 Q100 103 107 99" fill="none" stroke="#916d51" stroke-width="1.5"/>'+
-    beard+
-    headwear+
-    '<path d="M70 108 Q59 115 48 133 M130 108 Q141 115 152 133" fill="none" stroke="'+gold+'" stroke-width="4"/>'+
-    '<path d="M85 117 L100 133 L115 117" fill="none" stroke="#fff0b6" stroke-width="2"/>'+
-    '<circle cx="100" cy="125" r="8" fill="'+gold+'" stroke="#765a2f" stroke-width="1.5"/>'+
-    suitShape(suit,100,125,12,'#fff4dc',0)+
-    '<path d="M39 135 Q54 126 67 136 M161 135 Q146 126 133 136" fill="none" stroke="#d5bd83" stroke-width="2"/>'+
-    '<path d="M55 114 L62 105 M145 114 L138 105" stroke="#fff0b6" stroke-width="2"/>'+
-    '<path d="M75 53 Q65 75 73 97 M125 53 Q135 75 127 97" fill="none" stroke="'+gold+'" stroke-width="1.5"/>'+
-    '<circle cx="76" cy="95" r="2.5" fill="'+gold+'"/><circle cx="124" cy="95" r="2.5" fill="'+gold+'"/>'+
-    '</g>';
-}
-
-function courtCard(rank,suit,color){
-  const portrait=courtHalf(rank,suit,color);
-  const ornament='<path d="M100 16 L104 23 L112 25 L104 28 L100 36 L96 28 L88 25 L96 23 Z" fill="#c2a265"/>'+
-    '<path d="M100 244 L104 251 L112 253 L104 256 L100 264 L96 256 L88 253 L96 251 Z" fill="#c2a265"/>';
-  return '<svg class="card-art court-art" viewBox="0 0 200 280" role="img" aria-label="'+rank+' de '+suit+'" xmlns="http://www.w3.org/2000/svg">'+
-    cardFrame(rank,suit,color)+
-    '<rect x="25" y="14" width="150" height="252" rx="6" fill="none" stroke="#c6b78f" stroke-width="1"/>'+
-    ornament+
-    '<g>'+portrait+'</g>'+
-    '<g transform="translate(0 280) scale(1 -1)">'+portrait+'</g>'+
-    '<path d="M22 140 H178" stroke="#b6a37a" stroke-width="1" opacity=".7"/>'+
-    '<circle cx="22" cy="140" r="3" fill="#b6a37a"/><circle cx="178" cy="140" r="3" fill="#b6a37a"/>'+
-    '</svg>';
+function frontImageUrl(card){
+  const suit=SUIT_FOLDER[card.suit]||'spades';
+  const rank=RANK_FILE[String(card.rank)]||String(card.rank);
+  const filename=encodeURIComponent(rank+' of '+suit+'.svg');
+  return FRONT_BASE+suit+'/'+filename;
 }
 
 function cardMarkup(card){
-  const rank=String(card.rank);
-  const suit=String(card.suit);
-  const color=card.color==='red'?'#b5263b':'#202b29';
-  const red=card.color==='red'?' red':'';
-  const artwork=(rank==='J'||rank==='Q'||rank==='K')
-    ?courtCard(rank,suit,color)
-    :pipCard(rank,suit,color);
+  const front=frontImageUrl(card);
+  const label=String(card.rank)+' de '+String(card.suit_name||'');
   return '<div class="inner">'+
-    '<div class="face back"><div class="back-pattern"><i class="back-mark"></i></div></div>'+
-    '<div class="face front'+red+'">'+artwork+'</div></div>';
+    '<div class="face back"><img class="face-image" src="'+BACK_IMAGE+'" alt="" draggable="false"></div>'+
+    '<div class="face front"><img class="face-image" src="'+front+'" alt="'+label+'" draggable="false"></div>'+
+  '</div>';
 }
 
 function restorePicks(){
@@ -459,14 +353,32 @@ function restorePicks(){
 
 function createBoard(){
   spread.innerHTML='';
+  const anchors=[];
+  const columns=[12,37,63,88];
+  const rows=[13,38,63,88];
+  rows.forEach(function(y){
+    columns.forEach(function(x){anchors.push({x:x,y:y});});
+  });
+  for(let i=anchors.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    const temp=anchors[i];anchors[i]=anchors[j];anchors[j]=temp;
+  }
+
   for(let slot=0;slot<16;slot++){
+    const anchor=anchors[slot];
     const el=document.createElement('button');
     el.type='button';
     el.className='playing-card';
     el.dataset.slot=String(slot);
     el.setAttribute('aria-label','Carta');
-    el.style.setProperty('--tilt',(Math.random()*8-4).toFixed(2)+'deg');
-    el.innerHTML=cardMarkup({rank:'A',suit:'♠',color:'black'});
+    el.style.setProperty('--x',(anchor.x+(Math.random()*7-3.5)).toFixed(2)+'%');
+    el.style.setProperty('--y',(anchor.y+(Math.random()*6-3)).toFixed(2)+'%');
+    el.style.setProperty('--tilt',(Math.random()*34-17).toFixed(2)+'deg');
+    el.style.setProperty('--scale',(0.90+Math.random()*0.16).toFixed(2));
+    el.style.setProperty('--z',String(1+Math.floor(Math.random()*16)));
+    el.innerHTML='<div class="inner">'+
+      '<div class="face back"><img class="face-image" src="'+BACK_IMAGE+'" alt="" draggable="false"></div>'+
+      '<div class="face front"></div></div>';
     el.addEventListener('click',function(){chooseCard(slot);});
     spread.appendChild(el);
   }
@@ -487,7 +399,7 @@ async function postJSON(url,body){
 }
 
 async function chooseCard(slot){
-  if(busy||picks.length>=4)return;
+  if(busy||picks.length>=16)return;
   busy=true;
   let el=spread.querySelector('[data-slot="'+slot+'"]');
   try{
@@ -609,13 +521,14 @@ def choose():
 
     if slot < 0 or slot >= 16:
         return json_response({"ok": False, "error": "Carta inválida."}, state, 400)
-    if len(state["picks"]) >= 4:
-        return json_response({"ok": False, "error": "Esta sequência já foi concluída."}, state, 409)
+    if len(state["picks"]) >= 16:
+        return json_response({"ok": False, "error": "Todas as cartas já foram escolhidas."}, state, 409)
     if any(item["slot"] == slot for item in state["picks"]):
         return json_response({"ok": False, "error": "Você já escolheu essa carta."}, state, 409)
 
     excluded = [item["rank"] + item["suit"] for item in state["picks"]]
-    is_fourth_choice = len(state["picks"]) == 3
+    pick_in_group = len(state["picks"]) % 4
+    is_fourth_choice = pick_in_group == 3
     cooldown_active = state["forced_until"] > int(time.time())
     should_force = (
         is_fourth_choice
@@ -637,8 +550,10 @@ def choose():
     card["slot"] = slot
     state["picks"].append(card)
 
-    if len(state["picks"]) == 4 and not state["round_forced"]:
-        state["completed_attempts"] += 1
+    if pick_in_group == 3:
+        if not state["round_forced"]:
+            state["completed_attempts"] += 1
+        state["round_forced"] = False
 
     response_data = {
         "ok": True,
