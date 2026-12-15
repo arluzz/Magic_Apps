@@ -182,6 +182,9 @@ PAGE = r'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07150f">
+<link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
+<link rel="dns-prefetch" href="//raw.githubusercontent.com">
+<link rel="preload" as="image" href="https://raw.githubusercontent.com/AustinGabriel/Public-Domain-and-CC0-Playing-Cards/main/svg%20cards/card%20backs/card%20back%20blue.svg">
 <title>Quarta Carta</title>
 <style>
 :root{color-scheme:dark;--felt:#09271b;--green:#194b34;--ink:#17231c}
@@ -331,6 +334,57 @@ function frontImageUrl(card){
   return FRONT_BASE+suit+'/'+filename;
 }
 
+// Preload das 52 faces para que o clique não inicie um download novo.
+const FACE_IMAGE_CACHE=new Map();
+
+function preloadFace(url,priority){
+  let entry=FACE_IMAGE_CACHE.get(url);
+  if(entry){
+    if(priority==='high')entry.image.fetchPriority='high';
+    return entry.promise;
+  }
+
+  const image=new Image();
+  image.decoding='async';
+  image.fetchPriority=priority||'low';
+  let resolvePromise;
+  const promise=new Promise(function(resolve){resolvePromise=resolve;});
+  let finished=false;
+  function done(){
+    if(finished)return;
+    finished=true;
+    resolvePromise(image.naturalWidth>0?image:null);
+  }
+  image.onload=function(){
+    if(typeof image.decode==='function'){
+      image.decode().catch(function(){}).finally(done);
+    }else done();
+  };
+  image.onerror=done;
+  entry={image:image,promise:promise,resolve:done};
+  FACE_IMAGE_CACHE.set(url,entry);
+  image.src=url;
+
+  if(image.complete&&image.naturalWidth>0){
+    if(typeof image.decode==='function'){
+      image.decode().catch(function(){}).finally(done);
+    }else done();
+  }
+  return promise;
+}
+
+function preloadWholeDeck(){
+  const ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+  const suits=['♠','♥','♦','♣'];
+  suits.forEach(function(suit){
+    ranks.forEach(function(rank){
+      preloadFace(frontImageUrl({rank:rank,suit:suit}), 'low');
+    });
+  });
+}
+
+preloadWholeDeck();
+
 function cardMarkup(card){
   const front=frontImageUrl(card);
   const label=String(card.rank)+' de '+String(card.suit_name||'');
@@ -407,6 +461,7 @@ async function chooseCard(slot){
     el.disabled=true;
     const data=await postJSON('/api/choose',{slot:slot});
     const card=data.card;
+    await preloadFace(frontImageUrl(card),'high');
     picks.push(card);
     el.innerHTML=cardMarkup(card);
     void el.offsetWidth;
