@@ -1,92 +1,130 @@
-# Gerador de cartas aleatórias — A Quarta Carta
+<div align="center">
 
-Aplicação de mágica com baralho virtual, feita em **Python 3.9.6 + Flask**. O arquivo principal é `QuartaCarta.py`; a interface HTML, CSS e JavaScript já ficam dentro dele.
+# A Quarta Carta — Force
 
-## 1. Instalação
+**Faça uma previsão e revele a Dama de Ouros na posição escolhida. 🂭**
 
-Abra o terminal na pasta deste projeto e instale as dependências:
+<img src="https://img.shields.io/badge/Python-3.9.6-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.9.6">
+<img src="https://img.shields.io/badge/Flask-Web_App-000000?style=flat-square&logo=flask&logoColor=white" alt="Flask">
+<img src="https://img.shields.io/badge/Deck-SVG%20CC0-2E8B57?style=flat-square" alt="Cartas SVG CC0">
+<img src="https://img.shields.io/badge/Interface-Fullscreen-333333?style=flat-square" alt="Interface fullscreen">
 
-```bash
-python -m pip install Flask itsdangerous
-```
+</div>
 
-Inicie o aplicativo:
+## Como fazer a mágica
 
-```bash
-python QuartaCarta.py
-```
+1. **Abra o gerador:** inicie o aplicativo e deixe as cartas terminarem de carregar. Na primeira abertura, é necessário ter conexão com a internet para baixar as imagens do baralho.
+2. **Prepare a previsão em segredo:** sobre a área das cartas, faça **quatro arrastos horizontais para a direita**, um por vez. O painel de configuração será aberto.
+3. **Defina o momento da previsão:** informe quantas sequências completas de quatro cartas deverão ser aleatórias antes da carta especial aparecer.
+4. **Salve a configuração:** pressione o botão **✓**. O tabuleiro será preparado novamente.
+5. **Entregue a escolha ao espectador:** peça para a pessoa clicar em cartas diferentes e revele cada uma individualmente.
+6. **Faça a revelação:** quando chegar à quarta carta do grupo programado, será revelada a **Dama de Ouros (Q♦)**.
 
-Abra no navegador:
+**Importante:** o espectador não precisa conhecer o gesto usado para abrir as configurações. Faça a preparação antes de entregar o dispositivo e mantenha a página aberta durante a apresentação.
 
-```
-http://127.0.0.1:5000
-```
+## Configurar a previsão
 
-As imagens das cartas são carregadas de um baralho SVG publicado sob licença **CC0**. Por isso, é necessária uma conexão com a internet na primeira abertura. O navegador faz o pré-carregamento das faces para acelerar as revelações seguintes.
+O campo de configuração indica quantos grupos completos de quatro cartas serão aleatórios antes da força.
 
-## 2. Preparar a mágica
+| Configuração | O que acontece |
+|:---:|---|
+| `0` | A 4ª carta revelada será a Q♦. |
+| `1` | As primeiras 4 serão aleatórias; a 8ª será a Q♦. |
+| `2` | As primeiras 8 serão aleatórias; a 12ª será a Q♦. |
+| `3` | As primeiras 12 serão aleatórias; a 16ª será a Q♦. |
 
-Faça esta preparação antes de mostrar a tela ao espectador:
+É possível usar qualquer número inteiro entre **0 e 999**.
 
-1. Abra o gerador e deixe as cartas carregarem.
-2. Na área das cartas, faça **quatro arrastos horizontais para a direita**, um de cada vez, sobre uma carta virada para baixo.
-3. O painel discreto de configuração será aberto.
-4. Digite quantas tentativas completas devem ser aleatórias antes da carta especial.
-5. Pressione o botão **✓** para salvar. O tabuleiro será preparado novamente.
+**Exemplo:** configure `2` para que as primeiras duas sequências de quatro cartas sejam aleatórias. A previsão acontece na quarta carta da terceira sequência — ou seja, na 12ª escolha.
 
-O gesto de configuração é destinado somente a quem apresenta a mágica. Não é necessário explicar esse gesto ao espectador.
+As cartas continuam clicáveis depois da quarta escolha. O tabuleiro permite revelar até 16 cartas sem reiniciar a apresentação.
 
-## 3. Escolher a quantidade de tentativas
+## O que acontece depois da revelação
 
-O número configurado representa **tentativas de quatro cartas**, não a quantidade individual de cliques.
+O navegador usa um cookie assinado para guardar o estado da apresentação.
 
-| Valor | Resultado |
-|---:|---|
-| `0` | A quarta carta da próxima sequência será a **Q♦**. |
-| `1` | A primeira sequência de quatro será aleatória; na sequência seguinte, a quarta será **Q♦**. |
-| `2` | Duas sequências completas serão aleatórias; na terceira, a quarta será **Q♦**. |
-| `3` | Três sequências completas serão aleatórias; na quarta, a quarta será **Q♦**. |
+- Depois que a Q♦ é forçada, uma nova força fica bloqueada por **5 minutos** naquele navegador.
+- Durante esse intervalo, a rotina não força outra Q♦; as escolhas seguem o sorteio normal.
+- Quando o intervalo termina, a contagem é reiniciada para uma nova apresentação.
+- Atualizar a página depois de pelo menos quatro escolhas prepara uma nova mesa, mantendo o intervalo de cinco minutos.
+- Se atualizar antes da quarta escolha, as cartas já reveladas são restauradas.
 
-Exemplo: com o valor `2`, as primeiras oito escolhas formam duas sequências aleatórias. A **12ª escolha**, que é a quarta carta da terceira sequência, será a Q♦.
+O estado pertence ao perfil do navegador. Outro navegador ou uma janela anônima terá um cookie separado.
 
-É possível configurar qualquer valor inteiro de **0 a 999**.
+## Instalação e execução
 
-## 4. Apresentar o efeito
+O projeto inteiro está em um único arquivo Python: [`QuartaCarta.py`](QuartaCarta.py). A interface HTML, CSS e JavaScript já estão incorporadas nele.
 
-1. Mostre o tabuleiro com as cartas espalhadas.
-2. Peça ao espectador para escolher quatro cartas viradas para baixo, em posições diferentes.
-3. Revele cada escolha individualmente, sem apressar a animação.
-4. Quando chegar à quarta escolha da sequência preparada, a carta revelada será a **Dama de Ouros (Q♦)**.
-5. Faça uma pausa e deixe o espectador observar a carta.
+1. **Instale as dependências:**
 
-As cartas restantes continuam clicáveis depois da quarta escolha. O tabuleiro permite revelar até 16 posições antes de precisar de uma nova página.
+   ```bash
+   python -m pip install Flask itsdangerous
+   ```
 
-**Dica de apresentação:** mantenha o foco na liberdade de escolha das posições e revele as cartas uma por vez. Evite abrir o painel de configuração durante a apresentação.
+2. **Execute o aplicativo:**
 
-## 5. Atualização da página e intervalo de cinco minutos
+   ```bash
+   python QuartaCarta.py
+   ```
 
-Depois de uma sequência completa, atualizar a página prepara uma nova mesa. O estado é mantido por um cookie assinado no navegador:
+3. **Abra no navegador:**
 
-- Depois que a Q♦ é forçada, ela não será forçada novamente naquele navegador durante **cinco minutos**.
-- Durante esse intervalo, as novas escolhas seguem aleatórias.
-- Ao terminar o intervalo, o ciclo de tentativas começa novamente de acordo com o valor configurado.
-- O cookie pertence ao perfil do navegador utilizado. Outro navegador ou uma janela anônima terá um estado separado.
+   ```
+   http://127.0.0.1:5000
+   ```
 
-Se a página for atualizada antes de completar quatro escolhas, as escolhas já feitas são restauradas.
+## Hospedar no PythonAnywhere
 
-## 6. Observações
+1. **Baixe o código:** abra [`QuartaCarta.py`](QuartaCarta.py) e baixe o arquivo para o computador.
+2. **Crie sua conta:** acesse [PythonAnywhere](https://www.pythonanywhere.com/).
+3. **Crie o aplicativo web:** na aba **Web**, clique em **Add a new web app** e escolha **Manual Configuration**. Selecione uma versão Python compatível com o código.
+4. **Envie o arquivo:** coloque `QuartaCarta.py` em uma pasta do seu projeto, por exemplo `/home/SEU_USUARIO/mysite/`.
+5. **Instale as dependências:** abra um console Bash e instale Flask e ItsDangerous no ambiente Python usado pelo aplicativo:
 
-- **Python:** 3.9.6.
-- **Servidor:** Flask.
-- **Arquivo principal:** `QuartaCarta.py`.
-- **Porta padrão:** `5000`.
-- **Imagens:** baralho SVG CC0 de [AustinGabriel/Public-Domain-and-CC0-Playing-Cards](https://github.com/AustinGabriel/Public-Domain-and-CC0-Playing-Cards).
-- **Conexão:** necessária para baixar as imagens do baralho na primeira utilização.
+   ```bash
+   pip install Flask itsdangerous
+   ```
 
----
+6. **Configure o WSGI:** na aba **Web**, abra o link do arquivo WSGI e configure o caminho e a importação do aplicativo. Exemplo:
+
+   ```python
+   import os
+   import sys
+
+   path = '/home/SEU_USUARIO/mysite'
+   if path not in sys.path:
+       sys.path.insert(0, path)
+
+   # Use uma chave longa e mantenha o mesmo valor entre reinicializações.
+   os.environ['FLASK_SECRET_KEY'] = 'COLOQUE_UMA_CHAVE_LONGA_E_ALEATORIA'
+
+   from QuartaCarta import app as application
+   ```
+
+   Troque `SEU_USUARIO` pelo seu usuário do PythonAnywhere. Gere uma chave aleatória longa e mantenha o mesmo valor no WSGI. Isso permite que o Flask continue validando os cookies assinados.
+
+7. **Recarregue o site:** volte à aba **Web** e clique em **Reload**.
+
+O PythonAnywhere carrega o Flask pelo WSGI. Não é necessário executar o servidor de desenvolvimento com `app.run()` na hospedagem. Consulte também o [guia oficial de aplicações Flask do PythonAnywhere](https://help.pythonanywhere.com/pages/Flask/).
+
+## Seu endereço
+
+Depois da publicação, substitua `SEU_USUARIO` pelo usuário da sua conta:
+
+| Uso | Endereço |
+|---|---|
+| Gerador de cartas | `https://SEU_USUARIO.pythonanywhere.com/` |
+
+Você pode criar um link curto em [is.gd](https://is.gd/) para facilitar o acesso durante a apresentação.
+
+## Créditos
+
+As faces e o verso das cartas são imagens SVG do projeto [Public-Domain-and-CC0-Playing-Cards](https://github.com/AustinGabriel/Public-Domain-and-CC0-Playing-Cards), disponibilizadas sob licença **CC0**.
 
 <div align="center">
 
 **A Quarta Carta — Force**
+
+*Prepare a previsão. Deixe o espectador escolher. Revele a carta.*
 
 </div>
