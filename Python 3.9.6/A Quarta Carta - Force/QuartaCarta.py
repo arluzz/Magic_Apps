@@ -71,7 +71,7 @@ def clean_state(raw):
         if isinstance(raw_picks, list):
             safe_picks = []
             used_slots = set()
-            for item in raw_picks[:16]:
+            for item in raw_picks[:52]:
                 if not isinstance(item, dict):
                     continue
                 slot = int(item.get("slot", -1))
@@ -80,7 +80,7 @@ def clean_state(raw):
                 suit_name = str(item.get("suit_name", ""))
                 color = str(item.get("color", "black"))
                 forced = bool(item.get("forced", False))
-                if slot < 0 or slot >= 16 or slot in used_slots:
+                if slot < 0 or slot >= 52 or slot in used_slots:
                     continue
                 if rank not in RANKS or suit not in [s["symbol"] for s in SUITS]:
                     continue
@@ -209,7 +209,7 @@ body{
 }
 .playing-card{
   position:absolute;display:block;left:var(--x);top:var(--y);
-  width:clamp(66px,7.5vw,112px);aspect-ratio:5/7;
+  width:clamp(44px,5.2vw,78px);aspect-ratio:5/7;
   padding:0;border:0;border-radius:9px;background:transparent;
   appearance:none;-webkit-appearance:none;outline:none;cursor:pointer;
   perspective:1200px;
@@ -407,35 +407,59 @@ function restorePicks(){
 
 function createBoard(){
   spread.innerHTML='';
+
+  const screenWidth=window.innerWidth;
+  const columns=screenWidth<620?8:(screenWidth<1100?10:13);
+  const rows=Math.ceil(52/columns);
   const anchors=[];
-  const columns=[12,37,63,88];
-  const rows=[13,38,63,88];
-  rows.forEach(function(y){
-    columns.forEach(function(x){anchors.push({x:x,y:y});});
-  });
-  for(let i=anchors.length-1;i>0;i--){
-    const j=Math.floor(Math.random()*(i+1));
-    const temp=anchors[i];anchors[i]=anchors[j];anchors[j]=temp;
+
+  const left=5;
+  const right=95;
+  const top=10;
+  const bottom=90;
+  const stepX=columns>1?(right-left)/(columns-1):0;
+  const stepY=rows>1?(bottom-top)/(rows-1):0;
+
+  for(let row=0;row<rows;row++){
+    for(let col=0;col<columns;col++){
+      anchors.push({
+        x:left+col*stepX,
+        y:top+row*stepY
+      });
+    }
   }
 
-  for(let slot=0;slot<16;slot++){
+  // Mistura as posições para que os naipes e valores não fiquem agrupados.
+  for(let i=anchors.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    const temp=anchors[i];
+    anchors[i]=anchors[j];
+    anchors[j]=temp;
+  }
+
+  for(let slot=0;slot<52;slot++){
     const anchor=anchors[slot];
     const el=document.createElement('button');
     el.type='button';
     el.className='playing-card';
     el.dataset.slot=String(slot);
     el.setAttribute('aria-label','Carta');
-    el.style.setProperty('--x',(anchor.x+(Math.random()*7-3.5)).toFixed(2)+'%');
-    el.style.setProperty('--y',(anchor.y+(Math.random()*6-3)).toFixed(2)+'%');
-    el.style.setProperty('--tilt',(Math.random()*34-17).toFixed(2)+'deg');
-    el.style.setProperty('--scale',(0.90+Math.random()*0.16).toFixed(2));
-    el.style.setProperty('--z',String(1+Math.floor(Math.random()*16)));
+
+    const jitterX=stepX*0.22;
+    const jitterY=stepY*0.20;
+    el.style.setProperty('--x',(anchor.x+(Math.random()*2-1)*jitterX).toFixed(2)+'%');
+    el.style.setProperty('--y',(anchor.y+(Math.random()*2-1)*jitterY).toFixed(2)+'%');
+    el.style.setProperty('--tilt',(Math.random()*30-15).toFixed(2)+'deg');
+    el.style.setProperty('--scale',(0.92+Math.random()*0.12).toFixed(2));
+    el.style.setProperty('--z',String(1+Math.floor(Math.random()*52)));
+
     el.innerHTML='<div class="inner">'+
       '<div class="face back"><img class="face-image" src="'+BACK_IMAGE+'" alt="" draggable="false"></div>'+
       '<div class="face front"></div></div>';
     el.addEventListener('click',function(){chooseCard(slot);});
     spread.appendChild(el);
   }
+
   restorePicks();
 }
 
@@ -453,7 +477,7 @@ async function postJSON(url,body){
 }
 
 async function chooseCard(slot){
-  if(busy||picks.length>=16)return;
+  if(busy||picks.length>=52)return;
   busy=true;
   let el=spread.querySelector('[data-slot="'+slot+'"]');
   try{
@@ -569,9 +593,9 @@ def choose():
     except (TypeError, ValueError):
         return json_response({"ok": False, "error": "Carta inválida."}, state, 400)
 
-    if slot < 0 or slot >= 16:
+    if slot < 0 or slot >= 52:
         return json_response({"ok": False, "error": "Carta inválida."}, state, 400)
-    if len(state["picks"]) >= 16:
+    if len(state["picks"]) >= 52:
         return json_response({"ok": False, "error": "Todas as cartas já foram escolhidas."}, state, 409)
     if any(item["slot"] == slot for item in state["picks"]):
         return json_response({"ok": False, "error": "Você já escolheu essa carta."}, state, 409)
