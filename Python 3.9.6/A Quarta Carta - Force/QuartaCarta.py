@@ -258,8 +258,8 @@ body{
   font-size:clamp(34px,4.5vw,58px);font-family:Georgia,serif;
 }
 @media(max-width:600px){
-  #spread{gap:8px;padding:48px 10px 10px}
-  .playing-card{width:min(100%,13.8vh);border-radius:7px}
+  #spread{padding:0}
+  .playing-card{width:clamp(52px,16vw,84px);border-radius:7px}
   .face,.inner{border-radius:7px}
   .back{padding:4px}
   .front{padding:5px}
@@ -414,11 +414,6 @@ async function chooseCard(slot){
       el.classList.add('revealed');
     });
     el.setAttribute('aria-label',String(card.rank)+' '+String(card.suit));
-    if(picks.length===4){
-      spread.querySelectorAll('.playing-card').forEach(function(otherCard){
-        otherCard.disabled=true;
-      });
-    }
   }catch(error){
     if(el)el.disabled=false;
     console.error(error);
