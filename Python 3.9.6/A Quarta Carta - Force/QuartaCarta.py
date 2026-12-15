@@ -71,7 +71,7 @@ def clean_state(raw):
         if isinstance(raw_picks, list):
             safe_picks = []
             used_slots = set()
-            for item in raw_picks[:52]:
+            for item in raw_picks[:24]:
                 if not isinstance(item, dict):
                     continue
                 slot = int(item.get("slot", -1))
@@ -80,7 +80,7 @@ def clean_state(raw):
                 suit_name = str(item.get("suit_name", ""))
                 color = str(item.get("color", "black"))
                 forced = bool(item.get("forced", False))
-                if slot < 0 or slot >= 52 or slot in used_slots:
+                if slot < 0 or slot >= 24 or slot in used_slots:
                     continue
                 if rank not in RANKS or suit not in [s["symbol"] for s in SUITS]:
                     continue
@@ -409,8 +409,8 @@ function createBoard(){
   spread.innerHTML='';
 
   const screenWidth=window.innerWidth;
-  const columns=screenWidth<620?8:(screenWidth<1100?10:13);
-  const rows=Math.ceil(52/columns);
+  const columns=screenWidth<620?4:(screenWidth<1100?6:8);
+  const rows=Math.ceil(24/columns);
   const anchors=[];
 
   const left=5;
@@ -437,7 +437,7 @@ function createBoard(){
     anchors[j]=temp;
   }
 
-  for(let slot=0;slot<52;slot++){
+  for(let slot=0;slot<24;slot++){
     const anchor=anchors[slot];
     const el=document.createElement('button');
     el.type='button';
@@ -451,7 +451,7 @@ function createBoard(){
     el.style.setProperty('--y',(anchor.y+(Math.random()*2-1)*jitterY).toFixed(2)+'%');
     el.style.setProperty('--tilt',(Math.random()*30-15).toFixed(2)+'deg');
     el.style.setProperty('--scale',(0.92+Math.random()*0.12).toFixed(2));
-    el.style.setProperty('--z',String(1+Math.floor(Math.random()*52)));
+    el.style.setProperty('--z',String(1+Math.floor(Math.random()*24)));
 
     el.innerHTML='<div class="inner">'+
       '<div class="face back"><img class="face-image" src="'+BACK_IMAGE+'" alt="" draggable="false"></div>'+
@@ -477,7 +477,7 @@ async function postJSON(url,body){
 }
 
 async function chooseCard(slot){
-  if(busy||picks.length>=52)return;
+  if(busy||picks.length>=24)return;
   busy=true;
   let el=spread.querySelector('[data-slot="'+slot+'"]');
   try{
@@ -593,9 +593,9 @@ def choose():
     except (TypeError, ValueError):
         return json_response({"ok": False, "error": "Carta inválida."}, state, 400)
 
-    if slot < 0 or slot >= 52:
+    if slot < 0 or slot >= 24:
         return json_response({"ok": False, "error": "Carta inválida."}, state, 400)
-    if len(state["picks"]) >= 52:
+    if len(state["picks"]) >= 24:
         return json_response({"ok": False, "error": "Todas as cartas já foram escolhidas."}, state, 409)
     if any(item["slot"] == slot for item in state["picks"]):
         return json_response({"ok": False, "error": "Você já escolheu essa carta."}, state, 409)
