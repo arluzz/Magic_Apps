@@ -2,6 +2,7 @@ from flask import Flask, request, jsonify, session, redirect, url_for, render_te
 import random
 import json
 import secrets
+import logging
 from functools import wraps
 
 app = Flask(__name__)
@@ -142,9 +143,8 @@ def app_icon():
 @app.route("/sw.js")
 def service_worker():
     sw = """
-const CACHE_NAME = 'rcaan-v6';
-const CARD_CACHE_PREFIX = '/safe-acid/Playing-cards-assets/main/Playing%20Cards/PNG%20Cards/Cards%20254x354px/';
-const PRECACHE = ['/', '/manifest.json', '/sw.js', '/icon.svg'];
+const CACHE_NAME = 'rcaan-v7';
+const PRECACHE = ['/manifest.json', '/icon.svg'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -168,37 +168,21 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
 
-  if (request.method !== 'GET') return;
-
-  // Each GitHub card PNG is cached after its first successful download.
-  if (url.origin === 'https://raw.githubusercontent.com' &&
-      url.pathname.startsWith(CARD_CACHE_PREFIX)) {
-    event.respondWith(
-      caches.open(CACHE_NAME).then(async cache => {
-        const saved = await cache.match(request);
-        if (saved) return saved;
-
-        try {
-          const response = await fetch(request);
-          if (response.ok || response.type === 'opaque') {
-            await cache.put(request, response.clone());
-          }
-          return response;
-        } catch (error) {
-          const savedAfterError = await cache.match(request);
-          if (savedAfterError) return savedAfterError;
-          throw error;
-        }
-      })
-    );
+  // GitHub card images are handled directly by the browser.
+  if (request.method !== 'GET' || url.origin !== self.location.origin) {
     return;
   }
 
-  if (url.origin !== self.location.origin) return;
+  // Never cache API responses.
+  if (url.pathname.startsWith('/api/')) {
+    event.respondWith(fetch(request));
+    return;
+  }
 
   event.respondWith(
     fetch(request).then(response => {
-      if (response.ok && (url.pathname === '/' ||
+      if (response.ok && (
+          url.pathname === '/' ||
           url.pathname === '/manifest.json' ||
           url.pathname === '/icon.svg')) {
         const copy = response.clone();
@@ -209,10 +193,10 @@ self.addEventListener('fetch', event => {
   );
 });
 """
-"""
     resp = make_response(sw)
     resp.headers["Content-Type"] = "application/javascript"
     resp.headers["Service-Worker-Allowed"] = "/"
+    resp.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     return resp
 
 @app.route("/api/state")
@@ -429,6 +413,8 @@ MAIN_HTML = """
 <meta name="theme-color" content="#111111">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="/manifest.json">
+<link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
+<link rel="preload" as="image" href="https://raw.githubusercontent.com/safe-acid/Playing-cards-assets/main/Playing%20Cards/PNG%20Cards/Cards%20254x354px/9_diamonds.png" fetchpriority="high">
 <title>RCAAN</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -606,7 +592,7 @@ small{color:#a1a1aa;font-size:12px}
 <button class="settings-trigger" type="button" aria-label="Configurações" onclick="openSettings()">⚙</button>
 
 <main class="container">
-  <img class="card-img" id="cardDisplay" alt="Carta atual" decoding="async" loading="eager">
+  <img class="card-img" id="cardDisplay" src="https://raw.githubusercontent.com/safe-acid/Playing-cards-assets/main/Playing%20Cards/PNG%20Cards/Cards%20254x354px/9_diamonds.png" alt="Carta atual" decoding="async" loading="eager" fetchpriority="high">
   <div class="position" id="posNum">1</div>
   <div class="actions">
     <button class="btn" id="cardButton" type="button" onclick="randCard()">Gerar carta aleatória</button>
@@ -671,27 +657,52 @@ let state = {};
 let customTemp = {};
 
 const CARD_IMAGE_BASE = "https://raw.githubusercontent.com/safe-acid/Playing-cards-assets/main/Playing%20Cards/PNG%20Cards/Cards%20254x354px/";
+const CARD_FALLBACK_BASE = "https://raw.githubusercontent.com/Webisso/playing-cards/main/png/";
+
+function parseCardCode(code){
+  return String(code || 'AS').toUpperCase().match(/^(10|[2-9]|A|J|Q|K)([SHDC])$/);
+}
 
 function cardUrl(code){
-  const match = String(code || 'AS').toUpperCase().match(/^(10|[2-9]|A|J|Q|K)([SHDC])$/);
-  if(!match) return CARD_IMAGE_BASE + 'A_spades.png';
-
+  const match = parseCardCode(code) || ['AS', 'A', 'S'];
   const rank = match[1];
   const suitNames = {S:'spades', H:'hearts', D:'diamonds', C:'clubs'};
   const suit = suitNames[match[2]];
-
-  // In the source deck, the ace of hearts has a double underscore in its filename.
   const filename = rank === 'A' && match[2] === 'H'
     ? 'A__hearts.png'
     : rank + '_' + suit + '.png';
-
   return CARD_IMAGE_BASE + filename;
+}
+
+function fallbackCardUrl(code){
+  const match = parseCardCode(code) || ['AS', 'A', 'S'];
+  const rankNames = {A:'ace', J:'jack', Q:'queen', K:'king'};
+  const suitNames = {S:'spades', H:'hearts', D:'diamonds', C:'clubs'};
+  const rank = rankNames[match[1]] || match[1];
+  return CARD_FALLBACK_BASE + rank + '_of_' + suitNames[match[2]] + '.png';
+}
+
+function handleCardImageError(img){
+  const fallback = fallbackCardUrl(img.dataset.cardCode || 'AS');
+  if(img.dataset.fallbackTried !== '1'){
+    img.dataset.fallbackTried = '1';
+    img.src = fallback;
+    return;
+  }
+  img.onerror = null;
+  img.style.visibility = 'hidden';
 }
 
 function updateUI(){
   const code = state.current_card || 'AS';
-  document.getElementById('cardDisplay').src = cardUrl(code);
-  document.getElementById('cardDisplay').alt = 'Carta ' + code;
+  const image = document.getElementById('cardDisplay');
+
+  image.dataset.cardCode = code;
+  image.dataset.fallbackTried = '0';
+  image.onerror = function(){ handleCardImageError(image); };
+  image.style.visibility = 'visible';
+  image.src = cardUrl(code);
+
   document.getElementById('posNum').textContent = state.current_pos || 1;
 }
 
@@ -811,7 +822,7 @@ async function saveSettings(){
 }
 
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('/sw.js').catch(error => console.error(error));
+  navigator.serviceWorker.register('/sw.js', {updateViaCache:'none'}).catch(error => console.error(error));
 }
 
 loadState();
@@ -867,6 +878,13 @@ ul{margin-left:1.2rem}
 """
 
 if __name__ == "__main__":
-    print("RCARN ready → http://127.0.0.1:5000")
-    print("Password: xisparis")
-    app.run(host="0.0.0.0", port=5000, debug=False)
+    logging.getLogger("werkzeug").setLevel(logging.ERROR)
+    from werkzeug.serving import make_server
+
+    server = make_server("0.0.0.0", 5000, app, threaded=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
