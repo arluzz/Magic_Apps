@@ -107,7 +107,6 @@ def support():
     return render_template_string(SUPPORT_HTML)
 
 @app.route("/cards/<card_code>.svg")
-@login_required
 def card_image(card_code):
     code = str(card_code).upper()
     if not re.fullmatch(r"(?:A|[2-9]|10|J|Q|K)[SHDC]", code):
@@ -163,25 +162,47 @@ def app_icon():
 @app.route("/sw.js")
 def service_worker():
     sw = """
-const CACHE_NAME = 'rcaan-v8';
+const CACHE_NAME = 'rcaan-v9';
 const PRECACHE = ['/manifest.json', '/icon.svg'];
+const CARD_CODES = [
+  'AS','2S','3S','4S','5S','6S','7S','8S','9S','10S','JS','QS','KS',
+  'AH','2H','3H','4H','5H','6H','7H','8H','9H','10H','JH','QH','KH',
+  'AD','2D','3D','4D','5D','6D','7D','8D','9D','10D','JD','QD','KD',
+  'AC','2C','3C','4C','5C','6C','7C','8C','9C','10C','JC','QC','KC'
+];
+const CARD_URLS = CARD_CODES.map(code => '/cards/' + code + '.svg');
 
 self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(PRECACHE))
-      .catch(() => {})
-  );
-  self.skipWaiting();
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll(PRECACHE);
+
+    // Preload the complete deck in small batches to avoid a burst of 52 requests.
+    for (let i = 0; i < CARD_URLS.length; i += 8) {
+      const batch = CARD_URLS.slice(i, i + 8);
+      await Promise.all(batch.map(async url => {
+        try {
+          const response = await fetch(url, {credentials: 'same-origin'});
+          if (response.ok) {
+            await cache.put(url, response.clone());
+          }
+        } catch (error) {
+          // A failed card is fetched normally when it is first requested.
+        }
+      }));
+    }
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys().then(keys => Promise.all(
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(
       keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
-    ))
-  );
-  self.clients.claim();
+    );
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch', event => {
@@ -198,16 +219,15 @@ self.addEventListener('fetch', event => {
   }
 
   if (url.pathname.startsWith('/cards/')) {
-    event.respondWith(
-      caches.open(CACHE_NAME).then(async cache => {
-        const saved = await cache.match(request);
-        if (saved) return saved;
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(request);
+      if (cached) return cached;
 
-        const response = await fetch(request);
-        if (response.ok) await cache.put(request, response.clone());
-        return response;
-      })
-    );
+      const response = await fetch(request);
+      if (response.ok) await cache.put(request, response.clone());
+      return response;
+    })());
     return;
   }
 
@@ -230,6 +250,7 @@ self.addEventListener('fetch', event => {
     resp.headers["Service-Worker-Allowed"] = "/"
     resp.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     return resp
+
 
 @app.route("/api/state")
 @login_required
