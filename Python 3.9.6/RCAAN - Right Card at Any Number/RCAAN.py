@@ -41,8 +41,6 @@ STEBBINS = {
 
 EMPTY = {i: "" for i in range(1, 53)}
 
-CARD_CDN = "https://deckofcardsapi.com/static/img/"
-
 def get_stack(sid, custom=None):
     if sid == 0: return MNEMONICA.copy()
     if sid == 1: return ARONSON.copy()
