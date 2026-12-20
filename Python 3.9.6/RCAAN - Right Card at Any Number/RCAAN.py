@@ -142,7 +142,8 @@ def app_icon():
 @app.route("/sw.js")
 def service_worker():
     sw = """
-const CACHE_NAME = 'rcaan-v5';
+const CACHE_NAME = 'rcaan-v6';
+const CARD_CACHE_PREFIX = '/safe-acid/Playing-cards-assets/main/Playing%20Cards/PNG%20Cards/Cards%20254x354px/';
 const PRECACHE = ['/', '/manifest.json', '/sw.js', '/icon.svg'];
 
 self.addEventListener('install', event => {
@@ -167,9 +168,33 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
 
-  if (request.method !== 'GET' || url.origin !== self.location.origin) {
+  if (request.method !== 'GET') return;
+
+  // Each GitHub card PNG is cached after its first successful download.
+  if (url.origin === 'https://raw.githubusercontent.com' &&
+      url.pathname.startsWith(CARD_CACHE_PREFIX)) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async cache => {
+        const saved = await cache.match(request);
+        if (saved) return saved;
+
+        try {
+          const response = await fetch(request);
+          if (response.ok || response.type === 'opaque') {
+            await cache.put(request, response.clone());
+          }
+          return response;
+        } catch (error) {
+          const savedAfterError = await cache.match(request);
+          if (savedAfterError) return savedAfterError;
+          throw error;
+        }
+      })
+    );
     return;
   }
+
+  if (url.origin !== self.location.origin) return;
 
   event.respondWith(
     fetch(request).then(response => {
@@ -183,6 +208,7 @@ self.addEventListener('fetch', event => {
     }).catch(() => caches.match(request))
   );
 });
+"""
 """
     resp = make_response(sw)
     resp.headers["Content-Type"] = "application/javascript"
@@ -580,7 +606,7 @@ small{color:#a1a1aa;font-size:12px}
 <button class="settings-trigger" type="button" aria-label="Configurações" onclick="openSettings()">⚙</button>
 
 <main class="container">
-  <img class="card-img" id="cardDisplay" alt="Carta atual" decoding="async">
+  <img class="card-img" id="cardDisplay" alt="Carta atual" decoding="async" loading="eager">
   <div class="position" id="posNum">1</div>
   <div class="actions">
     <button class="btn" id="cardButton" type="button" onclick="randCard()">Gerar carta aleatória</button>
@@ -644,34 +670,27 @@ small{color:#a1a1aa;font-size:12px}
 let state = {};
 let customTemp = {};
 
-function makeCardImage(code){
+const CARD_IMAGE_BASE = "https://raw.githubusercontent.com/safe-acid/Playing-cards-assets/main/Playing%20Cards/PNG%20Cards/Cards%20254x354px/";
+
+function cardUrl(code){
   const match = String(code || 'AS').toUpperCase().match(/^(10|[2-9]|A|J|Q|K)([SHDC])$/);
-  const rank = match ? match[1] : 'A';
-  const suitCode = match ? match[2] : 'S';
-  const suits = {S:'♠',H:'♥',D:'♦',C:'♣'};
-  const suit = suits[suitCode] || '♠';
-  const red = suitCode === 'H' || suitCode === 'D';
-  const ink = red ? '#b91c1c' : '#18181b';
-  const rankSize = rank === '10' ? 25 : 30;
-  const svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 336">' +
-      '<rect x="2" y="2" width="236" height="332" rx="17" fill="#fff" stroke="#d4d4d8" stroke-width="4"/>' +
-      '<g fill="' + ink + '" font-family="Arial, sans-serif" font-weight="700">' +
-        '<text x="19" y="40" font-size="' + rankSize + '">' + rank + '</text>' +
-        '<text x="20" y="69" font-size="27">' + suit + '</text>' +
-        '<g transform="rotate(180 120 168)">' +
-          '<text x="19" y="40" font-size="' + rankSize + '">' + rank + '</text>' +
-          '<text x="20" y="69" font-size="27">' + suit + '</text>' +
-        '</g>' +
-        '<text x="120" y="211" text-anchor="middle" font-size="112" font-weight="400">' + suit + '</text>' +
-      '</g>' +
-    '</svg>';
-  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  if(!match) return CARD_IMAGE_BASE + 'A_spades.png';
+
+  const rank = match[1];
+  const suitNames = {S:'spades', H:'hearts', D:'diamonds', C:'clubs'};
+  const suit = suitNames[match[2]];
+
+  // In the source deck, the ace of hearts has a double underscore in its filename.
+  const filename = rank === 'A' && match[2] === 'H'
+    ? 'A__hearts.png'
+    : rank + '_' + suit + '.png';
+
+  return CARD_IMAGE_BASE + filename;
 }
 
 function updateUI(){
   const code = state.current_card || 'AS';
-  document.getElementById('cardDisplay').src = makeCardImage(code);
+  document.getElementById('cardDisplay').src = cardUrl(code);
   document.getElementById('cardDisplay').alt = 'Carta ' + code;
   document.getElementById('posNum').textContent = state.current_pos || 1;
 }
