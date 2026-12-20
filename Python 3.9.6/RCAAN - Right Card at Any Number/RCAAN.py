@@ -1,12 +1,15 @@
-from flask import Flask, request, jsonify, session, redirect, url_for, render_template_string, make_response
+from flask import Flask, request, jsonify, session, redirect, url_for, render_template_string, make_response, send_from_directory
 import random
 import json
 import secrets
 import logging
+import os
+import re
 from functools import wraps
 
 app = Flask(__name__)
 app.secret_key = secrets.token_hex(16)
+CARD_ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cards")
 
 PASSWORD = "1234"
 
@@ -96,12 +99,29 @@ def logout():
 @app.route("/")
 @login_required
 def index():
-    return render_template_string(MAIN_HTML)
+    return MAIN_HTML
 
 @app.route("/support")
 @login_required
 def support():
     return render_template_string(SUPPORT_HTML)
+
+@app.route("/cards/<card_code>.svg")
+@login_required
+def card_image(card_code):
+    code = str(card_code).upper()
+    if not re.fullmatch(r"(?:A|[2-9]|10|J|Q|K)[SHDC]", code):
+        return ("Not found", 404)
+
+    filename = code + ".svg"
+    return send_from_directory(
+        CARD_ASSETS_DIR,
+        filename,
+        mimetype="image/svg+xml",
+        max_age=31536000,
+        conditional=True
+    )
+
 
 @app.route("/manifest.json")
 def manifest():
@@ -143,7 +163,7 @@ def app_icon():
 @app.route("/sw.js")
 def service_worker():
     sw = """
-const CACHE_NAME = 'rcaan-v7';
+const CACHE_NAME = 'rcaan-v8';
 const PRECACHE = ['/manifest.json', '/icon.svg'];
 
 self.addEventListener('install', event => {
@@ -168,14 +188,26 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
 
-  // GitHub card images are handled directly by the browser.
   if (request.method !== 'GET' || url.origin !== self.location.origin) {
     return;
   }
 
-  // Never cache API responses.
   if (url.pathname.startsWith('/api/')) {
     event.respondWith(fetch(request));
+    return;
+  }
+
+  if (url.pathname.startsWith('/cards/')) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async cache => {
+        const saved = await cache.match(request);
+        if (saved) return saved;
+
+        const response = await fetch(request);
+        if (response.ok) await cache.put(request, response.clone());
+        return response;
+      })
+    );
     return;
   }
 
@@ -413,8 +445,7 @@ MAIN_HTML = """
 <meta name="theme-color" content="#111111">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="/manifest.json">
-<link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
-<link rel="preload" as="image" href="https://raw.githubusercontent.com/safe-acid/Playing-cards-assets/main/Playing%20Cards/PNG%20Cards/Cards%20254x354px/9_diamonds.png" fetchpriority="high">
+<link rel="preload" as="image" href="/cards/9D.svg" fetchpriority="high">
 <title>RCAAN</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -592,7 +623,7 @@ small{color:#a1a1aa;font-size:12px}
 <button class="settings-trigger" type="button" aria-label="Configurações" onclick="openSettings()">⚙</button>
 
 <main class="container">
-  <img class="card-img" id="cardDisplay" src="https://raw.githubusercontent.com/safe-acid/Playing-cards-assets/main/Playing%20Cards/PNG%20Cards/Cards%20254x354px/9_diamonds.png" alt="Carta atual" decoding="async" loading="eager" fetchpriority="high">
+  <img class="card-img" id="cardDisplay" src="/cards/9D.svg" alt="Carta atual" decoding="async" loading="eager" fetchpriority="high">
   <div class="position" id="posNum">1</div>
   <div class="actions">
     <button class="btn" id="cardButton" type="button" onclick="randCard()">Gerar carta aleatória</button>
@@ -656,53 +687,21 @@ small{color:#a1a1aa;font-size:12px}
 let state = {};
 let customTemp = {};
 
-const CARD_IMAGE_BASE = "https://raw.githubusercontent.com/safe-acid/Playing-cards-assets/main/Playing%20Cards/PNG%20Cards/Cards%20254x354px/";
-const CARD_FALLBACK_BASE = "https://raw.githubusercontent.com/Webisso/playing-cards/main/png/";
-
-function parseCardCode(code){
-  return String(code || 'AS').toUpperCase().match(/^(10|[2-9]|A|J|Q|K)([SHDC])$/);
-}
-
 function cardUrl(code){
-  const match = parseCardCode(code) || ['AS', 'A', 'S'];
-  const rank = match[1];
-  const suitNames = {S:'spades', H:'hearts', D:'diamonds', C:'clubs'};
-  const suit = suitNames[match[2]];
-  const filename = rank === 'A' && match[2] === 'H'
-    ? 'A__hearts.png'
-    : rank + '_' + suit + '.png';
-  return CARD_IMAGE_BASE + filename;
-}
-
-function fallbackCardUrl(code){
-  const match = parseCardCode(code) || ['AS', 'A', 'S'];
-  const rankNames = {A:'ace', J:'jack', Q:'queen', K:'king'};
-  const suitNames = {S:'spades', H:'hearts', D:'diamonds', C:'clubs'};
-  const rank = rankNames[match[1]] || match[1];
-  return CARD_FALLBACK_BASE + rank + '_of_' + suitNames[match[2]] + '.png';
-}
-
-function handleCardImageError(img){
-  const fallback = fallbackCardUrl(img.dataset.cardCode || 'AS');
-  if(img.dataset.fallbackTried !== '1'){
-    img.dataset.fallbackTried = '1';
-    img.src = fallback;
-    return;
-  }
-  img.onerror = null;
-  img.style.visibility = 'hidden';
+  const match = String(code || 'AS').toUpperCase().match(/^(10|[2-9]|A|J|Q|K)([SHDC])$/);
+  if(!match) return '/cards/AS.svg';
+  return '/cards/' + match[1] + match[2] + '.svg';
 }
 
 function updateUI(){
   const code = state.current_card || 'AS';
   const image = document.getElementById('cardDisplay');
-
-  image.dataset.cardCode = code;
-  image.dataset.fallbackTried = '0';
-  image.onerror = function(){ handleCardImageError(image); };
-  image.style.visibility = 'visible';
+  image.onerror = function(){
+    image.onerror = null;
+    image.src = '/cards/AS.svg';
+  };
   image.src = cardUrl(code);
-
+  image.alt = 'Carta ' + code;
   document.getElementById('posNum').textContent = state.current_pos || 1;
 }
 
@@ -878,13 +877,14 @@ ul{margin-left:1.2rem}
 """
 
 if __name__ == "__main__":
-    logging.getLogger("werkzeug").setLevel(logging.ERROR)
-    from werkzeug.serving import make_server
-
-    server = make_server("0.0.0.0", 5000, app, threaded=True)
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        pass
-    finally:
-        server.server_close()
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s"
+    )
+    app.logger.info("Iniciando RCAAN em http://127.0.0.1:5000")
+    app.run(
+        host="0.0.0.0",
+        port=5000,
+        debug=False,
+        use_reloader=False
+    )
