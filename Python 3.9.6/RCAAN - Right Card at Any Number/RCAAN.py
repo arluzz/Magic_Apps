@@ -244,22 +244,14 @@ def app_icon():
 @app.route("/sw.js")
 def service_worker():
     sw = """
-const CACHE_NAME = 'rcaan-v12';
+const CACHE_NAME = 'rcaan-v13';
 const PRECACHE = ['/manifest.json', '/icon.svg'];
-const CARD_CODES = [
-  'AS','2S','3S','4S','5S','6S','7S','8S','9S','10S','JS','QS','KS',
-  'AH','2H','3H','4H','5H','6H','7H','8H','9H','10H','JH','QH','KH',
-  'AD','2D','3D','4D','5D','6D','7D','8D','9D','10D','JD','QD','KD',
-  'AC','2C','3C','4C','5C','6C','7C','8C','9C','10C','JC','QC','KC'
-];
-const CARD_URLS = CARD_CODES.map(code => '/cards/' + code + '.svg');
 
 self.addEventListener('install', event => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(PRECACHE);
-    await self.skipWaiting();
-  })());
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(cache => cache.addAll(PRECACHE))
+  );
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', event => {
@@ -269,21 +261,6 @@ self.addEventListener('activate', event => {
       keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
     );
     await self.clients.claim();
-
-    // Warm the full deck in small batches after the new worker takes control.
-    const cache = await caches.open(CACHE_NAME);
-    for (let i = 0; i < CARD_URLS.length; i += 8) {
-      const batch = CARD_URLS.slice(i, i + 8);
-      await Promise.all(batch.map(async url => {
-        if (await cache.match(url)) return;
-        try {
-          const response = await fetch(url, {credentials: 'same-origin'});
-          if (response.ok) await cache.put(url, response.clone());
-        } catch (error) {
-          // A missing cache entry is fetched normally when that card is selected.
-        }
-      }));
-    }
   })());
 });
 
@@ -291,9 +268,7 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
 
-  if (request.method !== 'GET' || url.origin !== self.location.origin) {
-    return;
-  }
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
   if (url.pathname.startsWith('/api/')) {
     event.respondWith(fetch(request));
@@ -615,17 +590,19 @@ body{
 .btn:disabled{opacity:.55;cursor:wait}
 .settings-trigger{
   position:fixed;
-  top:14px;
+  top:12px;
   right:16px;
-  width:38px;
-  height:38px;
+  width:22px;
+  height:22px;
+  padding:0;
   border:0;
-  border-radius:50%;
   background:transparent;
   color:#a1a1aa;
-  font-size:21px;
+  font-size:24px;
+  line-height:18px;
+  text-align:center;
   cursor:pointer;
-  opacity:.65;
+  opacity:.55;
 }
 .modal-bg{
   position:fixed;
@@ -723,7 +700,7 @@ small{color:#a1a1aa;font-size:12px}
 </style>
 </head>
 <body>
-<button class="settings-trigger" type="button" aria-label="Configurações" onclick="openSettings()">⚙</button>
+<button class="settings-trigger" type="button" aria-label="Configurações" onclick="openSettings()">·</button>
 
 <main class="container">
   <img class="card-img" id="cardDisplay" src="/cards/9D.svg" alt="Carta atual" decoding="async" loading="eager" fetchpriority="high">
@@ -790,10 +767,51 @@ small{color:#a1a1aa;font-size:12px}
 let state = {};
 let customTemp = {};
 
+const CARD_CODES = [
+  'AS','2S','3S','4S','5S','6S','7S','8S','9S','10S','JS','QS','KS',
+  'AH','2H','3H','4H','5H','6H','7H','8H','9H','10H','JH','QH','KH',
+  'AD','2D','3D','4D','5D','6D','7D','8D','9D','10D','JD','QD','KD',
+  'AC','2C','3C','4C','5C','6C','7C','8C','9C','10C','JC','QC','KC'
+];
+const cardImageLoads = new Map();
+
 function cardUrl(code){
   const match = String(code || 'AS').toUpperCase().match(/^(10|[2-9]|A|J|Q|K)([SHDC])$/);
   if(!match) return '/cards/AS.svg';
   return '/cards/' + match[1] + match[2] + '.svg';
+}
+
+function preloadCard(code){
+  const url = cardUrl(code);
+  if(cardImageLoads.has(url)) return cardImageLoads.get(url);
+
+  const promise = new Promise(resolve => {
+    const image = new Image();
+    image.decoding = 'async';
+    image.onload = async () => {
+      if(typeof image.decode === 'function'){
+        try{ await image.decode(); }catch(_error){}
+      }
+      resolve(true);
+    };
+    image.onerror = () => {
+      cardImageLoads.delete(url);
+      console.warn('Não foi possível pré-carregar a imagem:', url);
+      resolve(false);
+    };
+    image.src = url;
+    if(image.complete && image.naturalWidth > 0) resolve(true);
+  });
+  cardImageLoads.set(url, promise);
+  return promise;
+}
+
+async function warmAllCards(){
+  // Small batches avoid flooding Flask while the page is becoming usable.
+  for(let i = 0; i < CARD_CODES.length; i += 8){
+    const batch = CARD_CODES.slice(i, i + 8);
+    await Promise.all(batch.map(preloadCard));
+  }
 }
 
 function updateUI(){
@@ -815,6 +833,7 @@ async function loadState(){
     if(!response.ok) throw new Error('Falha ao carregar estado');
     state = await response.json();
     updateUI();
+    warmAllCards().catch(error => console.warn('Falha no pré-carregamento do baralho:', error));
 
     const stackInput = document.querySelector('input[name=stack][value="' + state.stack_id + '"]');
     if(stackInput) stackInput.checked = true;
@@ -854,6 +873,7 @@ async function runAction(endpoint){
     state.card_clicks = data.card_clicks;
     state.pos_clicks = data.pos_clicks;
     state.used = data.used;
+    await preloadCard(data.card);
     updateUI();
   }catch(error){
     console.error(error);
