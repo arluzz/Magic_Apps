@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify, session, redirect, url_for, render_template_string, make_response, send_from_directory
+from flask import Flask, request, jsonify, session, redirect, url_for, render_template_string, make_response
 import random
 import json
 import secrets
@@ -123,78 +123,85 @@ def card_image(card_code):
 
     filename = code + ".svg"
     local_path = os.path.join(CARD_ASSETS_DIR, filename)
+    content = None
 
-    # Prefer the bundled asset when the cards folder is present.
+    # 1. Read the bundled file without Flask/Werkzeug send_file version differences.
     if os.path.isfile(local_path):
-        app.logger.debug("Carta %s servida do disco", code)
-        return send_from_directory(
-            CARD_ASSETS_DIR,
-            filename,
-            mimetype="image/svg+xml",
-            max_age=31536000,
-            conditional=True
-        )
-
-    # If the script was copied without its cards folder, serve the asset
-    # directly from GitHub. This also works on read-only hosting platforms.
-    source_urls = [
-        "https://raw.githubusercontent.com/arluzz/Magic_Apps/main/"
-        "Python%203.9.6/RCAAN%20-%20Right%20Card%20at%20Any%20Number/"
-        "cards/" + code + ".svg",
-        "https://raw.githubusercontent.com/"
-        "AustinGabriel/Public-Domain-and-CC0-Playing-Cards/main/"
-        + urllib.parse.quote(
-            "svg cards/card fronts/{}/{} of {}.svg".format(
-                suit, rank_name, suit
-            ),
-            safe="/"
-        )
-    ]
-
-    last_error = None
-    for source_url in source_urls:
         try:
-            request = urllib.request.Request(
-                source_url,
-                headers={"User-Agent": "RCAAN/1.0", "Accept": "image/svg+xml"}
+            with open(local_path, "rb") as card_file:
+                content = card_file.read()
+            app.logger.debug("Carta %s carregada do arquivo local", code)
+        except OSError:
+            app.logger.exception("Não foi possível ler a carta local %s", code)
+
+    # 2. If only RCAAN.py was copied, obtain the asset from GitHub.
+    if content is None:
+        source_urls = [
+            "https://raw.githubusercontent.com/arluzz/Magic_Apps/main/"
+            "Python%203.9.6/RCAAN%20-%20Right%20Card%20at%20Any%20Number/"
+            "cards/" + code + ".svg",
+            "https://raw.githubusercontent.com/"
+            "AustinGabriel/Public-Domain-and-CC0-Playing-Cards/main/"
+            + urllib.parse.quote(
+                "svg cards/card fronts/{}/{} of {}.svg".format(
+                    suit, rank_name, suit
+                ),
+                safe="/"
             )
-            with urllib.request.urlopen(request, timeout=15) as response:
-                content = response.read()
+        ]
 
-            if b"<svg" not in content[:4096]:
-                raise ValueError("O arquivo recebido não contém SVG válido")
-
-            # Save a local copy when possible. Failure to write must not
-            # prevent the image from being displayed in the browser.
+        last_error = None
+        for source_url in source_urls:
             try:
-                os.makedirs(CARD_ASSETS_DIR, exist_ok=True)
-                temporary_path = local_path + ".download"
-                with open(temporary_path, "wb") as card_file:
-                    card_file.write(content)
-                os.replace(temporary_path, local_path)
-                app.logger.info("Carta %s baixada e salva em cache local", code)
-            except OSError:
-                app.logger.warning(
-                    "Carta %s carregada remotamente; cache em disco indisponível",
-                    code
+                request = urllib.request.Request(
+                    source_url,
+                    headers={"User-Agent": "RCAAN/1.0", "Accept": "image/svg+xml"}
                 )
+                with urllib.request.urlopen(request, timeout=15) as response:
+                    content = response.read()
 
-            image_response = make_response(content)
-            image_response.headers["Content-Type"] = "image/svg+xml; charset=utf-8"
-            image_response.headers["Content-Disposition"] = "inline"
-            image_response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
-            image_response.headers["X-Content-Type-Options"] = "nosniff"
-            return image_response
+                if b"<svg" not in content[:4096]:
+                    raise ValueError("O arquivo recebido não contém SVG válido")
 
-        except Exception as error:
-            last_error = error
+                try:
+                    os.makedirs(CARD_ASSETS_DIR, exist_ok=True)
+                    temporary_path = local_path + ".download"
+                    with open(temporary_path, "wb") as card_file:
+                        card_file.write(content)
+                    os.replace(temporary_path, local_path)
+                    app.logger.info("Carta %s baixada e armazenada localmente", code)
+                except OSError:
+                    app.logger.warning(
+                        "Carta %s servida diretamente; pasta local indisponível",
+                        code
+                    )
+                break
+            except Exception as error:
+                last_error = error
+                content = None
 
-    app.logger.exception(
-        "Não foi possível carregar a carta %s. Último erro: %s",
-        code,
-        last_error
-    )
-    return ("Card image unavailable: {}".format(last_error), 503)
+        if content is None:
+            app.logger.error(
+                "Falha ao carregar carta %s: %s",
+                code,
+                last_error
+            )
+            return ("Card image unavailable: {}".format(last_error), 503)
+
+    # Remove XML declaration / external DTD; the browser only needs the SVG root.
+    content = re.sub(br"^\s*<\?xml[^>]*\?>\s*", b"", content, count=1)
+    content = re.sub(br"<!DOCTYPE[^>]*>\s*", b"", content, count=1)
+
+    if b"<svg" not in content[:4096]:
+        app.logger.error("A carta %s não contém um documento SVG válido", code)
+        return ("Invalid SVG card asset", 500)
+
+    image_response = make_response(content)
+    image_response.headers["Content-Type"] = "image/svg+xml; charset=utf-8"
+    image_response.headers["Content-Disposition"] = 'inline; filename="{}.svg"'.format(code)
+    image_response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    image_response.headers["X-Content-Type-Options"] = "nosniff"
+    return image_response
 
 
 @app.route("/manifest.json")
@@ -237,7 +244,7 @@ def app_icon():
 @app.route("/sw.js")
 def service_worker():
     sw = """
-const CACHE_NAME = 'rcaan-v11';
+const CACHE_NAME = 'rcaan-v12';
 const PRECACHE = ['/manifest.json', '/icon.svg'];
 const CARD_CODES = [
   'AS','2S','3S','4S','5S','6S','7S','8S','9S','10S','JS','QS','KS',
