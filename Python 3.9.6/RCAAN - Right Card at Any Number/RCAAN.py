@@ -5,6 +5,8 @@ import secrets
 import logging
 import os
 import re
+import urllib.request
+import urllib.parse
 from functools import wraps
 
 app = Flask(__name__)
@@ -109,10 +111,56 @@ def support():
 @app.route("/cards/<card_code>.svg")
 def card_image(card_code):
     code = str(card_code).upper()
-    if not re.fullmatch(r"(?:A|[2-9]|10|J|Q|K)[SHDC]", code):
+    match = re.fullmatch(r"(A|[2-9]|10|J|Q|K)([SHDC])", code)
+    if not match:
         return ("Not found", 404)
 
+    rank, suit_code = match.groups()
+    suit_names = {"S": "spades", "H": "hearts", "D": "diamonds", "C": "clubs"}
+    rank_names = {"A": "ace", "J": "jack", "Q": "queen", "K": "king"}
+    suit = suit_names[suit_code]
+    rank_name = rank_names.get(rank, rank)
+
+    os.makedirs(CARD_ASSETS_DIR, exist_ok=True)
     filename = code + ".svg"
+    local_path = os.path.join(CARD_ASSETS_DIR, filename)
+
+    # The app can also run when only RCAAN.py was copied.
+    # Download the requested public-domain card once, then serve it locally.
+    if not os.path.isfile(local_path):
+        source_path = "svg cards/card fronts/{}/{} of {}.svg".format(
+            suit, rank_name, suit
+        )
+        source_url = (
+            "https://raw.githubusercontent.com/"
+            "AustinGabriel/Public-Domain-and-CC0-Playing-Cards/main/"
+            + urllib.parse.quote(source_path, safe="/")
+        )
+        temporary_path = local_path + ".download"
+
+        try:
+            request = urllib.request.Request(
+                source_url,
+                headers={"User-Agent": "RCAAN/1.0"}
+            )
+            with urllib.request.urlopen(request, timeout=12) as response:
+                content = response.read()
+
+            if b"<svg" not in content[:4096]:
+                raise ValueError("Invalid SVG card asset")
+
+            with open(temporary_path, "wb") as card_file:
+                card_file.write(content)
+            os.replace(temporary_path, local_path)
+        except Exception:
+            try:
+                if os.path.exists(temporary_path):
+                    os.remove(temporary_path)
+            except OSError:
+                pass
+            app.logger.exception("Falha ao obter a carta %s", code)
+            return ("Card image unavailable", 503)
+
     return send_from_directory(
         CARD_ASSETS_DIR,
         filename,
@@ -162,7 +210,7 @@ def app_icon():
 @app.route("/sw.js")
 def service_worker():
     sw = """
-const CACHE_NAME = 'rcaan-v9';
+const CACHE_NAME = 'rcaan-v10';
 const PRECACHE = ['/manifest.json', '/icon.svg'];
 const CARD_CODES = [
   'AS','2S','3S','4S','5S','6S','7S','8S','9S','10S','JS','QS','KS',
@@ -176,21 +224,6 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
     await cache.addAll(PRECACHE);
-
-    // Preload the complete deck in small batches to avoid a burst of 52 requests.
-    for (let i = 0; i < CARD_URLS.length; i += 8) {
-      const batch = CARD_URLS.slice(i, i + 8);
-      await Promise.all(batch.map(async url => {
-        try {
-          const response = await fetch(url, {credentials: 'same-origin'});
-          if (response.ok) {
-            await cache.put(url, response.clone());
-          }
-        } catch (error) {
-          // A failed card is fetched normally when it is first requested.
-        }
-      }));
-    }
     await self.skipWaiting();
   })());
 });
@@ -202,6 +235,21 @@ self.addEventListener('activate', event => {
       keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
     );
     await self.clients.claim();
+
+    // Warm the full deck in small batches after the new worker takes control.
+    const cache = await caches.open(CACHE_NAME);
+    for (let i = 0; i < CARD_URLS.length; i += 8) {
+      const batch = CARD_URLS.slice(i, i + 8);
+      await Promise.all(batch.map(async url => {
+        if (await cache.match(url)) return;
+        try {
+          const response = await fetch(url, {credentials: 'same-origin'});
+          if (response.ok) await cache.put(url, response.clone());
+        } catch (error) {
+          // A missing cache entry is fetched normally when that card is selected.
+        }
+      }));
+    }
   })());
 });
 
