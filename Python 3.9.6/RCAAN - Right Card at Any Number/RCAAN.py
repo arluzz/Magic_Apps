@@ -97,7 +97,7 @@ def logout():
 @app.route("/")
 @login_required
 def index():
-    return render_template_string(MAIN_HTML, card_cdn=CARD_CDN)
+    return render_template_string(MAIN_HTML)
 
 @app.route("/support")
 @login_required
@@ -107,24 +107,18 @@ def support():
 @app.route("/manifest.json")
 def manifest():
     data = {
-        "name": "Magician Practice Tools - RCARN",
-        "short_name": "RCARN",
+        "name": "RCAAN",
+        "short_name": "RCAAN",
         "start_url": "/",
         "display": "standalone",
-        "background_color": "#18181b",
-        "theme_color": "#166534",
+        "background_color": "#111111",
+        "theme_color": "#111111",
         "orientation": "portrait",
         "icons": [
             {
-                "src": "https://deckofcardsapi.com/static/img/AS.png",
-                "sizes": "192x192",
-                "type": "image/png",
-                "purpose": "any maskable"
-            },
-            {
-                "src": "https://deckofcardsapi.com/static/img/AS.png",
-                "sizes": "512x512",
-                "type": "image/png",
+                "src": "/icon.svg",
+                "sizes": "any",
+                "type": "image/svg+xml",
                 "purpose": "any maskable"
             }
         ]
@@ -133,24 +127,31 @@ def manifest():
     resp.headers["Content-Type"] = "application/manifest+json"
     return resp
 
+
+@app.route("/icon.svg")
+def app_icon():
+    svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+      <rect x="12" y="6" width="104" height="116" rx="13" fill="#f4f4f5"/>
+      <text x="28" y="48" font-family="Arial,sans-serif" font-size="28" font-weight="700" fill="#111">A</text>
+      <text x="27" y="78" font-family="Arial,sans-serif" font-size="30" fill="#111">♠</text>
+      <text x="64" y="91" text-anchor="middle" font-family="Arial,sans-serif" font-size="55" fill="#111">♠</text>
+    </svg>"""
+    resp = make_response(svg)
+    resp.headers["Content-Type"] = "image/svg+xml"
+    return resp
+
+
 @app.route("/sw.js")
 def service_worker():
     sw = """
-const CACHE_NAME = 'rcarn-v4';
-const CARD_CDN = 'https://deckofcardsapi.com/static/img/';
-const CARDS = ['AS','2S','3S','4S','5S','6S','7S','8S','9S','0S','JS','QS','KS',
-               'AH','2H','3H','4H','5H','6H','7H','8H','9H','0H','JH','QH','KH',
-               'AD','2D','3D','4D','5D','6D','7D','8D','9D','0D','JD','QD','KD',
-               'AC','2C','3C','4C','5C','6C','7C','8C','9C','0C','JC','QC','KC'];
-
-const PRECACHE = ['/', '/manifest.json', '/sw.js'];
+const CACHE_NAME = 'rcaan-v5';
+const PRECACHE = ['/', '/manifest.json', '/sw.js', '/icon.svg'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => {
-      const cardUrls = CARDS.map(c => CARD_CDN + c + '.png');
-      return cache.addAll([...PRECACHE, ...cardUrls]).catch(() => {});
-    })
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(PRECACHE))
+      .catch(() => {})
   );
   self.skipWaiting();
 });
@@ -158,31 +159,30 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys => Promise.all(
-      keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))
+      keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
     ))
   );
   self.clients.claim();
 });
 
 self.addEventListener('fetch', event => {
-  const url = event.request.url;
-  if (url.includes('deckofcardsapi.com/static/img/')) {
-    event.respondWith(
-      caches.match(event.request).then(cached => {
-        if (cached) return cached;
-        return fetch(event.request).then(resp => {
-          if (resp.ok) {
-            const clone = resp.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
-          }
-          return resp;
-        }).catch(() => cached);
-      })
-    );
+  const request = event.request;
+  const url = new URL(request.url);
+
+  if (request.method !== 'GET' || url.origin !== self.location.origin) {
     return;
   }
+
   event.respondWith(
-    caches.match(event.request).then(cached => cached || fetch(event.request).catch(() => cached))
+    fetch(request).then(response => {
+      if (response.ok && (url.pathname === '/' ||
+          url.pathname === '/manifest.json' ||
+          url.pathname === '/icon.svg')) {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+      }
+      return response;
+    }).catch(() => caches.match(request))
   );
 });
 """
@@ -398,189 +398,348 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js')}
 
 MAIN_HTML = """
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Magician Practice Tools</title>
-<link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#166534">
+<meta name="theme-color" content="#111111">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.json">
+<title>RCAAN</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,sans-serif;background:#18181b;color:#fff;min-height:100vh}
-.header{background:#166534;padding:1rem;font-weight:700;font-size:1.4rem;display:flex;justify-content:center;align-items:center;position:relative}
-.header span{cursor:pointer;position:absolute;right:1rem;opacity:.3;font-size:1.2rem}
-.container{max-width:480px;margin:0 auto;padding:1rem;text-align:center}
-h2{margin:1.5rem 0 .5rem;font-size:1.2rem}
-.card-img{width:220px;height:310px;border-radius:1rem;margin:1rem auto;box-shadow:0 10px 25px rgba(0,0,0,.5);cursor:pointer;user-select:none;border:3px solid #166534;object-fit:contain;background:#0f172a}
-.info{margin:.5rem 0;font-size:1.1rem}
-.btn{display:inline-block;background:#166534;color:#fff;border:none;padding:1rem 1.5rem;margin:.5rem;border-radius:9999px;font-weight:700;font-size:1rem;cursor:pointer;min-width:180px}
-.btn:active{transform:scale(.97)}
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:50;padding:1rem}
+:root{color-scheme:dark}
+body{
+  min-height:100vh;
+  min-height:100svh;
+  background:#111;
+  color:#f4f4f5;
+  font-family:Arial,Helvetica,sans-serif;
+}
+.container{
+  width:100%;
+  max-width:420px;
+  min-height:100vh;
+  min-height:100svh;
+  margin:0 auto;
+  padding:68px 24px 28px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:22px;
+}
+.card-img{
+  display:block;
+  width:210px;
+  height:294px;
+  object-fit:contain;
+  user-select:none;
+  -webkit-user-drag:none;
+  filter:drop-shadow(0 14px 28px rgba(0,0,0,.55));
+}
+.position{
+  min-height:54px;
+  color:#f4f4f5;
+  font-size:46px;
+  line-height:1;
+  font-weight:700;
+  letter-spacing:-2px;
+  font-variant-numeric:tabular-nums;
+}
+.actions{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  margin-top:4px;
+}
+.btn{
+  width:100%;
+  min-height:56px;
+  padding:15px 18px;
+  border:1px solid #e4e4e7;
+  border-radius:12px;
+  background:#e4e4e7;
+  color:#111;
+  font-size:16px;
+  font-weight:700;
+  cursor:pointer;
+  transition:background .12s ease,transform .12s ease,opacity .12s ease;
+}
+.btn:active{transform:scale(.985);background:#fff}
+.btn:disabled{opacity:.55;cursor:wait}
+.settings-trigger{
+  position:fixed;
+  top:14px;
+  right:16px;
+  width:38px;
+  height:38px;
+  border:0;
+  border-radius:50%;
+  background:transparent;
+  color:#a1a1aa;
+  font-size:21px;
+  cursor:pointer;
+  opacity:.65;
+}
+.modal-bg{
+  position:fixed;
+  inset:0;
+  z-index:50;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  background:rgba(0,0,0,.82);
+}
 .modal-bg.open{display:flex}
-.modal{background:#27272a;border-radius:1rem;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;padding:1.25rem}
-.modal h3{margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center}
-.close-btn{background:transparent;border:none;color:#fff;font-size:1.5rem;cursor:pointer}
-.section{border:1px solid #3f3f46;border-radius:.5rem;padding:1rem;margin-bottom:1rem}
-.section label{display:block;margin:.4rem 0;cursor:pointer}
-input[type=text],input[type=number]{width:100%;padding:.6rem;margin:.3rem 0;border-radius:.5rem;border:1px solid #166534;background:#18181b;color:#fff}
-.row{display:flex;gap:.5rem;align-items:center;margin:.5rem 0}
+.modal{
+  width:100%;
+  max-width:480px;
+  max-height:90vh;
+  overflow-y:auto;
+  padding:20px;
+  border:1px solid #3f3f46;
+  border-radius:16px;
+  background:#18181b;
+  color:#f4f4f5;
+}
+.modal h3{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:16px;
+  font-size:19px;
+}
+.close-btn{
+  border:0;
+  background:transparent;
+  color:#e4e4e7;
+  font-size:25px;
+  cursor:pointer;
+}
+.section{
+  margin-bottom:12px;
+  padding:14px;
+  border:1px solid #3f3f46;
+  border-radius:10px;
+}
+.section label{display:block;margin:8px 0;cursor:pointer}
+input[type=text],input[type=number]{
+  width:100%;
+  margin:4px 0;
+  padding:10px;
+  border:1px solid #52525b;
+  border-radius:8px;
+  background:#09090b;
+  color:#fff;
+}
+.row{display:flex;align-items:center;gap:10px;margin:7px 0}
 .row span{flex:1}
-.row input{flex:1}
-.footer-btns{display:flex;gap:.5rem;justify-content:center;margin-top:1rem;flex-wrap:wrap}
-.footer-btns button{flex:1;min-width:120px;padding:.8rem;border:none;border-radius:.5rem;font-weight:700;cursor:pointer;color:#fff}
-.ok{background:#166534}
-.cancel{background:#52525b}
-.logout{background:#dc2626;width:100%;margin-top:.5rem}
-.custom-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin-top:.5rem}
-.custom-grid input{padding:.4rem;font-size:.85rem;text-align:center}
-.toggle{display:flex;align-items:center;gap:.5rem}
-small{font-size:.75rem;color:#a1a1aa}
+.row input{max-width:110px}
+.footer-btns{display:flex;gap:8px;margin-top:14px}
+.footer-btns button,.modal-action{
+  flex:1;
+  min-height:42px;
+  padding:10px;
+  border:1px solid #71717a;
+  border-radius:8px;
+  background:#e4e4e7;
+  color:#111;
+  font-weight:700;
+  cursor:pointer;
+}
+.footer-btns .cancel{background:#27272a;color:#f4f4f5}
+.logout{
+  width:100%;
+  margin-top:10px;
+  min-height:42px;
+  border:1px solid #52525b;
+  border-radius:8px;
+  background:#27272a;
+  color:#f4f4f5;
+  font-weight:700;
+  cursor:pointer;
+}
+.custom-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:6px;
+  margin-top:8px;
+}
+.custom-grid input{text-align:center;padding:8px 4px}
+small{color:#a1a1aa;font-size:12px}
+@media(max-height:650px){
+  .container{gap:14px;padding-top:54px}
+  .card-img{width:155px;height:217px}
+  .position{font-size:38px;min-height:42px}
+  .btn{min-height:49px;padding:12px}
+}
 </style>
 </head>
 <body>
-<div class="header">
-Magician Practice Tools
-<span onclick="openSettings()">.</span>
-</div>
+<button class="settings-trigger" type="button" aria-label="Configurações" onclick="openSettings()">⚙</button>
 
-<div class="container">
-<h2>Any Card At Any Number Generator</h2>
-<img class="card-img" id="cardDisplay" src="{{card_cdn}}AS.png" alt="card" onclick="resetUsed()">
-<p class="info">Your random card is : <b id="cardName">AS</b></p>
-<p class="info">Your random position is : <b id="posNum">1</b></p>
-<button class="btn" onclick="randCard()">RANDOMISE CARD</button>
-<button class="btn" onclick="randPos()">RANDOMISE POSITION</button>
-</div>
+<main class="container">
+  <img class="card-img" id="cardDisplay" alt="Carta atual" decoding="async">
+  <div class="position" id="posNum">1</div>
+  <div class="actions">
+    <button class="btn" id="cardButton" type="button" onclick="randCard()">Gerar carta aleatória</button>
+    <button class="btn" id="positionButton" type="button" onclick="randPos()">Gerar número aleatório</button>
+  </div>
+</main>
 
 <div class="modal-bg" id="settingsModal">
-<div class="modal">
-<h3>Settings <button class="close-btn" onclick="closeSettings()">×</button></h3>
+  <div class="modal">
+    <h3>Configurações <button class="close-btn" type="button" onclick="closeSettings()">×</button></h3>
 
-<div class="section">
-<span>Select Stack:</span>
-<label><input type="radio" name="stack" value="0" checked> Mnemonica</label>
-<label><input type="radio" name="stack" value="1"> Aronson</label>
-<label><input type="radio" name="stack" value="2"> Stebbins</label>
-<label><input type="radio" name="stack" value="3"> Custom Stack</label>
-</div>
+    <div class="section">
+      <span>Sequência</span>
+      <label><input type="radio" name="stack" value="0" checked> Mnemonica</label>
+      <label><input type="radio" name="stack" value="1"> Aronson</label>
+      <label><input type="radio" name="stack" value="2"> Stebbins</label>
+      <label><input type="radio" name="stack" value="3"> Personalizada</label>
+    </div>
 
-<div class="section" id="customSection" style="display:none">
-<div class="row">
-<span>Custom stack :</span>
-<button class="btn" style="min-width:auto;padding:.4rem .8rem;font-size:.85rem" onclick="toggleCustomEdit()">Input / Update</button>
-</div>
-<div id="customNameShow" style="display:none;margin-top:.5rem"></div>
-<div id="customEditor" style="display:none">
-<input type="text" id="customName" placeholder="Stack name">
-<div class="custom-grid" id="customInputs"></div>
-<button class="btn" style="margin-top:.5rem" onclick="saveCustomTemp()">Save Custom</button>
-</div>
-</div>
+    <div class="section" id="customSection" style="display:none">
+      <div class="row">
+        <span>Baralho personalizado</span>
+        <button class="modal-action" type="button" style="flex:0 0 auto" onclick="toggleCustomEdit()">Editar</button>
+      </div>
+      <div id="customNameShow" style="display:none;margin-top:8px"></div>
+      <div id="customEditor" style="display:none">
+        <input type="text" id="customName" placeholder="Nome da sequência">
+        <div class="custom-grid" id="customInputs"></div>
+        <button class="modal-action" type="button" style="width:100%;margin-top:8px" onclick="saveCustomTemp()">Salvar baralho</button>
+      </div>
+    </div>
 
-<div class="section">
-<div class="row">
-<span>Number of clicks <b>before</b> force :</span>
-<input type="number" id="clicksBefore" min="0" value="0" style="max-width:80px">
-</div>
-</div>
+    <div class="section">
+      <div class="row">
+        <span>Cliques antes do resultado</span>
+        <input type="number" id="clicksBefore" min="0" max="51" value="0">
+      </div>
+    </div>
 
-<div class="section">
-<div class="row">
-<span>Face Card :</span>
-<input type="text" id="faceCard" placeholder="9H" style="max-width:100px">
-</div>
-<small>(e.g. 9H = Nine of Hearts)</small>
-<div class="toggle" style="margin-top:.5rem">
-<input type="checkbox" id="saveFace">
-<label for="saveFace">Save Face Card</label>
-</div>
-</div>
+    <div class="section">
+      <div class="row">
+        <span>Carta da face inferior</span>
+        <input type="text" id="faceCard" placeholder="9D">
+      </div>
+      <small>Exemplo: 9D, AS, KH ou 10C.</small>
+      <div class="row" style="margin-top:10px">
+        <input type="checkbox" id="saveFace">
+        <label for="saveFace">Manter carta da face</label>
+      </div>
+    </div>
 
-<div class="footer-btns">
-<button class="ok" onclick="saveSettings()">Ok</button>
-<button class="cancel" onclick="closeSettings()">Cancel</button>
-</div>
-<button class="logout" onclick="location.href='/logout'">Log Out</button>
-<button class="btn" style="width:100%;margin-top:.5rem;background:#3f3f46" onclick="location.href='/support'">Help / Support</button>
-</div>
+    <div class="footer-btns">
+      <button type="button" onclick="saveSettings()">Salvar</button>
+      <button class="cancel" type="button" onclick="closeSettings()">Fechar</button>
+    </div>
+    <button class="logout" type="button" onclick="location.href='/logout'">Sair</button>
+  </div>
 </div>
 
 <script>
-const CARD_CDN = "{{card_cdn}}";
 let state = {};
 let customTemp = {};
 
-function cardUrl(code){
-  let c = code;
-  if(c.startsWith("10")) c = "0" + c.slice(2);
-  return CARD_CDN + c + ".png";
-}
-
-async function loadState(){
-  const r = await fetch('/api/state');
-  state = await r.json();
-  updateUI();
-  document.querySelector(`input[name=stack][value="${state.stack_id}"]`).checked = true;
-  document.getElementById('clicksBefore').value = state.clicks_before;
-  document.getElementById('faceCard').value = state.face_card;
-  document.getElementById('saveFace').checked = state.save_face;
-  if(state.stack_id == 3){
-    document.getElementById('customSection').style.display = 'block';
-    if(state.custom_name){
-      document.getElementById('customNameShow').style.display = 'block';
-      document.getElementById('customNameShow').textContent = 'Custom stack in use: ' + state.custom_name;
-    }
-  }
+function makeCardImage(code){
+  const match = String(code || 'AS').toUpperCase().match(/^(10|[2-9]|A|J|Q|K)([SHDC])$/);
+  const rank = match ? match[1] : 'A';
+  const suitCode = match ? match[2] : 'S';
+  const suits = {S:'♠',H:'♥',D:'♦',C:'♣'};
+  const suit = suits[suitCode] || '♠';
+  const red = suitCode === 'H' || suitCode === 'D';
+  const ink = red ? '#b91c1c' : '#18181b';
+  const rankSize = rank === '10' ? 25 : 30;
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 336">' +
+      '<rect x="2" y="2" width="236" height="332" rx="17" fill="#fff" stroke="#d4d4d8" stroke-width="4"/>' +
+      '<g fill="' + ink + '" font-family="Arial, sans-serif" font-weight="700">' +
+        '<text x="19" y="40" font-size="' + rankSize + '">' + rank + '</text>' +
+        '<text x="20" y="69" font-size="27">' + suit + '</text>' +
+        '<g transform="rotate(180 120 168)">' +
+          '<text x="19" y="40" font-size="' + rankSize + '">' + rank + '</text>' +
+          '<text x="20" y="69" font-size="27">' + suit + '</text>' +
+        '</g>' +
+        '<text x="120" y="211" text-anchor="middle" font-size="112" font-weight="400">' + suit + '</text>' +
+      '</g>' +
+    '</svg>';
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
 
 function updateUI(){
   const code = state.current_card || 'AS';
-  document.getElementById('cardDisplay').src = cardUrl(code);
-  document.getElementById('cardName').textContent = code;
+  document.getElementById('cardDisplay').src = makeCardImage(code);
+  document.getElementById('cardDisplay').alt = 'Carta ' + code;
   document.getElementById('posNum').textContent = state.current_pos || 1;
 }
 
-async function randCard(){
-  const r = await fetch('/api/randomise_card', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
-  const d = await r.json();
-  state.current_card = d.card;
-  state.current_pos = d.pos;
-  state.card_clicks = d.card_clicks;
-  state.pos_clicks = d.pos_clicks;
-  state.used = d.used;
-  updateUI();
+async function loadState(){
+  try{
+    const response = await fetch('/api/state', {cache:'no-store'});
+    if(!response.ok) throw new Error('Falha ao carregar estado');
+    state = await response.json();
+    updateUI();
+
+    const stackInput = document.querySelector('input[name=stack][value="' + state.stack_id + '"]');
+    if(stackInput) stackInput.checked = true;
+    document.getElementById('clicksBefore').value = state.clicks_before || 0;
+    document.getElementById('faceCard').value = state.face_card || '9D';
+    document.getElementById('saveFace').checked = !!state.save_face;
+
+    if(state.stack_id == 3){
+      document.getElementById('customSection').style.display = 'block';
+      if(state.custom_name){
+        document.getElementById('customNameShow').style.display = 'block';
+        document.getElementById('customNameShow').textContent = state.custom_name;
+      }
+    }
+  }catch(error){
+    console.error(error);
+  }
 }
 
-async function randPos(){
-  const r = await fetch('/api/randomise_pos', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
-  const d = await r.json();
-  state.current_card = d.card;
-  state.current_pos = d.pos;
-  state.card_clicks = d.card_clicks;
-  state.pos_clicks = d.pos_clicks;
-  state.used = d.used;
-  updateUI();
+async function runAction(endpoint){
+  const buttons = [
+    document.getElementById('cardButton'),
+    document.getElementById('positionButton')
+  ];
+  buttons.forEach(button => button.disabled = true);
+  try{
+    const response = await fetch(endpoint, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:'{}',
+      cache:'no-store'
+    });
+    if(!response.ok) throw new Error('Falha na solicitação');
+    const data = await response.json();
+    state.current_card = data.card;
+    state.current_pos = data.pos;
+    state.card_clicks = data.card_clicks;
+    state.pos_clicks = data.pos_clicks;
+    state.used = data.used;
+    updateUI();
+  }catch(error){
+    console.error(error);
+  }finally{
+    buttons.forEach(button => button.disabled = false);
+  }
 }
 
-async function resetUsed(){
-  const r = await fetch('/api/reset', {method:'POST'});
-  const d = await r.json();
-  state.current_card = d.card;
-  state.current_pos = d.pos;
-  state.used = [];
-  state.card_clicks = 0;
-  state.pos_clicks = 0;
-  updateUI();
-}
+function randCard(){ return runAction('/api/randomise_card'); }
+function randPos(){ return runAction('/api/randomise_pos'); }
 
 function openSettings(){
   document.getElementById('settingsModal').classList.add('open');
   document.querySelectorAll('input[name=stack]').forEach(el=>{
     el.onchange = ()=>{
-      document.getElementById('customSection').style.display = el.value==3 ? 'block' : 'none';
-    }
+      document.getElementById('customSection').style.display = el.value == 3 ? 'block' : 'none';
+    };
   });
 }
 
@@ -589,19 +748,18 @@ function closeSettings(){
 }
 
 function toggleCustomEdit(){
-  const ed = document.getElementById('customEditor');
-  ed.style.display = ed.style.display==='none' ? 'block' : 'none';
-  if(ed.style.display==='block'){
+  const editor = document.getElementById('customEditor');
+  editor.style.display = editor.style.display === 'none' ? 'block' : 'none';
+  if(editor.style.display === 'block'){
     const grid = document.getElementById('customInputs');
     grid.innerHTML = '';
     for(let i=1;i<=52;i++){
-      const inp = document.createElement('input');
-      inp.type = 'text';
-      inp.placeholder = i;
-      inp.value = (state.stack && state.stack[i]) || '';
-      inp.dataset.pos = i;
-      inp.onchange = e => customTemp[i] = e.target.value.toUpperCase();
-      grid.appendChild(inp);
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.placeholder = i;
+      input.value = (state.stack && state.stack[i]) || '';
+      input.dataset.pos = i;
+      grid.appendChild(input);
     }
     document.getElementById('customName').value = state.custom_name || '';
   }
@@ -609,29 +767,34 @@ function toggleCustomEdit(){
 
 function saveCustomTemp(){
   customTemp = {};
-  document.querySelectorAll('#customInputs input').forEach(inp=>{
-    if(inp.value.trim()) customTemp[inp.dataset.pos] = inp.value.toUpperCase().trim();
+  document.querySelectorAll('#customInputs input').forEach(input=>{
+    if(input.value.trim()) customTemp[input.dataset.pos] = input.value.toUpperCase().trim();
   });
-  alert('Custom stack loaded in memory. Click Ok to apply.');
 }
 
 async function saveSettings(){
-  const sid = parseInt(document.querySelector('input[name=stack]:checked').value);
+  const selected = document.querySelector('input[name=stack]:checked');
   const payload = {
-    stack_id: sid,
-    clicks_before: parseInt(document.getElementById('clicksBefore').value)||0,
-    face_card: document.getElementById('faceCard').value.toUpperCase().trim()||'9D',
+    stack_id: selected ? parseInt(selected.value, 10) : 0,
+    clicks_before: parseInt(document.getElementById('clicksBefore').value, 10) || 0,
+    face_card: document.getElementById('faceCard').value.toUpperCase().trim() || '9D',
     save_face: document.getElementById('saveFace').checked,
     custom: customTemp,
-    custom_name: document.getElementById('customName') ? document.getElementById('customName').value : ''
+    custom_name: document.getElementById('customName').value
   };
-  await fetch('/api/settings', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
-  closeSettings();
-  loadState();
+  const response = await fetch('/api/settings', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(payload)
+  });
+  if(response.ok){
+    closeSettings();
+    await loadState();
+  }
 }
 
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('/sw.js').then(()=>console.log('SW registered')).catch(console.error);
+  navigator.serviceWorker.register('/sw.js').catch(error => console.error(error));
 }
 
 loadState();
