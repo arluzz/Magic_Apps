@@ -134,7 +134,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v51-notes-single-theme-reversible-transition';
+const CACHE_NAME = 'dfb-v52-notes-rounded-cards-deeper-graphite';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -1849,18 +1849,18 @@ button{border:0;cursor:pointer}
  .clock-timer-setup .clock-small-action{padding:0 10px!important;font-size:12px!important}
 }
 
-/* Notes theme: unified medium graphite, with only cards and search slightly raised. */
+/* Notes theme v52: deeper graphite base and rounded note cards. */
 #overlay{
- --notes-background:#292d35;
- --notes-surface:#343943;
- --notes-border:#454b57;
- background-color:#292d35!important;
+ --notes-background:#202329;
+ --notes-surface:#292e37;
+ --notes-border:#3a404b;
+ background-color:#202329!important;
 }
 #overlay .notes-app,
 #overlay .note-editor{
- background:#292d35!important;
- background-color:#292d35!important;
- color:#e9edf2!important;
+ background:#202329!important;
+ background-color:#202329!important;
+ color:#e3e7ed!important;
  color-scheme:dark!important;
 }
 #overlay .notes-toolbar,
@@ -1868,8 +1868,8 @@ button{border:0;cursor:pointer}
 #overlay .note-editor .editor-toolbar,
 #overlay .note-editor .editor-content,
 #overlay .note-editor .editor-bottom{
- background:#292d35!important;
- background-color:#292d35!important;
+ background:#202329!important;
+ background-color:#202329!important;
  background-image:none!important;
 }
 #overlay .notes-heading,
@@ -1883,18 +1883,61 @@ button{border:0;cursor:pointer}
  background:transparent!important;
  background-color:transparent!important;
 }
+#overlay #noteCards{
+ display:flex!important;
+ flex-direction:column!important;
+ gap:12px!important;
+ padding:0 0 calc(env(safe-area-inset-bottom) + 22px)!important;
+}
 #overlay .notes-search,
 #overlay #noteCards .note-card,
 #overlay .notes-menu{
- background:#343943!important;
- background-color:#343943!important;
- border-color:#454b57!important;
+ background:#292e37!important;
+ background-color:#292e37!important;
+ border-color:#3a404b!important;
  background-image:none!important;
+}
+#overlay .notes-search{
+ min-height:46px!important;
+ border-radius:15px!important;
 }
 #overlay .notes-search input{
  background:transparent!important;
  background-color:transparent!important;
- color:#edf0f4!important;
+ color:#e5e9ef!important;
+}
+#overlay #noteCards .note-card{
+ display:block!important;
+ width:100%!important;
+ min-height:0!important;
+ margin:0!important;
+ padding:16px 17px 15px!important;
+ border:1px solid #3a404b!important;
+ border-radius:16px!important;
+ border-bottom:1px solid #3a404b!important;
+ box-shadow:0 2px 6px rgba(0,0,0,.13)!important;
+ text-align:left!important;
+}
+#overlay #noteCards .note-card:first-child{
+ padding-top:16px!important;
+}
+#overlay #noteCards .note-card:last-child{
+ border-bottom:1px solid #3a404b!important;
+}
+#overlay #noteCards .note-card-main{
+ width:100%!important;
+}
+#overlay #noteCards .note-card-title{
+ color:#e7eaf0!important;
+}
+#overlay #noteCards .note-card-preview{
+ color:#b8c0cb!important;
+}
+#overlay #noteCards .note-card-meta{
+ color:#929ba8!important;
+}
+#overlay #noteCards .note-card-date{
+ color:#929ba8!important;
 }
 #overlay .notes-icon-btn,
 #overlay .note-editor .editor-tool,
@@ -1907,20 +1950,20 @@ button{border:0;cursor:pointer}
 #overlay .note-editor .editor-tool:active,
 #overlay .notes-menu button:active,
 #overlay #noteCards .note-card:active{
- background:#414752!important;
- background-color:#414752!important;
+ background:#343b46!important;
+ background-color:#343b46!important;
 }
-#overlay .note-editor .editor-title{color:#f0f2f5!important}
-#overlay .note-editor .editor-meta{color:#a1a8b3!important}
-#overlay .note-editor .editor-lines{color:#dfe4eb!important}
-#overlay .note-editor .editor-tool{color:#c6cdd7!important}
-#overlay .note-editor .editor-toolbar{border-bottom:1px solid #3a404b!important}
+#overlay .note-editor .editor-title{color:#e7eaf0!important}
+#overlay .note-editor .editor-meta{color:#969eaa!important}
+#overlay .note-editor .editor-lines{color:#cbd2dc!important}
+#overlay .note-editor .editor-tool{color:#b9c2ce!important}
+#overlay .note-editor .editor-toolbar{border-bottom:1px solid #303641!important}
 #overlay .note-editor .editor-bottom{
- border-top:1px solid #3a404b!important;
+ border-top:1px solid #303641!important;
  -webkit-backdrop-filter:none!important;
  backdrop-filter:none!important;
 }
-#overlay .editor-tool-separator{background:#454b57!important}
+#overlay .editor-tool-separator{background:#3a404b!important}
 #overlay .notes-menu-layer{background:rgba(0,0,0,.30)!important}
 #overlay .notes-fab{
  background:#d5a27a!important;
