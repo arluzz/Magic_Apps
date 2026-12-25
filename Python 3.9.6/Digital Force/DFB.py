@@ -134,7 +134,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v49-notes-charcoal-crossfade';
+const CACHE_NAME = 'dfb-v50-notes-unified-graphite-reversible-transition';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -1753,55 +1753,58 @@ button{border:0;cursor:pointer}
 }
 
 
-/* DFB Notes: one consistent charcoal surface, with gently raised controls. */
+/* DFB Notes v50: unify every editor surface in soft graphite. */
 #overlay{
- background:#111318!important;
- background-color:#111318!important;
+ background:#202228!important;
+ background-color:#202228!important;
 }
 #overlay .notes-app,
-#overlay .note-editor{
- background:#111318!important;
- background-color:#111318!important;
- color:#e9ebf0!important;
- color-scheme:dark!important;
-}
+#overlay .note-editor,
 #overlay .notes-toolbar,
 #overlay .notes-scroll,
 #overlay .note-editor .editor-toolbar,
 #overlay .note-editor .editor-content,
-#overlay .note-editor .editor-bottom{
- background:#111318!important;
- background-color:#111318!important;
+#overlay .note-editor .editor-title,
+#overlay .note-editor .editor-meta,
+#overlay .note-editor .editor-lines,
+#overlay .note-editor .editor-bottom,
+#overlay .note-editor .editor-format-group,
+#overlay .note-editor .editor-tool{
+ background:#202228!important;
+ background-color:#202228!important;
+ color-scheme:dark!important;
 }
-#overlay .note-editor{
- animation:none!important;
- backface-visibility:hidden!important;
-}
+#overlay .notes-app,
+#overlay .note-editor{color:#e9ebf0!important}
+#overlay .note-editor{animation:none!important;backface-visibility:hidden!important}
 #overlay .note-editor .editor-content,
-#overlay .note-editor #editorTitle,
-#overlay .note-editor #editorBody{
- box-shadow:none!important;
-}
-#overlay .note-editor .editor-toolbar{border-bottom:1px solid #20232a!important}
+#overlay .note-editor .editor-title,
+#overlay .note-editor .editor-meta,
+#overlay .note-editor .editor-lines{box-shadow:none!important}
+#overlay .note-editor .editor-toolbar{border-bottom:1px solid #2b2e35!important}
 #overlay .note-editor .editor-bottom{
- border-top:1px solid #20232a!important;
+ border-top:1px solid #2b2e35!important;
  -webkit-backdrop-filter:none!important;
  backdrop-filter:none!important;
 }
+#overlay .note-editor .editor-title{color:#f0f1f4!important}
+#overlay .note-editor .editor-meta{color:#969da8!important}
+#overlay .note-editor .editor-lines{color:#dce0e7!important}
+#overlay .note-editor .editor-tool{color:#c0c6d0!important}
+#overlay .note-editor .editor-tool:active{background:#30343d!important}
 #overlay .notes-search{
- background:#1b1e25!important;
- border:1px solid #2b303a!important;
- color:#aeb5c0!important;
+ background:#2a2e36!important;
+ background-color:#2a2e36!important;
+ border:1px solid #383e49!important;
+ color:#b6bec9!important;
 }
-#overlay .notes-search input{
- background:transparent!important;
- color:#edf0f4!important;
-}
+#overlay .notes-search input{background:transparent!important;color:#edf0f4!important}
 #overlay #noteCards .note-card{
- background:#191c22!important;
- border-color:#292e37!important;
+ background:#292d35!important;
+ background-color:#292d35!important;
+ border-color:#393e49!important;
 }
-#overlay #noteCards .note-card:active{background:#22262e!important}
+#overlay #noteCards .note-card:active{background:#343a44!important}
 #overlay .notes-transition-snapshot{pointer-events:none!important}
 @media(prefers-reduced-motion:reduce){
  #overlay .note-editor{animation:none!important;will-change:auto!important}
@@ -2861,7 +2864,7 @@ function renderEditor(newNote,noteId,sourceCard){
    });
   }
  }
- $overlay.style.backgroundColor='#111318';
+ $overlay.style.backgroundColor='#202228';
  if(newNote){activeNote={id:'note-'+Date.now(),title:'Nova nota',bodyText:'',bodyHtml:'',pinned:false,updatedAt:'',_new:true};activeNote.updatedAt=noteTime(activeNote.id);}
  else{activeNote=noteId==='force'?forcedNoteState:(noteId==='force-cards'?forcedCardState:(noteId==='force-numbers'?forcedNumberState:(noteId?customNotes.filter(function(n){return n.id===noteId})[0]:getSelectedNote())))||getSelectedNote();}
  if(activeNote===forcedNoteState&&activeNote.bodyText===null)activeNote.bodyText=defaultForcedText();
@@ -2881,22 +2884,22 @@ function renderEditor(newNote,noteId,sourceCard){
   '<input type="file" class="note-image-picker" id="noteImagePicker" accept="image/*"></section>';
  var editorRoot=$overlay.querySelector('.note-editor');
  if(editorRoot&&typeof editorRoot.animate==='function'){
-  /* Subtle native screen handoff: no full-page slide or card distortion. */
+  /* Subtle Android fade-through: both screens keep their real dimensions. */
   editorRoot.style.zIndex='2';
   if(noteTransitionSnapshot){
    noteTransitionSnapshot.classList.add('notes-transition-snapshot');
-   noteTransitionSnapshot.style.cssText+=';position:absolute!important;inset:0!important;z-index:3!important;pointer-events:none!important;will-change:opacity!important;';
+   noteTransitionSnapshot.style.cssText+=';position:absolute!important;inset:0!important;z-index:3!important;pointer-events:none!important;will-change:opacity,transform!important;';
    $overlay.appendChild(noteTransitionSnapshot);
    var listOut=noteTransitionSnapshot.animate(
-    [{opacity:1},{opacity:0}],
-    {duration:135,easing:'ease-out',fill:'forwards'}
+    [{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.985)'}],
+    {duration:180,easing:'cubic-bezier(.2,.7,.2,1)',fill:'forwards'}
    );
    listOut.onfinish=function(){if(noteTransitionSnapshot.parentNode)noteTransitionSnapshot.remove();};
   }
   editorRoot.animate([
-   {opacity:0,transform:'translate3d(0,5px,0) scale(.995)'},
-   {opacity:1,transform:'translate3d(0,0,0) scale(1)'}
-  ],{duration:155,easing:'cubic-bezier(.2,.7,.2,1)',fill:'both'});
+   {opacity:0,transform:'scale(1.015)'},
+   {opacity:1,transform:'scale(1)'}
+  ],{duration:180,easing:'cubic-bezier(.2,.7,.2,1)',fill:'both'});
  }
  var titleEl=$('#editorTitle'),bodyEl=$('#editorBody');
  titleEl.addEventListener('input',saveActiveNote);bodyEl.addEventListener('input',saveActiveNote);
@@ -3123,7 +3126,33 @@ $overlay.addEventListener('click',function(e){
  else if(a==='sleep-cancel'){stopwatch.sleep.editing=false;renderStopwatch();}
  else if(a==='sleep-save'){var bed=$('#sleepBedtime'),wake=$('#sleepWake');if(!bed||!wake||!bed.value||!wake.value){showToast('Preencha os dois horários');}else{stopwatch.sleep.bedtime=bed.value;stopwatch.sleep.wake=wake.value;stopwatch.sleep.configured=true;stopwatch.sleep.editing=false;saveClockState();renderStopwatch();showToast('Rotina salva');}}
  else if(a==='open-note')renderEditor(false,b.dataset.noteId||'force',b);
- else if(a==='back-notes'){saveActiveNote();if(activeNote&&activeNote._new)activeNote=null;renderNotes();S.noteEditor=false;}
+ else if(a==='back-notes'){
+  saveActiveNote();
+  if(activeNote&&activeNote._new)activeNote=null;
+  var editorReturnSnapshot=$overlay.querySelector('.note-editor');
+  editorReturnSnapshot=editorReturnSnapshot?editorReturnSnapshot.cloneNode(true):null;
+  if(editorReturnSnapshot){
+   Array.prototype.slice.call(editorReturnSnapshot.querySelectorAll('[id]')).forEach(function(node){node.removeAttribute('id')});
+   editorReturnSnapshot.querySelectorAll('[contenteditable]').forEach(function(node){node.removeAttribute('contenteditable')});
+   editorReturnSnapshot.querySelectorAll('button,input').forEach(function(node){node.disabled=true});
+  }
+  renderNotes();S.noteEditor=false;
+  var notesReturnScreen=$overlay.querySelector('.notes-app');
+  if(notesReturnScreen&&editorReturnSnapshot&&typeof notesReturnScreen.animate==='function'){
+   editorReturnSnapshot.classList.add('notes-transition-snapshot');
+   editorReturnSnapshot.style.cssText+=';position:absolute!important;inset:0!important;z-index:3!important;pointer-events:none!important;will-change:opacity,transform!important;';
+   $overlay.appendChild(editorReturnSnapshot);
+   var notesReturnIn=notesReturnScreen.animate(
+    [{opacity:0,transform:'scale(.985)'},{opacity:1,transform:'scale(1)'}],
+    {duration:180,easing:'cubic-bezier(.2,.7,.2,1)',fill:'both'}
+   );
+   var editorReturnOut=editorReturnSnapshot.animate(
+    [{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.985)'}],
+    {duration:180,easing:'cubic-bezier(.2,.7,.2,1)',fill:'forwards'}
+   );
+   editorReturnOut.onfinish=function(){if(editorReturnSnapshot.parentNode)editorReturnSnapshot.remove()};
+  }
+ }
  else if(a==='new-note')renderEditor(true);
  else if(a==='save-note'){
   // Concluído salva e encerra a edição, mas mantém a nota aberta.
