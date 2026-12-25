@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v57-opaque-wallpaper-pill-input';
+const CACHE_NAME = 'dfb-v58-solid-lock-dark-pill-input';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -1787,18 +1787,19 @@ button{border:0;cursor:pointer}
   pointer-events:auto!important;
 }
 
-/* Bloqueio opaco com uma cópia exata do wallpaper da tela inicial. */
-.force-lock{position:absolute;inset:0;z-index:1200;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(env(safe-area-inset-top) + 10vh) 20px calc(env(safe-area-inset-bottom) + 18px);background:#0b0908!important;color:#fff;text-align:center;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* Tela de entrada isolada: wallpaper copiado + campo cápsula bem escuro. */
+.force-lock{position:absolute!important;inset:0!important;z-index:1200!important;isolation:isolate!important;overflow:hidden!important;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(env(safe-area-inset-top) + 10vh) 20px calc(env(safe-area-inset-bottom) + 18px);background-color:#0b0908!important;background-image:none!important;color:#fff;text-align:center;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .force-lock[hidden]{display:none!important}
-.force-lock-wallpaper{position:absolute!important;inset:0!important;z-index:0!important;width:100%!important;height:100%!important;pointer-events:none!important}
-.force-lock-clock,.force-lock-date,.force-lock-form{position:relative;z-index:1}
+.force-lock-wallpaper{position:absolute!important;inset:0!important;z-index:0!important;display:block!important;width:100%!important;height:100%!important;visibility:visible!important;opacity:1!important;pointer-events:none!important}
+.force-lock-wallpaper:before,.force-lock-wallpaper:after{pointer-events:none!important}
+.force-lock-clock,.force-lock-date,.force-lock-form{position:relative!important;z-index:1!important}
 .force-lock-clock{margin-top:clamp(34px,8vh,66px);font-size:clamp(48px,13vw,64px);line-height:1;font-weight:300;letter-spacing:-2.5px;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.42)}
 .force-lock-date{margin-top:9px;color:rgba(255,255,255,.84);font-size:13px;font-weight:400;text-shadow:0 2px 10px rgba(0,0,0,.46)}
 .force-lock-form{width:min(240px,80vw);margin:auto 0 clamp(38px,12vh,92px);padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none}
-.force-lock-form input{display:block;box-sizing:border-box;width:100%;height:46px;margin:0;padding:0 20px;border:1px solid rgba(255,255,255,.34);border-radius:999px!important;outline:0;background:rgba(12,10,9,.82);box-shadow:0 5px 16px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.06);color:#fff;font-size:15px;letter-spacing:2px;text-align:center;caret-color:#fff;color-scheme:dark}
-.force-lock-form input::placeholder{font-size:12px;letter-spacing:.25px;color:rgba(255,255,255,.68)}
-.force-lock-form input:focus{border-color:rgba(255,255,255,.72);background:rgba(12,10,9,.92)}
-.force-lock-form input::-ms-reveal{display:none}
+.force-lock-form input#forceLockCode{appearance:none!important;-webkit-appearance:none!important;display:block!important;box-sizing:border-box!important;width:100%!important;height:46px!important;min-height:46px!important;margin:0!important;padding:0 20px!important;border:1px solid rgba(255,255,255,.25)!important;border-radius:9999px!important;outline:0!important;background-color:#080706!important;background-image:none!important;box-shadow:0 5px 17px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.045)!important;color:#fff!important;font-size:15px!important;letter-spacing:2px;text-align:center;caret-color:#fff;color-scheme:dark}
+.force-lock-form input#forceLockCode::placeholder{font-size:12px;letter-spacing:.25px;color:rgba(255,255,255,.58)}
+.force-lock-form input#forceLockCode:focus{border-color:rgba(255,255,255,.48)!important;background-color:#050403!important}
+.force-lock-form input#forceLockCode::-ms-reveal{display:none}
 </style>
 </head>
 <body>
@@ -1991,17 +1992,26 @@ function showForceLock(){
  var lock=$('#forceLock'),input=$('#forceLockCode'),sourceWallpaper=$wallpaper;
  if(!lock||!cfg.password_force)return;
 
- // Copia o wallpaper real, incluindo imagem personalizada e estilos inline.
- // Assim a tela de entrada fica opaca e os elementos da home não aparecem atrás.
+ // Isola a entrada da home e copia o visual efetivo do wallpaper atual.
+ $home.classList.add('hidden');
  if(sourceWallpaper){
   var lockWallpaper=$('.force-lock-wallpaper',lock);
   if(!lockWallpaper){
    lockWallpaper=sourceWallpaper.cloneNode(false);
    lockWallpaper.classList.add('force-lock-wallpaper');
+   lockWallpaper.removeAttribute('id');
    lock.insertBefore(lockWallpaper,lock.firstChild);
-  }else{
-   lockWallpaper.style.cssText=sourceWallpaper.style.cssText;
   }
+  var sourceStyle=window.getComputedStyle(sourceWallpaper);
+  lockWallpaper.style.setProperty('position','absolute','important');
+  lockWallpaper.style.setProperty('inset','0','important');
+  lockWallpaper.style.setProperty('z-index','0','important');
+  lockWallpaper.style.setProperty('display','block','important');
+  lockWallpaper.style.setProperty('background-color',sourceStyle.backgroundColor,'important');
+  lockWallpaper.style.setProperty('background-image',sourceStyle.backgroundImage,'important');
+  lockWallpaper.style.setProperty('background-size',sourceStyle.backgroundSize,'important');
+  lockWallpaper.style.setProperty('background-position',sourceStyle.backgroundPosition,'important');
+  lockWallpaper.style.setProperty('background-repeat',sourceStyle.backgroundRepeat,'important');
  }
 
  lock.hidden=false;
@@ -2046,6 +2056,7 @@ function unlockWithForce(raw){
  S.seq=[];S.timerForce=value;saveSequence();
  var lock=$('#forceLock'),input=$('#forceLockCode');
  if(lock){lock.hidden=true;if(lock._clockTimer){clearInterval(lock._clockTimer);lock._clockTimer=null;}}
+ $home.classList.remove('hidden');
  if(input)input.value='';
  if(navigator.vibrate)try{navigator.vibrate(24)}catch(e){}
  return true;
