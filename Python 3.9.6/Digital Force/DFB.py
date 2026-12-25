@@ -134,7 +134,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v50-photos-date-text-font';
+const CACHE_NAME = 'dfb-v51-photos-weekday-short-date';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -2102,9 +2102,14 @@ function photoDayLabel(photo){
  var today=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
  var day=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
  var distance=Math.round((today-day)/86400000);
- if(distance===0)return 'Hoje';
- if(distance===1)return 'Ontem';
- return photoDateText(d,d.getFullYear()!==now.getFullYear());
+ var weekdays=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+ var shortWeekdays=['Dom.','Seg.','Ter.','Qua.','Qui.','Sex.','Sáb.'];
+ var shortMonths=['jan.','fev.','mar.','abr.','mai.','jun.','jul.','ago.','set.','out.','nov.','dez.'];
+ if(distance===0)return weekdays[d.getDay()]+', Hoje';
+ if(distance===1)return weekdays[d.getDay()]+', Ontem';
+ var label=shortWeekdays[d.getDay()]+', '+String(d.getDate())+' de '+shortMonths[d.getMonth()];
+ if(d.getFullYear()!==now.getFullYear())label+=' de '+String(d.getFullYear());
+ return label;
 }
 function photoAlbumGroups(){
  var groups={},order=[];
