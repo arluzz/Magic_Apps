@@ -11,99 +11,58 @@ WIKI_CACHE = {"data": None, "updated": 0.0, "lock": threading.Lock()}
 WIKI_CACHE_SECONDS = 300
 
 
-class WikipediaHomeParser(HTMLParser):
-    """Extrai o artigo em destaque e os eventos da página principal."""
+class WikipediaTemplateParser(HTMLParser):
+    """Lê o conteúdo já expandido de uma predefinição da Wikipédia."""
 
-    def __init__(self):
+    def __init__(self, mode):
         super().__init__(convert_charrefs=True)
-        self.section = None
-        self.in_heading = False
-        self.heading_text = []
-        self.heading_tag = None
-        self.heading_previous_section = None
+        self.mode = mode
         self.paragraphs = []
         self.current_paragraph = None
-        self.featured_text = []
-        self.featured_links = []
-        self.events = []
         self.current_event = None
-        self.event_list_depth = 0
+        self.events = []
+        self.links = []
         self.current_anchor = None
-        self.featured_image = None
-
-    @staticmethod
-    def _normalise(value):
-        return " ".join((value or "").replace("_", " ").replace("-", " ").casefold().split())
+        self.images = []
+        self.list_depth = 0
+        self.target_list_depth = None
+        self.finished_first_list = False
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        element_id = self._normalise(attrs.get("id", ""))
-        raw_classes = (attrs.get("class") or "").split()
-        classes = self._normalise(attrs.get("class", ""))
 
-        # Os nomes dos módulos variam entre versões e idiomas.
-        marker = element_id + " " + classes
-        if ("mp tfa" in marker or "mp destaque" in marker or
-                "artigo em destaque" in marker or "artigo destacado" in marker):
-            self.section = "featured"
-        elif ("mp itn" in marker or "mp eventos" in marker or
-              "mp noticias" in marker or "eventos atuais" in marker or
-              "eventos recentes" in marker):
-            self.section = "events"
-
-        # A Página principal em português usa DIV.main-page-block-heading,
-        # e não necessariamente h2/h3 ou IDs mp-tfa/mp-itn.
-        if tag in ("h1", "h2", "h3", "h4") or "main-page-block-heading" in raw_classes:
-            self.in_heading = True
-            self.heading_tag = tag
-            self.heading_text = []
-            self.heading_previous_section = self.section
-            return
-
-        if self.in_heading:
-            return
-
-        if self.section == "featured":
+        if self.mode == "featured":
             if tag == "p" and self.current_paragraph is None:
                 self.current_paragraph = {"text": [], "links": []}
-            elif tag == "img" and self.featured_image is None:
-                self.featured_image = attrs.get("src")
+            elif tag == "img":
+                src = attrs.get("src") or attrs.get("data-src")
+                if src:
+                    self.images.append(src)
 
-        elif self.section == "events":
+        if self.mode == "events":
             if tag in ("ul", "ol"):
-                self.event_list_depth += 1
-            elif tag == "li" and self.event_list_depth and self.current_event is None:
+                self.list_depth += 1
+                if self.target_list_depth is None:
+                    self.target_list_depth = self.list_depth
+            elif (tag == "li" and self.target_list_depth is not None
+                  and self.list_depth == self.target_list_depth
+                  and not self.finished_first_list and self.current_event is None):
                 self.current_event = {"text": [], "links": []}
 
         if tag == "a" and attrs.get("href"):
             self.current_anchor = {"href": attrs["href"], "text": []}
 
     def handle_endtag(self, tag):
-        if self.in_heading:
-            if tag == self.heading_tag:
-                heading = self._normalise("".join(self.heading_text))
-                if "artigo em destaque" in heading or "artigo destacado" in heading:
-                    self.section = "featured"
-                elif ("eventos atuais" in heading or "eventos recentes" in heading or
-                      heading == "eventos" or "na imprensa" in heading):
-                    self.section = "events"
-                else:
-                    self.section = self.heading_previous_section
-                self.in_heading = False
-                self.heading_tag = None
-            return
-
         if tag == "a" and self.current_anchor is not None:
-            anchor = {
+            link = {
                 "href": self.current_anchor["href"],
                 "text": " ".join("".join(self.current_anchor["text"]).split())
             }
-            if self.section == "featured":
-                self.featured_links.append(anchor)
-                if self.current_paragraph is not None:
-                    self.current_paragraph["links"].append(anchor)
-            elif self.section == "events" and self.current_event is not None:
-                self.current_event["links"].append(anchor)
+            self.links.append(link)
+            if self.current_paragraph is not None:
+                self.current_paragraph["links"].append(link)
+            if self.current_event is not None:
+                self.current_event["links"].append(link)
             self.current_anchor = None
 
         if tag == "p" and self.current_paragraph is not None:
@@ -118,148 +77,145 @@ class WikipediaHomeParser(HTMLParser):
                 self.events.append(self.current_event)
             self.current_event = None
 
-        if tag in ("ul", "ol") and self.section == "events" and self.event_list_depth:
-            self.event_list_depth -= 1
+        if tag in ("ul", "ol") and self.list_depth:
+            if self.target_list_depth == self.list_depth and self.mode == "events":
+                self.finished_first_list = True
+            self.list_depth -= 1
 
     def handle_data(self, data):
-        if self.in_heading:
-            self.heading_text.append(data)
-            return
-
-        if self.section == "featured":
-            self.featured_text.append(data)
-            if self.current_paragraph is not None:
-                self.current_paragraph["text"].append(data)
-
-        elif self.section == "events" and self.current_event is not None:
+        if self.current_paragraph is not None:
+            self.current_paragraph["text"].append(data)
+        if self.current_event is not None:
             self.current_event["text"].append(data)
-
         if self.current_anchor is not None:
             self.current_anchor["text"].append(data)
 
 
+def _parse_wikipedia_template(page_title, mode):
+    response = requests.get(
+        WIKIPEDIA_API,
+        params={
+            "action": "parse",
+            "page": page_title,
+            "prop": "text",
+            "format": "json",
+            "formatversion": 2
+        },
+        headers=HEADERS,
+        timeout=20
+    )
+    response.raise_for_status()
+    payload = response.json()
+
+    if "error" in payload:
+        raise ValueError(payload["error"].get("info", "Erro retornado pela API da Wikipédia."))
+
+    parsed = payload.get("parse") or {}
+    page_html = parsed.get("text", "")
+    if isinstance(page_html, dict):
+        page_html = page_html.get("*", "")
+    if not page_html:
+        raise ValueError("A predefinição '" + page_title + "' retornou conteúdo vazio.")
+
+    parser = WikipediaTemplateParser(mode)
+    parser.feed(page_html)
+    return parser
+
+
 def load_wikipedia_home():
-    """Carrega e guarda em cache o artigo em destaque e os eventos atuais."""
+    """Obtém o destaque e os eventos diretamente das duas predefinições oficiais."""
     now = time.time()
     with WIKI_CACHE["lock"]:
         cached = WIKI_CACHE["data"]
         if cached and now - WIKI_CACHE["updated"] < WIKI_CACHE_SECONDS:
             return cached
 
-        errors = []
-        sources = [
-            (
-                WIKIPEDIA_API,
-                {
-                    "action": "parse",
-                    "page": WIKIPEDIA_HOME_PAGE,
-                    "prop": "text",
-                    "format": "json",
-                    "formatversion": 2
-                },
-                "api"
-            ),
-            (
-                "https://pt.wikipedia.org/wiki/Wikip%C3%A9dia:P%C3%A1gina_principal",
-                None,
-                "html"
+        try:
+            # Estas predefinições são as mesmas usadas pela Página principal.
+            featured_parser = _parse_wikipedia_template("Predefinição:Em destaque", "featured")
+            events_parser = _parse_wikipedia_template("Predefinição:Eventos atuais", "events")
+
+            featured_paragraph = next(
+                (
+                    paragraph for paragraph in featured_parser.paragraphs
+                    if len(paragraph.get("text", "")) > 35
+                    and any(
+                        link.get("text") and link.get("href", "").startswith(("/wiki/", "./", "https://pt.wikipedia.org/wiki/"))
+                        for link in paragraph.get("links", [])
+                    )
+                ),
+                None
             )
-        ]
 
-        for source_url, params, source_type in sources:
-            try:
-                response = requests.get(
-                    source_url,
-                    params=params,
-                    headers=HEADERS,
-                    timeout=20
+            if not featured_paragraph:
+                raise ValueError(
+                    "A predefinição Em destaque foi carregada, mas não contém um parágrafo reconhecível."
                 )
-                response.raise_for_status()
 
-                if source_type == "api":
-                    payload = response.json()
-                    if "error" in payload:
-                        raise ValueError(payload["error"].get("info", "Erro na API da Wikipédia."))
-                    parsed_page = payload.get("parse") or {}
-                    page_html = parsed_page.get("text", "")
-                    if isinstance(page_html, dict):
-                        page_html = page_html.get("*", "")
-                    if not page_html:
-                        raise ValueError("A API não retornou o HTML da página principal.")
-                else:
-                    page_html = response.text
+            featured_link = next(
+                (
+                    link for link in featured_paragraph["links"]
+                    if link.get("text")
+                    and link.get("href", "").startswith(("/wiki/", "./", "https://pt.wikipedia.org/wiki/"))
+                ),
+                None
+            )
 
-                parser = WikipediaHomeParser()
-                parser.feed(page_html)
+            if not featured_link:
+                raise ValueError("Não foi possível identificar o título do artigo em destaque.")
 
-                first_paragraph = next(
-                    (item for item in parser.paragraphs if item.get("text")),
+            summary_parts = [
+                paragraph["text"] for paragraph in featured_parser.paragraphs
+                if paragraph.get("text")
+            ][:2]
+
+            featured = {
+                "title": featured_link["text"],
+                "url": urljoin("https://pt.wikipedia.org", featured_link["href"]),
+                "summary": " ".join(summary_parts),
+                "image": (
+                    urljoin("https://pt.wikipedia.org", featured_parser.images[0])
+                    if featured_parser.images else None
+                )
+            }
+
+            events = []
+            for item in events_parser.events:
+                event_text = item.get("text", "")
+                if not event_text:
+                    continue
+                event_link = next(
+                    (link for link in item["links"] if link.get("text")),
                     None
                 )
-                featured_link = next(
-                    (link for link in parser.featured_links
-                     if link.get("text") and link.get("href", "").startswith(("/", "https://pt.wikipedia.org/"))),
-                    None
+                events.append({
+                    "text": event_text,
+                    "title": event_link["text"] if event_link else event_text[:100],
+                    "url": (
+                        urljoin("https://pt.wikipedia.org", event_link["href"])
+                        if event_link else None
+                    )
+                })
+
+            if not events:
+                raise ValueError(
+                    "A predefinição Eventos atuais foi carregada, mas sua lista de eventos está vazia."
                 )
 
-                # Mesmo sem <p>, o módulo pode conter o título e o texto do artigo.
-                if not featured_link:
-                    raise ValueError(
-                        "O conteúdo foi recebido, mas não foi possível identificar o link do artigo "
-                        "em destaque. Fonte: " + source_type +
-                        "; IDs mp-tfa encontrados: " + str("mp-tfa" in page_html)
-                    )
+            data = {
+                "featured": featured,
+                "events": events,
+                "updated_at": time.strftime("%d/%m/%Y %H:%M:%S", time.localtime()),
+                "source": "Predefinições oficiais da Wikipédia"
+            }
+            WIKI_CACHE["data"] = data
+            WIKI_CACHE["updated"] = now
+            return data
 
-                summary = (
-                    first_paragraph["text"]
-                    if first_paragraph
-                    else " ".join("".join(parser.featured_text).split())
-                )
-                if not summary:
-                    summary = featured_link["text"]
-
-                featured = {
-                    "title": featured_link["text"],
-                    "url": urljoin("https://pt.wikipedia.org", featured_link["href"]),
-                    "summary": summary,
-                    "image": (
-                        urljoin("https://pt.wikipedia.org", parser.featured_image)
-                        if parser.featured_image else None
-                    )
-                }
-
-                events = []
-                for item in parser.events:
-                    event_text = item.get("text", "")
-                    if not event_text:
-                        continue
-                    link = next(
-                        (entry for entry in item["links"] if entry.get("text")),
-                        None
-                    )
-                    events.append({
-                        "text": event_text,
-                        "title": link["text"] if link else event_text[:100],
-                        "url": urljoin("https://pt.wikipedia.org", link["href"]) if link else None
-                    })
-
-                data = {
-                    "featured": featured,
-                    "events": events,
-                    "updated_at": time.strftime("%d/%m/%Y %H:%M:%S", time.localtime()),
-                    "source": source_type
-                }
-
-                WIKI_CACHE["data"] = data
-                WIKI_CACHE["updated"] = now
-                return data
-
-            except Exception as error:
-                errors.append(source_type + ": " + str(error))
-
-        if cached:
-            return cached
-        raise RuntimeError("Não foi possível atualizar os dados da Wikipédia: " + " | ".join(errors))
+        except Exception as error:
+            if cached:
+                return cached
+            raise RuntimeError("Não foi possível atualizar os dados da Wikipédia: " + str(error))
 
 
 HTML_HOME = r'''<!DOCTYPE html>
