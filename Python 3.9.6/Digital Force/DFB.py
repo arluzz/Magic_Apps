@@ -134,7 +134,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v48-photos-date-plain-digits';
+const CACHE_NAME = 'dfb-v49-photos-ascii-date-everywhere';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -2076,6 +2076,15 @@ function photoDayKey(photo){
  var d=new Date(photoDateStamp(photo));
  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
+function photoDateText(date,includeYear){
+ /* Monta a data com algarismos ASCII e nomes de meses fixos.
+    Não usa Intl/toLocaleDateString, que variam conforme o dispositivo. */
+ var months=['janeiro','fevereiro','março','abril','maio','junho',
+             'julho','agosto','setembro','outubro','novembro','dezembro'];
+ var label=String(date.getDate())+' de '+months[date.getMonth()];
+ if(includeYear)label+=' de '+String(date.getFullYear());
+ return label;
+}
 function photoDayLabel(photo){
  var d=new Date(photoDateStamp(photo)),now=new Date();
  var today=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
@@ -2083,13 +2092,7 @@ function photoDayLabel(photo){
  var distance=Math.round((today-day)/86400000);
  if(distance===0)return 'Hoje';
  if(distance===1)return 'Ontem';
- /* Usa nomes explícitos para impedir que o navegador aplique formatos
-    especiais aos algarismos (como os emojis de tecla numérica). */
- var months=['janeiro','fevereiro','março','abril','maio','junho',
-             'julho','agosto','setembro','outubro','novembro','dezembro'];
- var label=String(d.getDate())+' de '+months[d.getMonth()];
- if(d.getFullYear()!==now.getFullYear())label+=' de '+d.getFullYear();
- return label;
+ return photoDateText(d,d.getFullYear()!==now.getFullYear());
 }
 function photoAlbumGroups(){
  var groups={},order=[];
@@ -2204,7 +2207,7 @@ function updatePhotoViewerMeta(index){
  var photo=photoLibrary[index];if(!photo)return;
  var stamp=Number(photo.lastModified||photo.addedAt||Date.now()),date=new Date(stamp);
  var dateEl=$('#photoViewerDate'),timeEl=$('#photoViewerTime'),countEl=$('#photoViewerCount');
- if(dateEl)dateEl.textContent=date.toLocaleDateString('pt-BR',{day:'numeric',month:'long'});
+ if(dateEl)dateEl.textContent=photoDateText(date,false);
  var indices=photoIndicesForCurrentView(),position=indices.indexOf(index);
  var countText=String(position>=0?position+1:1)+' de '+String(indices.length)+' fotos';
  if(timeEl)timeEl.textContent=date.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
