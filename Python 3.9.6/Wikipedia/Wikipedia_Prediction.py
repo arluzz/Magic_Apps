@@ -1,6 +1,7 @@
-from flask import Flask, request, jsonify, render_template_string
+from flask import Flask, request, jsonify, render_template_string, Response
 from html.parser import HTMLParser
-from urllib.parse import urljoin
+from html import escape
+from pathlib import Path
 import requests, time, threading
 app = Flask(__name__)
 state = {"query": None, "ts": 0.0, "lock": threading.Lock()}
@@ -11,119 +12,161 @@ WIKI_CACHE = {"data": None, "updated": 0.0, "lock": threading.Lock()}
 WIKI_CACHE_SECONDS = 300
 
 
-class WikipediaTemplateParser(HTMLParser):
-    """Lê o conteúdo já expandido de uma predefinição da Wikipédia."""
 
-    def __init__(self, mode):
+class WikipediaMainPageParser(HTMLParser):
+    """Extrai os blocos originais da página principal sem alterar sua aparência."""
+
+    VOID_TAGS = {
+        "area", "base", "br", "col", "embed", "hr", "img", "input",
+        "link", "meta", "param", "source", "track", "wbr"
+    }
+    ALLOWED_TAGS = {
+        "a", "abbr", "b", "blockquote", "br", "caption", "center", "code",
+        "dd", "div", "dl", "dt", "em", "figcaption", "figure", "h2", "h3",
+        "h4", "hr", "i", "img", "li", "ol", "p", "pre", "small", "span",
+        "strong", "sub", "sup", "table", "tbody", "td", "tfoot", "th",
+        "thead", "tr", "ul"
+    }
+    ALLOWED_ATTRS = {
+        "align", "alt", "border", "cellpadding", "cellspacing", "class",
+        "colspan", "decoding", "dir", "height", "href", "id", "lang",
+        "loading", "rel", "rowspan", "src", "srcset", "style", "target",
+        "title", "width"
+    }
+
+    def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.mode = mode
-        self.paragraphs = []
-        self.current_paragraph = None
-        self.current_event = None
-        self.events = []
-        self.links = []
-        self.current_anchor = None
-        self.images = []
-        self.list_depth = 0
-        self.target_list_depth = None
-        self.finished_first_list = False
+        self.heading_active = False
+        self.heading_depth = 0
+        self.heading_text = []
+        self.pending_section = None
+        self.capture_section = None
+        self.capture_div_depth = 0
+        self.capture_parts = []
+        self.skip_raw_tag = None
+        self.blocks = {}
+
+    @staticmethod
+    def _section_name(text):
+        title = " ".join((text or "").casefold().split())
+        if title == "artigo em destaque":
+            return "featured"
+        if title == "eventos atuais":
+            return "events"
+        return None
+
+    @staticmethod
+    def _safe_url(value):
+        value = (value or "").strip()
+        lowered = value.casefold()
+        if lowered.startswith(("javascript:", "data:", "vbscript:")):
+            return False
+        return True
+
+    def _render_start(self, tag, attrs):
+        tag = tag.lower()
+        if tag not in self.ALLOWED_TAGS:
+            return ""
+
+        rendered = []
+        for name, value in attrs:
+            name = name.lower()
+            if name not in self.ALLOWED_ATTRS or value is None:
+                continue
+            value = str(value)
+            if name in ("href", "src") and not self._safe_url(value):
+                continue
+            if name == "srcset" and any(
+                token in value.casefold() for token in ("javascript:", "data:text/html", "vbscript:")
+            ):
+                continue
+            if name == "style":
+                lowered = value.casefold()
+                if "expression(" in lowered or "javascript:" in lowered or "@import" in lowered:
+                    continue
+            rendered.append('{}="{}"'.format(name, escape(value, quote=True)))
+
+        suffix = (" " + " ".join(rendered)) if rendered else ""
+        return "<{}{}>".format(tag, suffix)
 
     def handle_starttag(self, tag, attrs):
-        attrs = dict(attrs)
+        tag = tag.lower()
+        attributes = dict(attrs)
+        classes = (attributes.get("class") or "").split()
 
-        if self.mode == "featured":
-            if tag == "p" and self.current_paragraph is None:
-                self.current_paragraph = {"text": [], "links": []}
-            elif tag == "img":
-                src = attrs.get("src") or attrs.get("data-src")
-                if src:
-                    self.images.append(src)
+        if self.capture_section:
+            if self.skip_raw_tag:
+                if tag == self.skip_raw_tag:
+                    self.skip_raw_tag = None
+                return
+            if tag in ("script", "style"):
+                self.skip_raw_tag = tag
+                return
+            if tag == "div":
+                self.capture_div_depth += 1
+            self.capture_parts.append(self._render_start(tag, attrs))
+            return
 
-        if self.mode == "events":
-            if tag in ("ul", "ol"):
-                self.list_depth += 1
-                if self.target_list_depth is None:
-                    self.target_list_depth = self.list_depth
-            elif (tag == "li" and self.target_list_depth is not None
-                  and self.list_depth == self.target_list_depth
-                  and not self.finished_first_list and self.current_event is None):
-                self.current_event = {"text": [], "links": []}
+        if self.heading_active:
+            if tag not in self.VOID_TAGS:
+                self.heading_depth += 1
+            return
 
-        if tag == "a" and attrs.get("href"):
-            self.current_anchor = {"href": attrs["href"], "text": []}
+        if tag == "div" and "main-page-block-heading" in classes:
+            self.heading_active = True
+            self.heading_depth = 1
+            self.heading_text = []
+            return
+
+        if (
+            tag == "div"
+            and "main-page-block-contents" in classes
+            and self.pending_section in ("featured", "events")
+        ):
+            self.capture_section = self.pending_section
+            self.capture_div_depth = 1
+            self.capture_parts = []
+            self.skip_raw_tag = None
 
     def handle_endtag(self, tag):
-        if tag == "a" and self.current_anchor is not None:
-            link = {
-                "href": self.current_anchor["href"],
-                "text": " ".join("".join(self.current_anchor["text"]).split())
-            }
-            self.links.append(link)
-            if self.current_paragraph is not None:
-                self.current_paragraph["links"].append(link)
-            if self.current_event is not None:
-                self.current_event["links"].append(link)
-            self.current_anchor = None
+        tag = tag.lower()
 
-        if tag == "p" and self.current_paragraph is not None:
-            self.current_paragraph["text"] = " ".join("".join(self.current_paragraph["text"]).split())
-            if self.current_paragraph["text"]:
-                self.paragraphs.append(self.current_paragraph)
-            self.current_paragraph = None
+        if self.capture_section:
+            if self.skip_raw_tag:
+                if tag == self.skip_raw_tag:
+                    self.skip_raw_tag = None
+                return
 
-        if tag == "li" and self.current_event is not None:
-            self.current_event["text"] = " ".join("".join(self.current_event["text"]).split())
-            if self.current_event["text"]:
-                self.events.append(self.current_event)
-            self.current_event = None
+            if tag == "div":
+                self.capture_div_depth -= 1
+                if self.capture_div_depth <= 0:
+                    self.blocks[self.capture_section] = "".join(self.capture_parts).strip()
+                    self.capture_section = None
+                    self.pending_section = None
+                    self.capture_parts = []
+                    return
 
-        if tag in ("ul", "ol") and self.list_depth:
-            if self.target_list_depth == self.list_depth and self.mode == "events":
-                self.finished_first_list = True
-            self.list_depth -= 1
+            if tag not in self.VOID_TAGS and tag in self.ALLOWED_TAGS:
+                self.capture_parts.append("</{}>".format(tag))
+            return
+
+        if self.heading_active:
+            if tag not in self.VOID_TAGS:
+                self.heading_depth -= 1
+            if self.heading_depth <= 0:
+                self.pending_section = self._section_name("".join(self.heading_text))
+                self.heading_active = False
+                self.heading_text = []
 
     def handle_data(self, data):
-        if self.current_paragraph is not None:
-            self.current_paragraph["text"].append(data)
-        if self.current_event is not None:
-            self.current_event["text"].append(data)
-        if self.current_anchor is not None:
-            self.current_anchor["text"].append(data)
-
-
-def _parse_wikipedia_template(page_title, mode):
-    response = requests.get(
-        WIKIPEDIA_API,
-        params={
-            "action": "parse",
-            "page": page_title,
-            "prop": "text",
-            "format": "json",
-            "formatversion": 2
-        },
-        headers=HEADERS,
-        timeout=20
-    )
-    response.raise_for_status()
-    payload = response.json()
-
-    if "error" in payload:
-        raise ValueError(payload["error"].get("info", "Erro retornado pela API da Wikipédia."))
-
-    parsed = payload.get("parse") or {}
-    page_html = parsed.get("text", "")
-    if isinstance(page_html, dict):
-        page_html = page_html.get("*", "")
-    if not page_html:
-        raise ValueError("A predefinição '" + page_title + "' retornou conteúdo vazio.")
-
-    parser = WikipediaTemplateParser(mode)
-    parser.feed(page_html)
-    return parser
+        if self.heading_active:
+            self.heading_text.append(data)
+        elif self.capture_section and not self.skip_raw_tag:
+            self.capture_parts.append(escape(data, quote=False))
 
 
 def load_wikipedia_home():
-    """Obtém o destaque e os eventos diretamente das duas predefinições oficiais."""
+    """Busca os blocos atuais na página principal e preserva o HTML original da Wikipédia."""
     now = time.time()
     with WIKI_CACHE["lock"]:
         cached = WIKI_CACHE["data"]
@@ -131,82 +174,44 @@ def load_wikipedia_home():
             return cached
 
         try:
-            # Estas predefinições são as mesmas usadas pela Página principal.
-            featured_parser = _parse_wikipedia_template("Predefinição:Em destaque", "featured")
-            events_parser = _parse_wikipedia_template("Predefinição:Eventos atuais", "events")
-
-            featured_paragraph = next(
-                (
-                    paragraph for paragraph in featured_parser.paragraphs
-                    if len(paragraph.get("text", "")) > 35
-                    and any(
-                        link.get("text") and link.get("href", "").startswith(("/wiki/", "./", "https://pt.wikipedia.org/wiki/"))
-                        for link in paragraph.get("links", [])
-                    )
-                ),
-                None
+            response = requests.get(
+                WIKIPEDIA_API,
+                params={
+                    "action": "parse",
+                    "page": WIKIPEDIA_HOME_PAGE,
+                    "prop": "text",
+                    "format": "json",
+                    "formatversion": 2
+                },
+                headers=HEADERS,
+                timeout=25
             )
+            response.raise_for_status()
+            payload = response.json()
+            if "error" in payload:
+                raise ValueError(payload["error"].get("info", "Erro retornado pela API da Wikipédia."))
 
-            if not featured_paragraph:
-                raise ValueError(
-                    "A predefinição Em destaque foi carregada, mas não contém um parágrafo reconhecível."
-                )
+            parsed = payload.get("parse") or {}
+            page_html = parsed.get("text", "")
+            if isinstance(page_html, dict):
+                page_html = page_html.get("*", "")
+            if not page_html:
+                raise ValueError("A Wikipédia não retornou o conteúdo da página principal.")
 
-            featured_link = next(
-                (
-                    link for link in featured_paragraph["links"]
-                    if link.get("text")
-                    and link.get("href", "").startswith(("/wiki/", "./", "https://pt.wikipedia.org/wiki/"))
-                ),
-                None
-            )
+            parser = WikipediaMainPageParser()
+            parser.feed(page_html)
 
-            if not featured_link:
-                raise ValueError("Não foi possível identificar o título do artigo em destaque.")
-
-            summary_parts = [
-                paragraph["text"] for paragraph in featured_parser.paragraphs
-                if paragraph.get("text")
-            ][:2]
-
-            featured = {
-                "title": featured_link["text"],
-                "url": urljoin("https://pt.wikipedia.org", featured_link["href"]),
-                "summary": " ".join(summary_parts),
-                "image": (
-                    urljoin("https://pt.wikipedia.org", featured_parser.images[0])
-                    if featured_parser.images else None
-                )
-            }
-
-            events = []
-            for item in events_parser.events:
-                event_text = item.get("text", "")
-                if not event_text:
-                    continue
-                event_link = next(
-                    (link for link in item["links"] if link.get("text")),
-                    None
-                )
-                events.append({
-                    "text": event_text,
-                    "title": event_link["text"] if event_link else event_text[:100],
-                    "url": (
-                        urljoin("https://pt.wikipedia.org", event_link["href"])
-                        if event_link else None
-                    )
-                })
-
-            if not events:
-                raise ValueError(
-                    "A predefinição Eventos atuais foi carregada, mas sua lista de eventos está vazia."
-                )
+            featured_html = parser.blocks.get("featured", "")
+            events_html = parser.blocks.get("events", "")
+            if not featured_html:
+                raise ValueError("Não foi possível localizar o bloco original 'Artigo em destaque'.")
+            if not events_html:
+                raise ValueError("Não foi possível localizar o bloco original 'Eventos atuais'.")
 
             data = {
-                "featured": featured,
-                "events": events,
-                "updated_at": time.strftime("%d/%m/%Y %H:%M:%S", time.localtime()),
-                "source": "Predefinições oficiais da Wikipédia"
+                "featured_html": featured_html,
+                "events_html": events_html,
+                "updated_at": time.strftime("%d/%m/%Y %H:%M:%S", time.localtime())
             }
             WIKI_CACHE["data"] = data
             WIKI_CACHE["updated"] = now
@@ -215,626 +220,31 @@ def load_wikipedia_home():
         except Exception as error:
             if cached:
                 return cached
-            raise RuntimeError("Não foi possível atualizar os dados da Wikipédia: " + str(error))
+            raise RuntimeError("Não foi possível atualizar a página principal da Wikipédia: " + str(error))
 
 
-HTML_HOME = r'''<!DOCTYPE html>
-<html lang="pt" dir="ltr"><head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
-<title>Wikipédia, a enciclopédia livre</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Linux+Libertine:ital,wght@0,400;0,700;1,400&display=swap');
-:root{--font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Lato,Helvetica,Arial,sans-serif;--font-serif:"Linux Libertine",Georgia,"Times New Roman",Times,serif;--color-base:#202122;--color-subtle:#54595d;--color-placeholder:#72777d;--color-link:#3366cc;--border:#c8ccd1;--bg:#fff;--bg-subtle:#f8f9fa}
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{font-size:100%}
-body{font-family:var(--font-sans);background:var(--bg);color:var(--color-base);line-height:1.4;font-size:16px;min-height:100vh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;overflow-y:scroll}
-@supports (font:-apple-system-body){body{font-size:94.1176%}}
-.header-container{
-    padding:0 16px;
-    background:#eaecf0;
-    box-shadow:inset 0 -1px 3px rgba(0,0,0,.08);
-}
-.minerva-header{
-    display:flex;
-    align-items:center;
-    width:100%;
-    height:3.375em;
-    white-space:nowrap;
-    border-top:1px solid #c8ccd1;
-    margin-top:-1px;
-}
-.navigation-drawer,.toggle-list{position:relative}
-.navigation-drawer{flex:0 0 44px}
-.toggle-list__checkbox{
-    position:absolute;
-    z-index:1;
-    opacity:0;
-    top:0;
-    left:0;
-    height:100%;
-    width:100%;
-    margin:0;
-    cursor:pointer;
-}
-.cdx-button{
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    gap:6px;
-    box-sizing:border-box;
-    min-height:32px;
-    margin:0;
-    border:1px solid transparent;
-    border-radius:2px;
-    padding:0 11px;
-    background:transparent;
-    color:#404244;
-    font-family:inherit;
-    font-size:1rem;
-    font-weight:700;
-    cursor:pointer;
-}
-.cdx-button--size-large{min-height:44px;padding:0 15px}
-.cdx-button--icon-only{min-width:32px;padding-left:0;padding-right:0}
-.cdx-button--icon-only.cdx-button--size-large{min-width:44px}
-.cdx-button--weight-quiet{background:transparent;border-color:transparent;color:#54595d}
-.cdx-button--weight-quiet:hover{background:#eaecf0}
-.minerva-header .navigation-drawer .toggle-list__checkbox,
-.minerva-header .navigation-drawer .toggle-list__toggle{margin-left:-12px}
-.minerva-header .branding-box a{
-    float:left;
-    margin-left:5px;
-    font-size:1em;
-    text-decoration:none;
-    color:#202122;
-}
-.minerva-header .branding-box a span{line-height:0;font-size:inherit}
-.minerva-header .branding-box a>*{float:left}
-.minerva-header .branding-box a img{opacity:.67;width:7.4375em;height:1.125em}
-.branding-box{flex:0 0 auto}
-.minerva-search-form{display:flex;width:100%;flex-grow:1;align-items:center;min-width:0}
-.minerva-search-form #searchIcon{margin-left:auto;flex:0 0 44px}
-.minerva-header .search-box{flex:1 0 auto;display:none}
-.minerva-header #headerSearchInput{cursor:text}
-.cdx-text-input{position:relative;box-sizing:border-box;min-width:256px;border-radius:2px;overflow:hidden}
-.cdx-text-input--has-start-icon{position:relative}
-.cdx-text-input__input{
-    display:block;box-sizing:border-box;min-height:32px;width:100%;max-height:2rem;
-    margin:0;border:1px solid #72777d;border-radius:2px;padding:4px 8px;
-    font-family:inherit;font-size:1rem;line-height:1.375rem;
-    background:#fff;color:#202122;
-}
-.cdx-text-input__input:focus{outline:1px solid transparent;border-color:#36c;box-shadow:inset 0 0 0 1px #36c}
-.cdx-text-input__input::placeholder{color:#72777d;opacity:1}
-.cdx-text-input--has-start-icon .cdx-text-input__input{padding-left:32px}
-.cdx-text-input__start-icon{
-    position:absolute;top:50%;left:8px;transform:translateY(-50%);
-    width:20px;height:20px;display:inline-block;background-color:#202122;
-    -webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"%23000\"><path d=\"M8 1a7 7 0 015.605 11.191l5.102 5.102-1.414 1.414-5.102-5.102A7 7 0 118 1m0 2a5 5 0 100 10A5 5 0 008 3\"/></svg>");
-    mask-image:url("data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"%23000\"><path d=\"M8 1a7 7 0 015.605 11.191l5.102 5.102-1.414 1.414-5.102-5.102A7 7 0 118 1m0 2a5 5 0 100 10A5 5 0 008 3\"/></svg>");
-    mask-position:center;mask-repeat:no-repeat;mask-size:20px;
-}
-.minerva-user-navigation{
-    display:flex;
-    min-width:auto;
-    min-height:3.375em;
-    height:100%;
-    width:auto;
-    align-items:center;
-    justify-content:flex-end;
-    position:relative;
-    flex:0 0 auto;
-    margin-right:-12px;
-}
-.minerva-user-menu .toggle-list__toggle{gap:0;padding-right:11px;padding-left:11px}
-.minerva-user-menu .toggle-list__toggle::after{
-    content:"";
-    min-width:10px;
-    min-height:10px;
-    width:1rem;
-    height:1rem;
-    display:inline-block;
-    vertical-align:text-bottom;
-    background-color:#54595d;
-    -webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"%23000\"><path d=\"m16.7 8-6 6H9.3l-6-6 1.4-1.4 5.3 5.3 5.3-5.3z\"/></svg>");
-    mask-image:url("data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"%23000\"><path d=\"m16.7 8-6 6H9.3l-6-6 1.4-1.4 5.3 5.3 5.3-5.3z\"/></svg>");
-    mask-position:center;
-    mask-repeat:no-repeat;
-    mask-size:1rem;
-}
-.minerva-icon{
-    min-width:10px;
-    min-height:10px;
-    width:calc(1rem + 4px);
-    height:calc(1rem + 4px);
-    display:inline-block;
-    vertical-align:text-bottom;
-    background-color:#54595d;
-    -webkit-mask-position:center;
-    mask-position:center;
-    -webkit-mask-repeat:no-repeat;
-    mask-repeat:no-repeat;
-    -webkit-mask-size:calc(1rem + 4px);
-    mask-size:calc(1rem + 4px);
-}
-.minerva-icon--menu{
-    -webkit-mask-image:url("https://pt.wikipedia.org/w/load.php?modules=skins.minerva.icons&image=menu&format=original&lang=pt&skin=minerva&version=99j4f");
-    mask-image:url("https://pt.wikipedia.org/w/load.php?modules=skins.minerva.icons&image=menu&format=original&lang=pt&skin=minerva&version=99j4f");
-}
-.minerva-icon--search{
-    -webkit-mask-image:url("https://pt.wikipedia.org/w/load.php?modules=skins.minerva.icons&image=search&format=original&lang=pt&skin=minerva&version=99j4f");
-    mask-image:url("https://pt.wikipedia.org/w/load.php?modules=skins.minerva.icons&image=search&format=original&lang=pt&skin=minerva&version=99j4f");
-}
-.minerva-icon--userAvatarOutline{
-    -webkit-mask-image:url("https://pt.wikipedia.org/w/load.php?modules=skins.minerva.icons&image=userAvatarOutline&format=original&lang=pt&skin=minerva&version=99j4f");
-    mask-image:url("https://pt.wikipedia.org/w/load.php?modules=skins.minerva.icons&image=userAvatarOutline&format=original&lang=pt&skin=minerva&version=99j4f");
-}
-.minerva-icon--die{
-    -webkit-mask-image:url("https://pt.wikipedia.org/w/load.php?modules=skins.minerva.icons&image=die&format=original&lang=pt&skin=minerva&version=99j4f");
-    mask-image:url("https://pt.wikipedia.org/w/load.php?modules=skins.minerva.icons&image=die&format=original&lang=pt&skin=minerva&version=99j4f");
-}
-.minerva-icon--mapPin{
-    -webkit-mask-image:url("https://pt.wikipedia.org/w/load.php?modules=skins.minerva.icons&image=mapPin&format=original&lang=pt&skin=minerva&version=99j4f");
-    mask-image:url("https://pt.wikipedia.org/w/load.php?modules=skins.minerva.icons&image=mapPin&format=original&lang=pt&skin=minerva&version=99j4f");
-}
-.minerva-icon--userAvatar{
-    -webkit-mask-image:url("https://pt.wikipedia.org/w/load.php?modules=skins.minerva.icons&image=userAvatar&format=original&lang=pt&skin=minerva&version=99j4f");
-    mask-image:url("https://pt.wikipedia.org/w/load.php?modules=skins.minerva.icons&image=userAvatar&format=original&lang=pt&skin=minerva&version=99j4f");
-}
-.minerva-icon--logIn{
-    -webkit-mask-image:url("https://pt.wikipedia.org/w/load.php?modules=skins.minerva.icons&image=logIn&format=original&lang=pt&skin=minerva&version=99j4f");
-    mask-image:url("https://pt.wikipedia.org/w/load.php?modules=skins.minerva.icons&image=logIn&format=original&lang=pt&skin=minerva&version=99j4f");
-}
-.minerva-icon--settings{
-    -webkit-mask-image:url("https://pt.wikipedia.org/w/load.php?modules=skins.minerva.icons&image=settings&format=original&lang=pt&skin=minerva&version=99j4f");
-    mask-image:url("https://pt.wikipedia.org/w/load.php?modules=skins.minerva.icons&image=settings&format=original&lang=pt&skin=minerva&version=99j4f");
-}
-.minerva-icon--newspaper{
-    -webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"%23000\"><path d=\"M12 15H8v-1h4zm4 0h-3V8h3zm-4-2H8v-1h4zm0-2H8v-1h4zm0-2H8V8h4zm4-2H8V5h8z\"/><path d=\"M20 19H3a3 3 0 01-3-3V4h2v12a1 1 0 001 1h1V1h16zM6 17h12V3H6z\"/></svg>");
-    mask-image:url("data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"%23000\"><path d=\"M12 15H8v-1h4zm4 0h-3V8h3zm-4-2H8v-1h4zm0-2H8v-1h4zm0-2H8V8h4zm4-2H8V5h8z\"/><path d=\"M20 19H3a3 3 0 01-3-3V4h2v12a1 1 0 001 1h1V1h16zM6 17h12V3H6z\"/></svg>");
-}
-.minerva-header .cdx-button--icon-only span+span{
-    position:absolute!important;
-    width:1px;height:1px;margin:-1px;padding:0;border:0;
-    overflow:hidden;clip:rect(1px,1px,1px,1px);
-}
-#mw-mf-page-left{
-    position:fixed;
-    top:0;left:0;bottom:0;
-    min-width:275px;
-    max-width:80%;
-    visibility:hidden;
-    z-index:202;
-    overflow-y:auto;
-    background:#eaecf0;
-    transform:translate(-100%,0);
-    transition:opacity 250ms ease-in-out,visibility 250ms ease-in-out,transform 250ms ease-in-out;
-}
-#mw-mf-page-left ul{padding:0 0 22px;list-style:none}
-#mw-mf-page-left .toggle-list-item{
-    display:block;
-    position:relative;
-    background:#fff;
-    border-top:1px solid #dadde3;
-    margin-top:-1px;
-}
-#mw-mf-page-left .toggle-list-item:first-child{border-top:0}
-.toggle-list-item__anchor{
-    display:flex;
-    align-items:center;
-    gap:6px;
-    padding:.75em .875em;
-    text-decoration:none;
-}
-.toggle-list-item__label{color:#54595d;font-weight:700;font-size:.875rem}
-#mw-mf-page-left .hlist{display:flex;flex-wrap:wrap}
-#mw-mf-page-left .hlist li{background:transparent;border:0;margin:0;font-size:.75em}
-#mw-mf-page-left .hlist a{color:#36c;padding:.7em 12px}
-.donate-banner{position:absolute;top:10000px;padding:.75em .875em;display:flex;align-items:center;background:#fff;border-top:1px solid #dadde3;color:#54595d;font-size:.875rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.donate-banner__link{display:flex;text-decoration:none;width:100%;align-items:center;justify-content:space-between}
-.donate-banner__text-container{display:flex;flex-direction:column;flex-grow:1;max-width:200px}
-.donate-banner__text{display:block;margin-bottom:15px}
-.donate-banner__subtitle{display:block;color:#54595d;font-weight:400;white-space:normal;overflow-wrap:break-word}
-.donate-banner__gif{width:75px;flex-shrink:0}
-.main-menu-mask{
-    position:fixed;
-    inset:0;
-    opacity:0;
-    background:rgba(0,0,0,.8);
-    z-index:201;
-    visibility:hidden;
-    transition:opacity 100ms ease-in-out,visibility 100ms ease-in-out;
-}
-#main-menu-input:checked ~ #mw-mf-page-left{visibility:visible;transform:translate(0,0)}
-#main-menu-input:checked ~ .main-menu-mask{visibility:visible;opacity:1}
-.toggle-list__list--drop-down{
-    background:#fff;
-    position:absolute;
-    overflow-y:auto;
-    z-index:203;
-    box-shadow:0 5px 17px rgba(0,0,0,.24),0 0 1px #a2a9b1;
-    visibility:hidden;
-    opacity:0;
-    transform:translateY(-8px);
-    transition:opacity 100ms ease-in-out,transform 100ms ease-in-out,visibility 100ms ease-in-out;
-}
-.minerva-user-menu-list{
-    top:100%;
-    margin-top:2px;
-    right:0;
-    min-width:200px;
-    max-width:21.875em;
-    border-radius:2px;
-    list-style:none;
-    padding:0;
-}
-#minerva-user-menu-checkbox:checked ~ .minerva-user-menu-list{
-    visibility:visible;
-    opacity:1;
-    transform:translateY(0);
-}
-.minerva-user-menu-list .toggle-list-item{display:block}
-.minerva-user-menu-list .toggle-list-item:hover{background:#eaecf0}
-@media screen and (min-width:640px){
-    .minerva-header .branding-box{min-width:8.3125em;width:auto}
-    .minerva-header .search-box{display:block;width:23.4375em;max-width:23.4375em}
-    .minerva-header #searchIcon{display:none}
-}
-@media screen and (min-width:720px){.minerva-header .branding-box{min-width:10.0625em}}
-@media (prefers-reduced-motion:reduce){
-    *,*::before,*::after{animation-duration:.01ms!important;transition-duration:0ms!important;scroll-behavior:auto!important}
-}
-.main{flex:1;margin:0 16px}
-.main-page-responsive-columns{display:block}
-.main-page-first-row>div{background-color:rgb(240,249,240)}
-.main-page-first-row>div+div{margin-top:30px}
-.section-heading{
-    color:rgb(85,85,85);
-    font-size:1.8em;
-    font-variant:small-caps;
-    padding:10px 10px 10px 25px;
-    background-color:#fff;
-    border-bottom:1px solid rgb(85,85,85);
-}
-.main-page-block-contents{
-    border-top:3px solid #fff;
-    padding:10px;
-    line-height:1.65;
-    overflow-wrap:break-word;
-}
-.featured{background:transparent}
-.featured-text{font-size:1rem;line-height:1.65;font-family:var(--font-sans)}
-.featured-text p{margin:.5em 0 1em}
-.featured-text a{color:var(--color-link);text-decoration:none}
-.featured-text a:active{text-decoration:underline}
-.featured-text b{font-weight:700}
-.featured-text i{font-style:italic}
-.featured-img{
-    float:right;
-    width:150px;
-    margin:0 0 .6em .6em;
-}
-.featured-img img{
-    width:150px;
-    height:200px;
-    display:block;
-    border:1px solid #c8ccd1;
-    background:#f8f9fa;
-}
-.events-column{background:rgb(240,240,249)}
-.events{padding:10px;line-height:1.65}
-.events-img{float:right;width:125px;margin:0 0 .6em .6em}
-.events-img img{display:block;width:125px;height:83px;border:1px solid #c8ccd1}
-.events ul{list-style-type:disc;padding-left:1em;padding-inline:1em 0}
-.events li{font-size:1rem;line-height:1.65;margin-bottom:10px}
-.events li:last-child{margin-bottom:0}
-@media (min-width:901px){
-    .main-page-responsive-columns{display:flex;flex-wrap:wrap;justify-content:space-between}
-    .main-page-responsive-columns>div:first-of-type{flex:1.18 1 0%;margin-right:2px}
-    .main-page-responsive-columns>div:last-of-type{flex:1 1 0%}
-    .main-page-first-row>div+div{margin-top:0}
-}
-@media (max-width:900px){
-    .main-page-first-row>div:last-of-type{background-color:rgb(240,240,249)}
-}
-.events a{color:var(--color-link);text-decoration:none}
-.footer{margin-top:auto;padding:16px;background:var(--bg-subtle);border-top:1px solid #eaecf0;font-size:13px;color:var(--color-subtle);text-align:center}
-.footer a{color:var(--color-link);text-decoration:none;margin:0 4px}
-.overlay{display:none;position:fixed;inset:0;background:#fff;z-index:200;flex-direction:column}
+HTML_SEARCH_CSS = r'''<style>
+.overlay{display:none;position:fixed;inset:0;z-index:9999;background:#fff;flex-direction:column;color:#202122}
 .overlay.on{display:flex}
-.search-bar{display:flex;align-items:center;height:3.375rem;padding:0 8px 0 4px;border-bottom:1px solid var(--border);gap:4px;background:#fff}
-.search-bar input{flex:1;border:none;outline:none;font-size:16px;font-family:var(--font-sans);padding:10px 4px;background:transparent;color:var(--color-base)}
-.search-bar input::placeholder{color:var(--color-placeholder)}
-.results{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.result{display:flex;align-items:flex-start;gap:12px;padding:11px 16px;border-bottom:1px solid #f0f0f0;text-decoration:none;color:inherit}
-.result:active{background:#f6f6f6}
-.thumb{width:48px;height:48px;border-radius:3px;background:#eaecf0;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.thumb img{width:100%;height:100%;object-fit:cover}
-.thumb svg{width:22px;height:22px;opacity:.45}
-.info{flex:1;min-width:0}
-.title{font-size:16px;font-weight:500;color:var(--color-base);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:1px}
-.desc{font-size:13.5px;color:var(--color-subtle);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.msg{padding:36px 16px;text-align:center;color:var(--color-placeholder);font-size:15px}
-.bottom-link{padding:12px 16px;border-top:1px solid #eaecf0;font-size:14px;display:none}
-.bottom-link a{color:var(--color-link);text-decoration:none}
-
-/* Busca móvel: estilos baseados na captura da interface Minerva/MediaWiki. */
-.overlay{
-    display:none;
-    position:fixed;
-    inset:0;
-    z-index:450;
-    width:100vw;
-    height:100vh;
-    height:100dvh;
-    max-width:none;
-    max-height:none;
-    border:0;
-    border-radius:0;
-    box-shadow:none;
-    background:#fff;
-    color:#202122;
-    flex-direction:column;
-}
-.overlay.on{display:flex}
-.search-bar{
-    display:flex;
-    flex:0 0 55px;
-    align-items:center;
-    box-sizing:border-box;
-    width:100%;
-    height:55px;
-    min-height:55px;
-    gap:8px;
-    padding:0 8px;
-    border:0;
-    border-bottom:1px solid #c8ccd1;
-    background:#eaecf0;
-}
-.icon-btn{
-    display:inline-flex;
-    flex:0 0 32px;
-    align-items:center;
-    justify-content:center;
-    width:32px;
-    min-width:32px;
-    height:32px;
-    margin:0;
-    padding:0;
-    border:1px solid transparent;
-    border-radius:2px;
-    background:transparent;
-    color:#404244;
-    cursor:pointer;
-}
+.search-bar{display:flex;flex:0 0 55px;align-items:center;gap:8px;padding:0 8px;background:#eaecf0;border-bottom:1px solid #c8ccd1}
+.icon-btn{display:inline-flex;flex:0 0 32px;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid transparent;border-radius:2px;background:transparent;color:#404244;cursor:pointer}
 .icon-btn:hover{background:#eaecf0}
-.icon-btn svg{display:block;flex:0 0 20px}
-.search-bar input{
-    display:block;
-    flex:1 1 auto;
-    box-sizing:border-box;
-    width:100%;
-    min-width:0;
-    min-height:32px;
-    height:32px;
-    max-height:32px;
-    margin:0;
-    padding:4px 8px;
-    border:1px solid #72777d;
-    border-radius:2px;
-    outline:0;
-    background:#fff;
-    color:#202122;
-    font-family:var(--font-sans);
-    font-size:16px;
-    line-height:1.375rem;
-    box-shadow:inset 0 0 0 1px transparent;
-}
-.search-bar input:hover{border-color:#27292d}
-.search-bar input:focus{
-    border-color:#36c;
-    box-shadow:inset 0 0 0 1px #36c;
-}
-.search-bar input::placeholder{color:#72777d;opacity:1}
-.results{
-    display:block;
-    flex:1 1 auto;
-    min-height:0;
-    width:100%;
-    box-sizing:border-box;
-    overflow-x:hidden;
-    overflow-y:auto;
-    padding:0;
-    background:#fff;
-    -webkit-overflow-scrolling:touch;
-}
-.result{
-    display:flex;
-    position:relative;
-    align-items:center;
-    box-sizing:border-box;
-    width:100%;
-    min-height:52px;
-    margin:0;
-    padding:6px 8px;
-    border:0;
-    border-radius:0;
-    background:#fff;
-    color:#202122;
-    text-decoration:none;
-    font-size:16px;
-    line-height:1.375rem;
-    transition:background-color .1s ease;
-}
-.result:hover,.result:focus{background:#f8f9fa;text-decoration:none}
-.result:active{background:#eaecf0}
-.thumb{
-    display:inline-flex;
-    flex:0 0 40px;
-    align-items:center;
-    justify-content:center;
-    box-sizing:border-box;
-    width:40px;
-    min-width:40px;
-    height:40px;
-    min-height:40px;
-    margin-right:8px;
-    overflow:hidden;
-    border:1px solid #c8ccd1;
-    border-radius:2px;
-    background:#f8f9fa;
-}
-.thumb img{display:block;width:100%;height:100%;object-fit:cover}
-.thumb svg{width:20px;height:20px;opacity:.55}
-.info{flex:1 1 auto;min-width:0;max-width:100%}
-.title{
-    margin:0;
-    overflow:hidden;
-    color:#202122;
-    font-size:16px;
-    font-weight:700;
-    line-height:1.375rem;
-    text-overflow:ellipsis;
-    white-space:nowrap;
-}
-.desc{
-    display:block;
-    overflow:hidden;
-    color:#54595d;
-    font-size:14px;
-    font-weight:400;
-    line-height:1.375rem;
-    text-overflow:ellipsis;
-    white-space:nowrap;
-}
-.msg{
-    padding:24px 16px;
-    color:#54595d;
-    text-align:center;
-    font-size:14px;
-    line-height:1.5;
-}
-.bottom-link{
-    display:none;
-    flex:0 0 auto;
-    box-sizing:border-box;
-    padding:12px 16px;
-    border-top:1px solid #c8ccd1;
-    background:#fff;
-    color:#54595d;
-    font-size:14px;
-    line-height:1.4;
-}
+.search-bar input{display:block;flex:1;min-width:0;height:32px;padding:4px 8px;border:1px solid #72777d;border-radius:2px;background:#fff;color:#202122;font:16px Arial,sans-serif}
+.search-bar input:focus{outline:1px solid #36c;border-color:#36c}
+.results{flex:1;min-height:0;overflow-y:auto;background:#fff}
+.result{display:flex;align-items:center;gap:10px;padding:7px 12px;border-bottom:1px solid #eaecf0;color:#202122;text-decoration:none}
+.result:hover,.result:focus{background:#f8f9fa}
+.thumb{display:flex;flex:0 0 40px;width:40px;height:40px;align-items:center;justify-content:center;overflow:hidden;border:1px solid #c8ccd1;background:#f8f9fa}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.info{flex:1;min-width:0}
+.title{overflow:hidden;color:#202122;font-size:16px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.desc{overflow:hidden;color:#54595d;font-size:14px;text-overflow:ellipsis;white-space:nowrap}
+.msg{padding:24px 16px;color:#54595d;text-align:center;font-size:14px}
+.bottom-link{display:none;padding:12px 16px;border-top:1px solid #c8ccd1;font-size:14px}
 .bottom-link a{color:#36c;text-decoration:none}
-.bottom-link a:hover{text-decoration:underline}
-@media (prefers-reduced-motion:reduce){
-    .result{transition:none}
-}
+</style>'''
 
-
-</style>
-</head>
-<body>
-<header class="header-container header-chrome">
-<div class="minerva-header">
-    <nav class="navigation-drawer toggle-list view-border-box">
-        <input type="checkbox" id="main-menu-input" class="toggle-list__checkbox" role="button" aria-haspopup="true" aria-expanded="false" aria-labelledby="mw-mf-main-menu-button">
-        <label for="main-menu-input" id="mw-mf-main-menu-button" aria-hidden="true" class="cdx-button cdx-button--size-large cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--icon-only cdx-button--weight-quiet toggle-list__toggle">
-            <span class="minerva-icon minerva-icon--menu"></span><span></span>
-        </label>
-        <div id="mw-mf-page-left" class="menu view-border-box">
-            <ul id="p-navigation" class="toggle-list__list">
-                <li class="toggle-list-item"><a class="toggle-list-item__anchor" href="https://pt.wikipedia.org/wiki/Wikip%C3%A9dia:P%C3%A1gina_principal"><span class="minerva-icon minerva-icon--newspaper"></span><span class="toggle-list-item__label">Página principal</span></a></li>
-                <li class="toggle-list-item"><a class="toggle-list-item__anchor" href="https://pt.wikipedia.org/wiki/Especial:Aleat%C3%B3ria"><span class="minerva-icon minerva-icon--die"></span><span class="toggle-list-item__label">Aleatório</span></a></li>
-                <li class="toggle-list-item"><a class="toggle-list-item__anchor" href="https://pt.wikipedia.org/wiki/Especial:Nearby"><span class="minerva-icon minerva-icon--mapPin"></span><span class="toggle-list-item__label">Nas redondezas</span></a></li>
-            </ul>
-            <ul id="p-personal" class="toggle-list__list">
-                <li class="toggle-list-item"><a class="toggle-list-item__anchor" href="https://pt.wikipedia.org/w/index.php?title=Especial:Criar_conta&amp;returnto=Wikip%C3%A9dia%3AP%C3%A1gina+principal"><span class="minerva-icon minerva-icon--userAvatar"></span><span class="toggle-list-item__label">Criar conta</span></a></li>
-                <li class="toggle-list-item"><a class="toggle-list-item__anchor" href="https://pt.wikipedia.org/w/index.php?title=Especial:Entrar&amp;returnto=Wikip%C3%A9dia%3AP%C3%A1gina+principal"><span class="minerva-icon minerva-icon--logIn"></span><span class="toggle-list-item__label">Iniciar sessão</span></a></li>
-            </ul>
-            <ul id="pt-preferences" class="toggle-list__list">
-                <li class="toggle-list-item"><a class="toggle-list-item__anchor" href="https://pt.wikipedia.org/w/index.php?title=Especial:MobileOptions&amp;returnto=Wikip%C3%A9dia%3AP%C3%A1gina+principal"><span class="minerva-icon minerva-icon--settings"></span><span class="toggle-list-item__label">Definições</span></a></li>
-            </ul>
-            <div class="donate-banner">
-                <a href="https://donate.wikimedia.org/?wmf_source=donate&amp;wmf_medium=sidebar&amp;wmf_campaign=pt.wikipedia.org&amp;uselang=pt&amp;wmf_key=minerva" class="donate-banner__link">
-                    <div class="donate-banner__text-container"><span class="donate-banner__text">Doar agora</span><span class="donate-banner__subtitle">Se a Wikipédia for útil para si, faça um donativo hoje.</span></div>
-                    <picture><source srcset="https://pt.wikipedia.org/static/images/donate/donate.png" media="(prefers-reduced-motion)"><img src="https://pt.wikipedia.org/static/images/donate/donate.gif" alt="" class="donate-banner__gif" loading="lazy"></picture>
-                </a>
-            </div>
-            <ul class="hlist">
-                <li><a href="https://pt.wikipedia.org/wiki/Wikip%C3%A9dia:Sobre_a_Wikip%C3%A9dia">Sobre a Wikipédia</a></li>
-                <li><a href="https://pt.wikipedia.org/wiki/Wikip%C3%A9dia:Aviso_geral">Avisos gerais</a></li>
-            </ul>
-        </div>
-        <label class="main-menu-mask" for="main-menu-input"></label>
-    </nav>
-
-    <div class="branding-box">
-        <a href="https://pt.wikipedia.org/wiki/Wikip%C3%A9dia:P%C3%A1gina_principal">
-            <span><img src="https://pt.wikipedia.org/static/images/mobile/copyright/wikipedia-wordmark-fr.svg" alt="Wikipédia" width="119" height="18" style="width:7.4375em;height:1.125em;"></span>
-        </a>
-    </div>
-
-    <form role="search" action="https://pt.wikipedia.org/w/index.php" method="get" class="minerva-search-form" id="headerSearchForm">
-        <div class="search-box">
-            <div class="cdx-typeahead-search cdx-typeahead-search--show-thumbnail cdx-typeahead-search--auto-expand-width">
-                <div class="cdx-search-input">
-                    <div class="cdx-search-input__input-wrapper">
-                        <div class="cdx-text-input cdx-text-input--has-start-icon">
-                            <input type="hidden" name="title" value="Especial:Pesquisar">
-                            <input class="search cdx-text-input__input" id="headerSearchInput" type="search" name="search" placeholder="Pesquisar na Wikipédia" aria-label="Pesquisar na Wikipédia" autocapitalize="none" spellcheck="false" autocomplete="off" value="">
-                            <span class="cdx-text-input__icon cdx-text-input__start-icon"></span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <button type="button" id="searchIcon" class="cdx-button cdx-button--size-large cdx-button--icon-only cdx-button--weight-quiet" aria-label="Pesquisar">
-            <span class="minerva-icon minerva-icon--search"></span><span>Procurar</span>
-        </button>
-    </form>
-
-    <div class="minerva-badge-container" style="display:none"><button id="minerva-badge" class="cdx-button cdx-button--size-large cdx-button--icon-only cdx-button--weight-quiet"><span class="minerva-icon"></span><span></span></button></div>
-
-    <nav class="minerva-user-navigation" aria-label="Navegação do utilizador">
-        <div class="toggle-list minerva-user-menu">
-            <input type="checkbox" id="minerva-user-menu-checkbox" class="toggle-list__checkbox" role="button" aria-labelledby="minerva-user-menu-toggle" aria-expanded="false" aria-haspopup="true">
-            <label id="minerva-user-menu-toggle" for="minerva-user-menu-checkbox" aria-hidden="true" class="cdx-button cdx-button--size-large cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--icon-only cdx-button--weight-quiet toggle-list__toggle">
-                <span class="minerva-icon minerva-icon--userAvatarOutline"></span><span>Menu do utilizador</span>
-            </label>
-            <ul class="toggle-list__list new minerva-user-menu-list toggle-list__list--drop-down" id="user-menu-list">
-                <li class="toggle-list-item"><a class="toggle-list-item__anchor" href="https://pt.wikipedia.org/w/index.php?title=Especial:Criar_conta&amp;returnto=Wikip%C3%A9dia%3AP%C3%A1gina+principal"><span class="minerva-icon minerva-icon--userAvatar"></span><span class="toggle-list-item__label">Criar conta</span></a></li>
-                <li class="toggle-list-item"><a class="toggle-list-item__anchor" href="https://pt.wikipedia.org/w/index.php?title=Especial:Entrar&amp;returnto=Wikip%C3%A9dia%3AP%C3%A1gina+principal"><span class="minerva-icon minerva-icon--logIn"></span><span class="toggle-list-item__label">Iniciar sessão</span></a></li>
-            </ul>
-        </div>
-    </nav>
-</div>
-</header>
-<main class="main">
-<div class="main-page-responsive-columns main-page-first-row">
-    <div class="featured-column">
-        <div class="section-heading">Artigo em destaque</div>
-        <div class="main-page-block-contents featured">
-            <div id="featuredContent" class="featured-text"><p>Carregando o artigo em destaque...</p></div>
-        </div>
-    </div>
-
-    <div class="events-column">
-        <div class="section-heading">Eventos atuais</div>
-        <div class="main-page-block-contents events">
-            <ul id="currentEvents"><li>Carregando os eventos atuais...</li></ul>
-            <p id="wikiUpdated" style="margin-top:12px;font-size:12px;color:#72777d"></p>
-        </div>
-    </div>
-</div>
-</main>
-<footer class="footer">
-Conteúdo disponível sob <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt">CC BY-SA 4.0</a> · <a href="https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Terms_of_Use">Termos de Uso</a> · <a href="https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Privacy_policy">Privacidade</a><br>
-<a href="https://pt.wikipedia.org" style="display:inline-block;margin-top:8px">Versão desktop</a>
-</footer>
-<div class="overlay" id="overlay">
+HTML_SEARCH_OVERLAY = r'''<div class="overlay" id="overlay">
 <div class="search-bar">
 <button class="icon-btn" id="closeSearch" aria-label="Voltar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></button>
 <input type="search" id="q" placeholder="Pesquisar na Wikipédia" autocomplete="off" enterkeyhint="search" autocorrect="off" autocapitalize="off" spellcheck="false">
@@ -842,8 +252,9 @@ Conteúdo disponível sob <a href="https://creativecommons.org/licenses/by-sa/4.
 </div>
 <div class="results" id="results"></div>
 <div class="bottom-link" id="bottom"><a href="#" id="fullLink">Procurar por páginas que contenham <span id="qspan"></span></a></div>
-</div>
-<script>
+</div>'''
+
+HTML_SEARCH_SCRIPT = r'''<script>
 (function(){
 const overlay=document.getElementById('overlay'),q=document.getElementById('q'),results=document.getElementById('results'),clearBtn=document.getElementById('clearBtn'),bottom=document.getElementById('bottom'),qspan=document.getElementById('qspan'),fullLink=document.getElementById('fullLink');
 let timer=null,lastQ='';
@@ -887,12 +298,44 @@ document.getElementById('headerSearchForm').addEventListener('submit',function(e
 function doSearch(term){if(term===lastQ)return;lastQ=term;results.innerHTML='<div class="msg">Carregando…</div>';bottom.style.display='none';fetch('/api/search?q='+encodeURIComponent(term)).then(function(r){return r.json()}).then(function(data){var pages=data.pages||[];if(!pages.length){results.innerHTML='<div class="msg">Nenhum resultado encontrado</div>';return}var html='';pages.forEach(function(p){var th;if(p.thumbnail&&p.thumbnail.url){var src=p.thumbnail.url.startsWith('//')?'https:'+p.thumbnail.url:p.thumbnail.url;th='<img src="'+src+'" alt="" loading="lazy">'}else th='<svg viewBox="0 0 24 24" fill="#72777d"><path d="M19 5v14H5V5h14m0-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-4.86 8.86l-3 3.87L9 13.14 6 17h12l-3.86-5.14z"/></svg>';var desc=p.description||p.excerpt||'';var href='https://pt.wikipedia.org/wiki/'+encodeURIComponent(p.key.replace(/ /g,'_'));html+='<a class="result" href="'+href+'"><div class="thumb">'+th+'</div><div class="info"><div class="title">'+esc(p.title)+'</div>'+(desc?'<div class="desc">'+esc(desc)+'</div>':'')+'</div></a>'});results.innerHTML=html;qspan.textContent=term;fullLink.href='https://pt.wikipedia.org/w/index.php?search='+encodeURIComponent(term);bottom.style.display='block'}).catch(function(){results.innerHTML='<div class="msg">Erro ao buscar</div>'})}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 })();
-</script>
-<script>
+</script>'''
+
+HTML_REFRESH_SCRIPT = r'''<script>
 (function(){
-    var featuredBox = document.getElementById('featuredContent');
-    var eventsBox = document.getElementById('currentEvents');
-    var updatedBox = document.getElementById('wikiUpdated');
+    var featuredBox = document.querySelector('[data-wiki-section="featured"]');
+    var eventsBox = document.querySelector('[data-wiki-section="events"]');
+
+    function updateHome(){
+        if (!featuredBox || !eventsBox) return;
+        var endpoint = new URL('api/wikipedia-home', window.location.href).toString();
+
+        fetch(endpoint, {cache:'no-store'})
+            .then(function(response){
+                return response.json().catch(function(){
+                    throw new Error('O servidor retornou uma resposta que não é JSON.');
+                }).then(function(data){
+                    if (!response.ok) throw new Error(data.error || ('Erro HTTP ' + response.status));
+                    return data;
+                });
+            })
+            .then(function(data){
+                if (!data.featured_html || !data.events_html){
+                    throw new Error('A Wikipédia não retornou os dois blocos da página principal.');
+                }
+                featuredBox.innerHTML = data.featured_html;
+                eventsBox.innerHTML = data.events_html;
+            })
+            .catch(function(error){
+                var message = error && error.message ? error.message : 'Erro desconhecido.';
+                featuredBox.innerHTML = '<p>Não foi possível atualizar o artigo em destaque.</p>' +
+                    '<p style="font-size:13px;color:#a00">Detalhes: ' + escapeHtml(message) + '</p>' +
+                    '<p><button type="button" id="retryWikiHome">Tentar novamente</button></p>';
+                eventsBox.innerHTML = '<p>Não foi possível atualizar os eventos atuais.</p>' +
+                    '<p style="font-size:13px;color:#a00">' + escapeHtml(message) + '</p>';
+                var retry = document.getElementById('retryWikiHome');
+                if (retry) retry.onclick = updateHome;
+            });
+    }
 
     function escapeHtml(value){
         return String(value || '').replace(/[&<>"']/g, function(ch){
@@ -900,96 +343,61 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
         });
     }
 
-    function safeUrl(value){
-        try {
-            var url = new URL(value, window.location.origin);
-            if (url.protocol === 'https:' || url.protocol === 'http:') return url.href;
-        } catch (error) {}
-        return '#';
-    }
-
-    function updateHome(){
-        // URL relativa: funciona também quando o Flask está publicado numa subpasta.
-        var apiUrl = new URL('api/wikipedia-home', window.location.href).toString();
-        fetch(apiUrl, {cache:'no-store'})
-            .then(function(response){
-                return response.json().catch(function(){
-                    throw new Error('O servidor retornou uma resposta que não é JSON.');
-                }).then(function(data){
-                    if (!response.ok){
-                        throw new Error(data.error || ('Erro HTTP ' + response.status));
-                    }
-                    return data;
-                });
-            })
-            .then(function(data){
-                if (data.featured && data.featured.title){
-                    var article = data.featured;
-                    var title = escapeHtml(article.title);
-                    var link = safeUrl(article.url);
-                    var image = '';
-                    if (article.image){
-                        image = '<figure class="featured-img"><a href="' + link + '"><img src="' +
-                            safeUrl(article.image) + '" alt="' + title +
-                            '" width="150" height="200" loading="lazy"></a></figure>';
-                    }
-                    featuredBox.innerHTML = image +
-                        '<div class="featured-text"><p><b><a href="' + link + '">' + title +
-                        '</a></b> — ' + escapeHtml(article.summary) + '</p>' +
-                        '<p><i><b><a href="' + link + '">Artigo completo...</a></b></i></p></div>';
-                }
-
-                if (Array.isArray(data.events) && data.events.length){
-                    eventsBox.innerHTML = data.events.map(function(item){
-                        var text = String(item.text || '');
-                        var title = String(item.title || '');
-                        var url = safeUrl(item.url);
-                        if (title && text.toLocaleLowerCase().indexOf(title.toLocaleLowerCase()) === 0){
-                            return '<li><b><a href="' + url + '">' + escapeHtml(title) +
-                                '</a></b>' + escapeHtml(text.slice(title.length)) + '</li>';
-                        }
-                        return '<li>' + escapeHtml(text) +
-                            (item.url ? ' <a href="' + url + '">Ver artigo</a>' : '') + '</li>';
-                    }).join('');
-                } else {
-                    eventsBox.innerHTML = '<li>Nenhum evento atual foi listado pela Wikipédia.</li>';
-                }
-
-                if (updatedBox && data.updated_at){
-                    updatedBox.textContent = 'Dados consultados em ' + data.updated_at;
-                }
-            })
-            .catch(function(error){
-                var message = error && error.message ? error.message : 'Erro desconhecido.';
-                var connectionHint = '';
-                if (message === 'Failed to fetch' || error instanceof TypeError){
-                    connectionHint = '<p style="font-size:13px;color:#a00">' +
-                        'Não foi possível conectar ao servidor Flask. Confirme que o Python continua ' +
-                        'executando e que esta página foi aberta pelo endereço do Flask, não como arquivo HTML. ' +
-                        'Teste também a rota de saúde: <a href="' +
-                        escapeHtml(new URL('api/health', window.location.href).toString()) +
-                        '" target="_blank" rel="noopener">verificar servidor</a>.</p>';
-                }
-                featuredBox.innerHTML = '<p>Não foi possível carregar o artigo em destaque.</p>' +
-                    '<p style="font-size:13px;color:#a00">Detalhes: ' + escapeHtml(message) + '</p>' +
-                    connectionHint +
-                    '<p><button type="button" id="retryWikiHome">Tentar novamente</button></p>';
-                eventsBox.innerHTML = '<li>Não foi possível carregar os eventos atuais. ' +
-                    escapeHtml(message) + '</li>';
-
-                var retryButton = document.getElementById('retryWikiHome');
-                if (retryButton){
-                    retryButton.onclick = updateHome;
-                }
-            });
-    }
-
     updateHome();
     window.setInterval(updateHome, 5 * 60 * 1000);
 })();
-</script>
-</body></html>
-'''
+</script>'''
+
+def build_home_html():
+    """Serve o HTML de referência do usuário, substituindo só as notícias e o destaque."""
+    reference_path = Path(__file__).resolve().with_name(
+        "Wikipédia, a enciclopédia livre (25_12_2026 16：19：55).html"
+    )
+    if not reference_path.is_file():
+        raise FileNotFoundError(
+            "O HTML de referência precisa ficar na mesma pasta do Wikipedia_Prediction.py: "
+            + reference_path.name
+        )
+
+    page_html = reference_path.read_text(encoding="utf-8")
+
+    # Remove o conteúdo injetado por extensões do navegador no final do arquivo SingleFile.
+    extension_marker = "<iframe src allow=microphone"
+    extension_position = page_html.find(extension_marker)
+    if extension_position >= 0:
+        page_html = page_html[:extension_position]
+
+    page_html = page_html.replace(
+        '<form role=search action=/w/index.php method=get class=minerva-search-form>',
+        '<form id="headerSearchForm" role=search action=/w/index.php method=get class=minerva-search-form>',
+        1
+    )
+    page_html = page_html.replace(
+        'id=searchInput type=search',
+        'id=headerSearchInput type=search',
+        1
+    )
+    page_html = page_html.replace(
+        '<div class=main-page-block-contents id=mwCA',
+        '<div class=main-page-block-contents id=mwCA data-wiki-section="featured"',
+        1
+    )
+    page_html = page_html.replace(
+        '<div class=main-page-block-contents id=mwGw',
+        '<div class=main-page-block-contents id=mwGw data-wiki-section="events"',
+        1
+    )
+
+    if "</head>" not in page_html:
+        raise ValueError("O HTML de referência não contém o fechamento de HEAD.")
+    page_html = page_html.replace("</head>", HTML_SEARCH_CSS + "\n</head>", 1)
+
+    if "</body>" not in page_html:
+        page_html += "\n</body>\n</html>"
+    injection = "\n" + HTML_SEARCH_OVERLAY + "\n" + HTML_SEARCH_SCRIPT + "\n" + HTML_REFRESH_SCRIPT + "\n"
+    page_html = page_html.replace("</body>", injection + "</body>", 1)
+    return page_html
+
 HTML_WIKI = r'''<!DOCTYPE html>
 <html lang="pt"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title></title>
 <style>html,body{margin:0;padding:0;background:#fff;height:100%}</style></head>
@@ -999,7 +407,14 @@ HTML_WIKI = r'''<!DOCTYPE html>
 '''
 @app.route('/')
 def home():
-    return render_template_string(HTML_HOME)
+    try:
+        return Response(build_home_html(), mimetype="text/html")
+    except Exception as error:
+        return Response(
+            "Não foi possível abrir o HTML de referência: " + str(error),
+            status=500,
+            mimetype="text/plain"
+        )
 @app.route('/wiki')
 @app.route('/goog')
 def wiki():
