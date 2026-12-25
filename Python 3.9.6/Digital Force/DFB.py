@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v60-lock-own-opaque-background';
+const CACHE_NAME = 'dfb-v61-lock-eye-emergency-glass';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -1787,21 +1787,30 @@ button{border:0;cursor:pointer}
   pointer-events:auto!important;
 }
 
-/* Tela de entrada pinta o wallpaper diretamente num fundo opaco próprio. */
-.force-lock{position:absolute!important;inset:0!important;z-index:1200!important;isolation:isolate!important;overflow:hidden!important;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(env(safe-area-inset-top) + 10vh) 20px calc(env(safe-area-inset-bottom) + 18px);background-color:#030303!important;background-image:radial-gradient(48% 38% at 71% 45%,rgba(238,49,5,.20),transparent 72%),linear-gradient(180deg,#020202 0%,#050302 60%,#020202 100%)!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;color:#fff;text-align:center;opacity:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* Tela de entrada: wallpaper independente, com sombra suave e controles próprios. */
+.force-lock{position:absolute!important;inset:0!important;z-index:1200!important;isolation:isolate!important;overflow:hidden!important;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(env(safe-area-inset-top) + 34px) 22px calc(env(safe-area-inset-bottom) + 24px);background:#0b0908!important;background-image:none!important;color:#fff;text-align:center;opacity:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .force-lock[hidden]{display:none!important}
 #screen.force-lock-active #home{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
-#screen.force-lock-active .wallpaper{visibility:hidden!important}
-.force-lock:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;clip-path:polygon(100% 8%,100% 68%,57% 63%,72% 33%);background:linear-gradient(112deg,#280602 0%,#6d1005 23%,#ef3105 48%,#a52207 71%,#260704 100%);filter:blur(.4px)}
-.force-lock:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;clip-path:polygon(0 55%,58% 63%,100% 74%,100% 100%,0 100%);background:linear-gradient(147deg,#050302 0%,#160703 38%,#4a1707 52%,#100602 73%,#020202 100%);opacity:.96}
-.force-lock-clock,.force-lock-date,.force-lock-form{position:relative!important;z-index:1!important}
-.force-lock-clock{margin-top:clamp(34px,8vh,66px);font-size:clamp(48px,13vw,64px);line-height:1;font-weight:300;letter-spacing:-2.5px;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.42)}
-.force-lock-date{margin-top:9px;color:rgba(255,255,255,.84);font-size:13px;font-weight:400;text-shadow:0 2px 10px rgba(0,0,0,.46)}
-.force-lock-form{width:min(240px,80vw);margin:auto 0 clamp(38px,12vh,92px);padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none}
-#forceLock form#forceLockForm input#forceLockCode{appearance:none!important;-webkit-appearance:none!important;display:block!important;box-sizing:border-box!important;width:100%!important;height:46px!important;min-height:46px!important;margin:0!important;padding:0 20px!important;border:1px solid #34312e!important;border-radius:9999px!important;-webkit-border-radius:9999px!important;outline:0!important;background:#050403!important;background-color:#050403!important;background-image:none!important;box-shadow:0 6px 20px rgba(0,0,0,.58),inset 0 1px rgba(255,255,255,.035)!important;color:#fff!important;font-size:15px!important;letter-spacing:2px;text-align:center;caret-color:#fff;color-scheme:dark;overflow:hidden!important;clip-path:inset(0 round 9999px)!important}
-#forceLock form#forceLockForm input#forceLockCode::placeholder{font-size:12px;letter-spacing:.25px;color:rgba(255,255,255,.52)}
-#forceLock form#forceLockForm input#forceLockCode:focus{border-color:#59534d!important;background:#030201!important;background-color:#030201!important}
+#screen.force-lock-active > .wallpaper{visibility:hidden!important}
+.force-lock-wallpaper{position:absolute!important;inset:0!important;z-index:0!important;display:block!important;width:100%!important;height:100%!important;visibility:visible!important;opacity:1!important;pointer-events:none!important}
+.force-lock-dim{position:absolute!important;inset:0!important;z-index:1!important;background:rgba(0,0,0,.24)!important;pointer-events:none!important}
+.force-lock-top-lock,.force-lock-clock,.force-lock-date,.force-lock-entry,.force-lock-emergency{position:relative!important;z-index:2!important}
+.force-lock-top-lock{width:54px;height:54px;display:grid;place-items:center;margin:0 auto;border:1px solid rgba(255,255,255,.20);border-radius:50%;background:rgba(255,255,255,.10);box-shadow:0 7px 22px rgba(0,0,0,.18);color:#fff}
+.force-lock-top-lock svg{width:25px;height:25px;display:block}
+.force-lock-clock{margin-top:clamp(38px,8vh,70px);font-size:clamp(50px,13vw,66px);line-height:1;font-weight:300;letter-spacing:-2.5px;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.48)}
+.force-lock-date{margin-top:9px;color:rgba(255,255,255,.86);font-size:13px;font-weight:400;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.force-lock-entry{width:min(290px,84vw);margin:auto 0 0;display:flex;flex-direction:column;align-items:center}
+.force-lock-form{width:100%;margin:0;padding:0;display:block;background:transparent;border:0;box-shadow:none}
+.force-lock-field{position:relative;width:100%;height:54px;border:1px solid rgba(255,255,255,.30);border-radius:9999px;background:rgba(255,255,255,.17);box-shadow:0 8px 24px rgba(0,0,0,.20),inset 0 1px rgba(255,255,255,.13);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:hidden}
+#forceLock form#forceLockForm input#forceLockCode{appearance:none!important;-webkit-appearance:none!important;display:block!important;box-sizing:border-box!important;width:100%!important;height:54px!important;min-height:54px!important;margin:0!important;padding:0 58px 0 20px!important;border:0!important;border-radius:9999px!important;-webkit-border-radius:9999px!important;outline:0!important;background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;color:#fff!important;font-size:16px!important;letter-spacing:2px;text-align:left;caret-color:#fff;color-scheme:dark}
+#forceLock form#forceLockForm input#forceLockCode:focus{border:0!important;background:transparent!important}
 #forceLock form#forceLockForm input#forceLockCode::-ms-reveal{display:none}
+.force-lock-eye{position:absolute;right:7px;top:7px;width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:rgba(255,255,255,.90);cursor:pointer}
+.force-lock-eye:active{background:rgba(255,255,255,.12)}
+.force-lock-eye svg{width:21px;height:21px;display:block}
+.force-lock-prompt{margin-top:16px;color:rgba(255,255,255,.92);font-size:14px;font-weight:500;letter-spacing:.15px;text-shadow:0 2px 12px rgba(0,0,0,.48)}
+.force-lock-emergency{min-width:132px;height:42px;margin-top:clamp(28px,6vh,48px);padding:0 22px;border:1px solid rgba(255,255,255,.34);border-radius:9999px;background:rgba(18,18,18,.38);color:#fff;font-size:13px;font-weight:600;letter-spacing:.15px;box-shadow:0 5px 18px rgba(0,0,0,.18)}
+.force-lock-emergency:active{background:rgba(255,255,255,.16)}
 </style>
 </head>
 <body>
@@ -1809,12 +1818,24 @@ button{border:0;cursor:pointer}
  <main class="screen" id="screen">
   <div class="wallpaper"></div>
   <section class="force-lock" id="forceLock" hidden aria-label="Entrada">
+   <div class="force-lock-top-lock" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10" width="15" height="11" rx="2.4"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/><path d="M12 14v3"/></svg>
+   </div>
    <div class="force-lock-clock" id="forceLockClock">--:--</div>
    <div class="force-lock-date" id="forceLockDate"></div>
-   <form class="force-lock-form" id="forceLockForm" autocomplete="off" novalidate>
-    <input id="forceLockCode" name="code" type="password" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Digite para continuar" aria-label="Código de entrada">
-   </form>
-  </section>
+   <div class="force-lock-entry">
+    <form class="force-lock-form" id="forceLockForm" autocomplete="off" novalidate>
+     <div class="force-lock-field">
+      <input id="forceLockCode" name="code" type="password" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="" aria-label="Senha">
+      <button class="force-lock-eye" id="forceLockEye" type="button" aria-label="Mostrar senha" aria-pressed="false">
+       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 12s3.5-6 9.8-6 9.8 6 9.8 6-3.5 6-9.8 6-9.8-6-9.8-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>
+      </button>
+     </div>
+    </form>
+    <div class="force-lock-prompt">Digite sua senha</div>
+   </div>
+   <button class="force-lock-emergency" id="forceLockEmergency" type="button">Emergência</button>
+  </section>  </section>
   <section class="home" id="home">
    <header class="home-head"></header>
    <div class="pager" id="pager"><div class="track" id="track"></div></div>
@@ -1994,29 +2015,39 @@ function showForceLock(){
  var lock=$('#forceLock'),input=$('#forceLockCode'),sourceWallpaper=$wallpaper,screen=$('#screen');
  if(!lock||!cfg.password_force)return;
 
- // Usa o wallpaper original como fonte, mas desenha-o no próprio painel opaco.
- // A home deixa de participar do layout enquanto o campo estiver ativo.
  if(screen)screen.classList.add('force-lock-active');
  if($home)$home.style.setProperty('display','none','important');
- if(sourceWallpaper){
+
+ // Renderiza uma cópia do wallpaper atual dentro do bloqueio, sem mostrar a home atrás.
+ var lockWallpaper=$('.force-lock-wallpaper',lock);
+ if(sourceWallpaper&&!lockWallpaper){
+  lockWallpaper=sourceWallpaper.cloneNode(false);
+  lockWallpaper.removeAttribute('id');
+  lockWallpaper.classList.add('force-lock-wallpaper');
+  lock.insertBefore(lockWallpaper,lock.firstChild);
+ }
+ if(sourceWallpaper&&lockWallpaper){
   var sourceStyle=window.getComputedStyle(sourceWallpaper);
-  lock.style.setProperty('background-color',sourceStyle.backgroundColor||'#030303','important');
-  lock.style.setProperty('background-image',sourceStyle.backgroundImage,'important');
-  lock.style.setProperty('background-size',sourceStyle.backgroundSize||'cover','important');
-  lock.style.setProperty('background-position',sourceStyle.backgroundPosition||'center','important');
-  lock.style.setProperty('background-repeat',sourceStyle.backgroundRepeat||'no-repeat','important');
+  lockWallpaper.style.setProperty('position','absolute','important');
+  lockWallpaper.style.setProperty('inset','0','important');
+  lockWallpaper.style.setProperty('z-index','0','important');
+  lockWallpaper.style.setProperty('display','block','important');
+  lockWallpaper.style.setProperty('visibility','visible','important');
+  lockWallpaper.style.setProperty('opacity','1','important');
+  lockWallpaper.style.setProperty('background-color',sourceStyle.backgroundColor,'important');
+  lockWallpaper.style.setProperty('background-image',sourceStyle.backgroundImage,'important');
+  lockWallpaper.style.setProperty('background-size',sourceStyle.backgroundSize,'important');
+  lockWallpaper.style.setProperty('background-position',sourceStyle.backgroundPosition,'important');
+  lockWallpaper.style.setProperty('background-repeat',sourceStyle.backgroundRepeat,'important');
  }
+ if(!$('.force-lock-dim',lock)){
+  var dim=document.createElement('div');
+  dim.className='force-lock-dim';
+  dim.setAttribute('aria-hidden','true');
+  lock.appendChild(dim);
+ }
+
  lock.hidden=false;
- if(input){
-  input.style.setProperty('appearance','none','important');
-  input.style.setProperty('-webkit-appearance','none','important');
-  input.style.setProperty('border-radius','9999px','important');
-  input.style.setProperty('-webkit-border-radius','9999px','important');
-  input.style.setProperty('background-color','#050403','important');
-  input.style.setProperty('background-image','none','important');
-  input.style.setProperty('border','1px solid #34312e','important');
-  input.style.setProperty('box-shadow','0 6px 20px rgba(0,0,0,.58),inset 0 1px rgba(255,255,255,.035)','important');
- }
  updateForceLockClock();
  if(!lock._clockTimer)lock._clockTimer=setInterval(updateForceLockClock,1000);
  setTimeout(function(){if(!lock.hidden&&input){try{input.focus({preventScroll:true})}catch(e){input.focus()}}},120);
@@ -2057,11 +2088,14 @@ function unlockWithForce(raw){
  if(value===null)return false;
  S.seq=[];S.timerForce=value;saveSequence();
  var lock=$('#forceLock'),input=$('#forceLockCode'),screen=$('#screen');
- if(lock){lock.hidden=true;if(lock._clockTimer){clearInterval(lock._clockTimer);lock._clockTimer=null;}}
- if($home){$home.style.removeProperty('display');$home.classList.remove('hidden');}
  if(lock){
-  ['background-color','background-image','background-size','background-position','background-repeat'].forEach(function(prop){lock.style.removeProperty(prop);});
+  lock.hidden=true;
+  if(lock._clockTimer){clearInterval(lock._clockTimer);lock._clockTimer=null;}
+  var lockWallpaper=$('.force-lock-wallpaper',lock),dim=$('.force-lock-dim',lock);
+  if(lockWallpaper)lockWallpaper.remove();
+  if(dim)dim.remove();
  }
+ if($home){$home.style.removeProperty('display');$home.classList.remove('hidden');}
  if(screen)screen.classList.remove('force-lock-active');
  if(input)input.value='';
  if(navigator.vibrate)try{navigator.vibrate(24)}catch(e){}
@@ -2077,6 +2111,21 @@ if(forceLockCode)forceLockCode.addEventListener('keydown',function(e){
   e.preventDefault();
   unlockWithForce(this.value);
  }
+});
+var forceLockEye=$('#forceLockEye');
+if(forceLockEye&&forceLockCode)forceLockEye.addEventListener('click',function(){
+ var reveal=forceLockCode.type==='password';
+ forceLockCode.type=reveal?'text':'password';
+ this.setAttribute('aria-pressed',reveal?'true':'false');
+ this.setAttribute('aria-label',reveal?'Ocultar senha':'Mostrar senha');
+ this.innerHTML=reveal
+  ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.2A10.8 10.8 0 0 1 12 6c6.3 0 9.8 6 9.8 6a16 16 0 0 1-3.2 3.8"/><path d="M6.2 6.3C3.6 8 2.2 12 2.2 12s3.5 6 9.8 6c1 0 1.9-.2 2.7-.5"/></svg>'
+  : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 12s3.5-6 9.8-6 9.8 6 9.8 6-3.5 6-9.8 6-9.8-6-9.8-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>';
+ forceLockCode.focus({preventScroll:true});
+});
+var forceLockEmergency=$('#forceLockEmergency');
+if(forceLockEmergency)forceLockEmergency.addEventListener('click',function(){
+ showToast('Recurso de emergência não configurado nesta demonstração');
 });
 function resetSequence(){S.seq=[];S.timerForce=null;saveSequence()}
 function recordDigit(page,digit){
