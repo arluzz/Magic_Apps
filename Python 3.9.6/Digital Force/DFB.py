@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v63-translucent-field-lock-prompt-order';
+const CACHE_NAME = 'dfb-v64-centered-password-dark-keyboard';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -1793,16 +1793,17 @@ button{border:0;cursor:pointer}
 #screen.force-lock-active #home{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 #screen.force-lock-active > .wallpaper{visibility:hidden!important}
 .force-lock-wallpaper{position:absolute!important;inset:0!important;z-index:0!important;display:block!important;width:100%!important;height:100%!important;visibility:visible!important;opacity:1!important;pointer-events:none!important}
-.force-lock-dim{position:absolute!important;inset:0!important;z-index:1!important;background:rgba(0,0,0,.56)!important;pointer-events:none!important}
+.force-lock-dim{position:absolute!important;inset:0!important;z-index:1!important;background:rgba(0,0,0,.56)!important;pointer-events:none!important;transition:background .18s ease}
+.force-lock.keyboard-active .force-lock-dim{background:rgba(0,0,0,.84)!important}
 .force-lock-top-lock,.force-lock-prompt,.force-lock-clock,.force-lock-date,.force-lock-entry,.force-lock-emergency{position:relative!important;z-index:2!important}
-.force-lock-top-lock{order:1!important;width:auto;height:auto;display:grid;place-items:center;margin:0 auto;border:0!important;border-radius:0!important;background:none!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;color:#fff}
+.force-lock-top-lock{position:absolute!important;left:50%!important;top:calc(50% - 108px)!important;transform:translateX(-50%)!important;order:1!important;width:auto;height:auto;display:grid;place-items:center;margin:0!important;border:0!important;border-radius:0!important;background:none!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;color:#fff}
 .force-lock-top-lock::before,.force-lock-top-lock::after{content:none!important;display:none!important}
 .force-lock-top-lock svg{width:29px;height:29px;display:block;background:transparent!important;background-color:transparent!important;box-shadow:none!important}
-.force-lock-prompt{order:2!important;margin:8px auto 0;color:rgba(255,255,255,.92);font-size:14px;font-weight:500;letter-spacing:.15px;text-shadow:0 2px 12px rgba(0,0,0,.48)}
+.force-lock-prompt{position:absolute!important;left:50%!important;top:calc(50% - 62px)!important;transform:translateX(-50%)!important;order:2!important;margin:0!important;color:rgba(255,255,255,.92);font-size:14px;font-weight:500;letter-spacing:.15px;text-shadow:0 2px 12px rgba(0,0,0,.48);white-space:nowrap!important}
 .force-lock-clock{order:3!important;margin-top:clamp(34px,7vh,58px);font-size:clamp(50px,13vw,66px);line-height:1;font-weight:300;letter-spacing:-2.5px;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.48)}
 .force-lock-date{order:4!important;margin-top:9px;color:rgba(255,255,255,.86);font-size:13px;font-weight:400;text-shadow:0 2px 10px rgba(0,0,0,.5)}
 .force-lock-clock,.force-lock-date{display:none!important}
-.force-lock-entry{order:5!important;width:min(290px,84vw);margin:26px 0 0!important;display:flex;flex-direction:column;align-items:center}
+.force-lock-entry{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;order:5!important;width:min(290px,84vw)!important;margin:0!important;display:flex;flex-direction:column;align-items:center}
 .force-lock-form{width:100%;margin:0;padding:0;display:block;background:transparent;border:0;box-shadow:none}
 .force-lock-field{position:relative;width:100%;height:54px;border:1px solid rgba(255,255,255,.20);border-radius:9999px;background:rgba(255,255,255,.07);box-shadow:0 6px 20px rgba(0,0,0,.14),inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden}
 #forceLock form#forceLockForm input#forceLockCode{appearance:none!important;-webkit-appearance:none!important;display:block!important;box-sizing:border-box!important;width:100%!important;height:54px!important;min-height:54px!important;margin:0!important;padding:0 58px 0 20px!important;border:0!important;border-radius:9999px!important;-webkit-border-radius:9999px!important;outline:0!important;background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;color:#fff!important;font-size:16px!important;letter-spacing:2px;text-align:left;caret-color:#fff;color-scheme:dark}
@@ -1811,7 +1812,7 @@ button{border:0;cursor:pointer}
 .force-lock-eye{position:absolute;right:7px;top:7px;width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:rgba(255,255,255,.90);cursor:pointer}
 .force-lock-eye:active{background:rgba(255,255,255,.12)}
 .force-lock-eye svg{width:21px;height:21px;display:block}
-.force-lock-emergency{order:6!important;min-width:104px;height:32px;margin-top:clamp(22px,5vh,36px);padding:0 16px;border:0!important;border-radius:9999px;background:rgba(12,11,10,.84)!important;color:rgba(255,255,255,.90);font-size:11px;font-weight:500;letter-spacing:.1px;box-shadow:0 3px 12px rgba(0,0,0,.24)}
+.force-lock-emergency{position:absolute!important;left:50%!important;top:calc(50% + 48px)!important;transform:translateX(-50%)!important;order:6!important;min-width:104px;height:32px;margin:14px 0 0!important;padding:0 16px;border:0!important;border-radius:9999px;background:rgba(12,11,10,.84)!important;color:rgba(255,255,255,.90);font-size:11px;font-weight:500;letter-spacing:.1px;box-shadow:0 3px 12px rgba(0,0,0,.24)}
 .force-lock-emergency:active{background:rgba(8,7,6,.96)!important}
 </style>
 </head>
@@ -1824,8 +1825,6 @@ button{border:0;cursor:pointer}
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10" width="15" height="11" rx="2.4"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/><path d="M12 14v3"/></svg>
    </div>
    <div class="force-lock-prompt">Digite sua senha</div>
-   <div class="force-lock-clock" id="forceLockClock">--:--</div>
-   <div class="force-lock-date" id="forceLockDate"></div>
    <div class="force-lock-entry">
     <form class="force-lock-form" id="forceLockForm" autocomplete="off" novalidate>
      <div class="force-lock-field">
@@ -2050,16 +2049,7 @@ function showForceLock(){
  }
 
  lock.hidden=false;
- updateForceLockClock();
- if(!lock._clockTimer)lock._clockTimer=setInterval(updateForceLockClock,1000);
  setTimeout(function(){if(!lock.hidden&&input){try{input.focus({preventScroll:true})}catch(e){input.focus()}}},120);
-}
-function updateForceLockClock(){
- var clock=$('#forceLockClock'),date=$('#forceLockDate');
- if(!clock||!date)return;
- var now=new Date();
- clock.textContent=now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
- date.textContent=now.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
 }
 function forceCodeToNumber(raw){
  var code=String(raw==null?'':raw).trim();
@@ -2092,7 +2082,6 @@ function unlockWithForce(raw){
  var lock=$('#forceLock'),input=$('#forceLockCode'),screen=$('#screen');
  if(lock){
   lock.hidden=true;
-  if(lock._clockTimer){clearInterval(lock._clockTimer);lock._clockTimer=null;}
   var lockWallpaper=$('.force-lock-wallpaper',lock),dim=$('.force-lock-dim',lock);
   if(lockWallpaper)lockWallpaper.remove();
   if(dim)dim.remove();
@@ -2108,6 +2097,10 @@ if(forceLockForm)forceLockForm.addEventListener('submit',function(e){
  e.preventDefault();
  if(forceLockCode)unlockWithForce(forceLockCode.value);
 });
+if(forceLockCode){
+ forceLockCode.addEventListener('focus',function(){var lock=$('#forceLock');if(lock)lock.classList.add('keyboard-active')});
+ forceLockCode.addEventListener('blur',function(){var lock=$('#forceLock');if(lock)lock.classList.remove('keyboard-active')});
+}
 if(forceLockCode)forceLockCode.addEventListener('keydown',function(e){
  if(e.key==='Enter'){
   e.preventDefault();
