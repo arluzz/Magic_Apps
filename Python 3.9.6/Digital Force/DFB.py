@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v64-centered-password-dark-keyboard';
+const CACHE_NAME = 'dfb-v65-lock-header-top';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -1796,10 +1796,10 @@ button{border:0;cursor:pointer}
 .force-lock-dim{position:absolute!important;inset:0!important;z-index:1!important;background:rgba(0,0,0,.56)!important;pointer-events:none!important;transition:background .18s ease}
 .force-lock.keyboard-active .force-lock-dim{background:rgba(0,0,0,.84)!important}
 .force-lock-top-lock,.force-lock-prompt,.force-lock-clock,.force-lock-date,.force-lock-entry,.force-lock-emergency{position:relative!important;z-index:2!important}
-.force-lock-top-lock{position:absolute!important;left:50%!important;top:calc(50% - 108px)!important;transform:translateX(-50%)!important;order:1!important;width:auto;height:auto;display:grid;place-items:center;margin:0!important;border:0!important;border-radius:0!important;background:none!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;color:#fff}
+.force-lock-top-lock{position:absolute!important;left:50%!important;top:calc(env(safe-area-inset-top) + 42px)!important;transform:translateX(-50%)!important;order:1!important;width:auto;height:auto;display:grid;place-items:center;margin:0!important;border:0!important;border-radius:0!important;background:none!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;color:#fff}
 .force-lock-top-lock::before,.force-lock-top-lock::after{content:none!important;display:none!important}
 .force-lock-top-lock svg{width:29px;height:29px;display:block;background:transparent!important;background-color:transparent!important;box-shadow:none!important}
-.force-lock-prompt{position:absolute!important;left:50%!important;top:calc(50% - 62px)!important;transform:translateX(-50%)!important;order:2!important;margin:0!important;color:rgba(255,255,255,.92);font-size:14px;font-weight:500;letter-spacing:.15px;text-shadow:0 2px 12px rgba(0,0,0,.48);white-space:nowrap!important}
+.force-lock-prompt{position:absolute!important;left:50%!important;top:calc(env(safe-area-inset-top) + 84px)!important;transform:translateX(-50%)!important;order:2!important;margin:0!important;color:rgba(255,255,255,.92);font-size:14px;font-weight:500;letter-spacing:.15px;text-shadow:0 2px 12px rgba(0,0,0,.48);white-space:nowrap!important}
 .force-lock-clock{order:3!important;margin-top:clamp(34px,7vh,58px);font-size:clamp(50px,13vw,66px);line-height:1;font-weight:300;letter-spacing:-2.5px;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.48)}
 .force-lock-date{order:4!important;margin-top:9px;color:rgba(255,255,255,.86);font-size:13px;font-weight:400;text-shadow:0 2px 10px rgba(0,0,0,.5)}
 .force-lock-clock,.force-lock-date{display:none!important}
