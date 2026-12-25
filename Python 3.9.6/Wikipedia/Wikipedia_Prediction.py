@@ -908,7 +908,9 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
     }
 
     function updateHome(){
-        fetch('/api/wikipedia-home', {cache:'no-store'})
+        // URL relativa: funciona também quando o Flask está publicado numa subpasta.
+        var apiUrl = new URL('api/wikipedia-home', window.location.href).toString();
+        fetch(apiUrl, {cache:'no-store'})
             .then(function(response){
                 return response.json().catch(function(){
                     throw new Error('O servidor retornou uma resposta que não é JSON.');
@@ -958,8 +960,18 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
             })
             .catch(function(error){
                 var message = error && error.message ? error.message : 'Erro desconhecido.';
+                var connectionHint = '';
+                if (message === 'Failed to fetch' || error instanceof TypeError){
+                    connectionHint = '<p style="font-size:13px;color:#a00">' +
+                        'Não foi possível conectar ao servidor Flask. Confirme que o Python continua ' +
+                        'executando e que esta página foi aberta pelo endereço do Flask, não como arquivo HTML. ' +
+                        'Teste também a rota de saúde: <a href="' +
+                        escapeHtml(new URL('api/health', window.location.href).toString()) +
+                        '" target="_blank" rel="noopener">verificar servidor</a>.</p>';
+                }
                 featuredBox.innerHTML = '<p>Não foi possível carregar o artigo em destaque.</p>' +
                     '<p style="font-size:13px;color:#a00">Detalhes: ' + escapeHtml(message) + '</p>' +
+                    connectionHint +
                     '<p><button type="button" id="retryWikiHome">Tentar novamente</button></p>';
                 eventsBox.innerHTML = '<li>Não foi possível carregar os eventos atuais. ' +
                     escapeHtml(message) + '</li>';
@@ -1004,6 +1016,15 @@ def api_set():
 def api_last():
     with state["lock"]:
         return jsonify({"query": state["query"], "ts": state["ts"]})
+@app.route('/api/health')
+def api_health():
+    return jsonify({
+        "ok": True,
+        "service": "Wikipedia Prediction",
+        "timestamp": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
+    })
+
+
 @app.route('/api/wikipedia-home')
 def api_wikipedia_home():
     try:
