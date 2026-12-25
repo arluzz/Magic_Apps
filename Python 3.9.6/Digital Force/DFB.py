@@ -134,7 +134,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v48-notes-absolute-black-native-transition';
+const CACHE_NAME = 'dfb-v49-notes-charcoal-crossfade';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -1753,40 +1753,55 @@ button{border:0;cursor:pointer}
 }
 
 
-/* DFB Notes: black surfaces override every legacy Notes theme rule. */
+/* DFB Notes: one consistent charcoal surface, with gently raised controls. */
 #overlay{
- background:#000000!important;
- background-color:#000000!important;
+ background:#111318!important;
+ background-color:#111318!important;
 }
 #overlay .notes-app,
 #overlay .note-editor{
- background:#000000!important;
- background-color:#000000!important;
+ background:#111318!important;
+ background-color:#111318!important;
  color:#e9ebf0!important;
  color-scheme:dark!important;
 }
-#overlay .note-editor{
- animation:none!important;
- transform:none;
- will-change:transform!important;
- backface-visibility:hidden!important;
-}
+#overlay .notes-toolbar,
+#overlay .notes-scroll,
 #overlay .note-editor .editor-toolbar,
 #overlay .note-editor .editor-content,
-#overlay .note-editor .editor-bottom,
+#overlay .note-editor .editor-bottom{
+ background:#111318!important;
+ background-color:#111318!important;
+}
+#overlay .note-editor{
+ animation:none!important;
+ backface-visibility:hidden!important;
+}
+#overlay .note-editor .editor-content,
 #overlay .note-editor #editorTitle,
 #overlay .note-editor #editorBody{
- background:#000000!important;
- background-color:#000000!important;
  box-shadow:none!important;
 }
-#overlay .note-editor .editor-toolbar{border-bottom:1px solid #101010!important}
+#overlay .note-editor .editor-toolbar{border-bottom:1px solid #20232a!important}
 #overlay .note-editor .editor-bottom{
- border-top:1px solid #101010!important;
+ border-top:1px solid #20232a!important;
  -webkit-backdrop-filter:none!important;
  backdrop-filter:none!important;
 }
-#overlay .note-editor .editor-content{opacity:1!important}
+#overlay .notes-search{
+ background:#1b1e25!important;
+ border:1px solid #2b303a!important;
+ color:#aeb5c0!important;
+}
+#overlay .notes-search input{
+ background:transparent!important;
+ color:#edf0f4!important;
+}
+#overlay #noteCards .note-card{
+ background:#191c22!important;
+ border-color:#292e37!important;
+}
+#overlay #noteCards .note-card:active{background:#22262e!important}
 #overlay .notes-transition-snapshot{pointer-events:none!important}
 @media(prefers-reduced-motion:reduce){
  #overlay .note-editor{animation:none!important;will-change:auto!important}
@@ -2846,7 +2861,7 @@ function renderEditor(newNote,noteId,sourceCard){
    });
   }
  }
- $overlay.style.backgroundColor='#000000';
+ $overlay.style.backgroundColor='#111318';
  if(newNote){activeNote={id:'note-'+Date.now(),title:'Nova nota',bodyText:'',bodyHtml:'',pinned:false,updatedAt:'',_new:true};activeNote.updatedAt=noteTime(activeNote.id);}
  else{activeNote=noteId==='force'?forcedNoteState:(noteId==='force-cards'?forcedCardState:(noteId==='force-numbers'?forcedNumberState:(noteId?customNotes.filter(function(n){return n.id===noteId})[0]:getSelectedNote())))||getSelectedNote();}
  if(activeNote===forcedNoteState&&activeNote.bodyText===null)activeNote.bodyText=defaultForcedText();
@@ -2866,23 +2881,22 @@ function renderEditor(newNote,noteId,sourceCard){
   '<input type="file" class="note-image-picker" id="noteImagePicker" accept="image/*"></section>';
  var editorRoot=$overlay.querySelector('.note-editor');
  if(editorRoot&&typeof editorRoot.animate==='function'){
-  /* Android-style shared-axis: keep the note at full size while the app changes screens. */
+  /* Subtle native screen handoff: no full-page slide or card distortion. */
   editorRoot.style.zIndex='2';
-  editorRoot.style.transform='translate3d(0,0,0)';
   if(noteTransitionSnapshot){
    noteTransitionSnapshot.classList.add('notes-transition-snapshot');
-   noteTransitionSnapshot.style.cssText+=';position:absolute!important;inset:0!important;z-index:3!important;pointer-events:none!important;will-change:transform,opacity!important;';
+   noteTransitionSnapshot.style.cssText+=';position:absolute!important;inset:0!important;z-index:3!important;pointer-events:none!important;will-change:opacity!important;';
    $overlay.appendChild(noteTransitionSnapshot);
-   var listOut=noteTransitionSnapshot.animate([
-    {transform:'translate3d(0,0,0) scale(1)',opacity:1},
-    {transform:'translate3d(-15%,0,0) scale(.985)',opacity:.92}
-   ],{duration:225,easing:'cubic-bezier(.2,0,0,1)',fill:'forwards'});
+   var listOut=noteTransitionSnapshot.animate(
+    [{opacity:1},{opacity:0}],
+    {duration:135,easing:'ease-out',fill:'forwards'}
+   );
    listOut.onfinish=function(){if(noteTransitionSnapshot.parentNode)noteTransitionSnapshot.remove();};
   }
   editorRoot.animate([
-   {transform:'translate3d(100%,0,0)'},
-   {transform:'translate3d(0,0,0)'}
-  ],{duration:225,easing:'cubic-bezier(.2,0,0,1)',fill:'both'});
+   {opacity:0,transform:'translate3d(0,5px,0) scale(.995)'},
+   {opacity:1,transform:'translate3d(0,0,0) scale(1)'}
+  ],{duration:155,easing:'cubic-bezier(.2,.7,.2,1)',fill:'both'});
  }
  var titleEl=$('#editorTitle'),bodyEl=$('#editorBody');
  titleEl.addEventListener('input',saveActiveNote);bodyEl.addEventListener('input',saveActiveNote);
