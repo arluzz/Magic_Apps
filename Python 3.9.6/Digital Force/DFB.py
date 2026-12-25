@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v70-lock-input-restored';
+const CACHE_NAME = 'dfb-v71-lock-input-rounded';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -1808,11 +1808,11 @@ button{border:0;cursor:pointer}
 .force-lock-clock,.force-lock-date{display:none!important}
 .force-lock-entry{position:absolute!important;left:50%!important;top:45%!important;transform:translate(-50%,-50%)!important;order:5!important;width:min(260px,78vw)!important;margin:0!important;display:flex;flex-direction:column;align-items:center}
 .force-lock-form{width:100%;margin:0;padding:0;display:block;background:transparent;border:0;box-shadow:none}
-.force-lock-field{position:relative;width:100%;height:54px;border:1px solid rgba(255,255,255,.20);border-radius:9999px;background:rgba(255,255,255,.07);box-shadow:0 6px 20px rgba(0,0,0,.14),inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden}
-#forceLock form#forceLockForm input#forceLockCode{appearance:none!important;-webkit-appearance:none!important;display:block!important;box-sizing:border-box!important;width:100%!important;height:54px!important;min-height:54px!important;margin:0!important;padding:0 58px 0 20px!important;border:0!important;border-radius:9999px!important;-webkit-border-radius:9999px!important;outline:0!important;background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;color:#fff!important;font-size:16px!important;letter-spacing:2px;text-align:left;caret-color:#fff;color-scheme:dark}
+.force-lock-field{position:relative;width:100%;height:54px;border:1px solid rgba(255,255,255,.24)!important;border-radius:28px!important;background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.055))!important;box-shadow:0 8px 24px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.12)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:hidden!important;clip-path:inset(0 round 28px)}
+#forceLock form#forceLockForm input#forceLockCode{appearance:none!important;-webkit-appearance:none!important;display:block!important;box-sizing:border-box!important;width:100%!important;height:54px!important;min-height:54px!important;margin:0!important;padding:0 58px 0 20px!important;border:0!important;border-radius:28px!important;-webkit-border-radius:28px!important;clip-path:inset(0 round 28px)!important;outline:0!important;background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;color:#fff!important;font-size:16px!important;letter-spacing:2px;text-align:left;caret-color:#fff;color-scheme:dark}
 #forceLock form#forceLockForm input#forceLockCode:focus{border:0!important;background:transparent!important}
 #forceLock form#forceLockForm input#forceLockCode::-ms-reveal{display:none}
-.force-lock-eye{position:absolute;right:7px;top:7px;width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:rgba(255,255,255,.90);cursor:pointer}
+.force-lock-eye{position:absolute;right:7px;top:7px;width:40px;height:40px;margin:0!important;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:rgba(255,255,255,.90);cursor:pointer}
 .force-lock-eye:active{background:rgba(255,255,255,.12)}
 .force-lock-eye svg{width:21px;height:21px;display:block}
 .force-lock-emergency{position:absolute!important;left:50%!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 24px)!important;transform:translateX(-50%)!important;order:6!important;min-width:104px;height:32px;margin:0!important;padding:0 16px;border:0!important;border-radius:9999px;background:rgba(12,11,10,.84)!important;color:rgba(255,255,255,.90);font-size:11px;font-weight:500;letter-spacing:.1px;box-shadow:0 3px 12px rgba(0,0,0,.24)}
