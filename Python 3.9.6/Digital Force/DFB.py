@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v55-force-lock-wallpaper';
+const CACHE_NAME = 'dfb-v56-compact-unlimited-entry';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -1787,38 +1787,28 @@ button{border:0;cursor:pointer}
   pointer-events:auto!important;
 }
 
-/* Bloqueio interno do Digital Force: mantém o mesmo papel de parede da tela inicial. */
-.force-lock{position:absolute;inset:0;z-index:1200;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(env(safe-area-inset-top) + 9vh) 26px calc(env(safe-area-inset-bottom) + 28px);background:transparent;color:#fff;text-align:center}
+/* Entrada compacta sobre o mesmo elemento .wallpaper usado pela tela inicial. */
+.force-lock{position:absolute;inset:0;z-index:1200;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(env(safe-area-inset-top) + 10vh) 20px calc(env(safe-area-inset-bottom) + 18px);background:transparent!important;color:#fff;text-align:center;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .force-lock[hidden]{display:none!important}
-.force-lock-top{display:flex;align-items:center;gap:10px;padding:9px 15px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(12,9,7,.32);box-shadow:0 8px 24px rgba(0,0,0,.18);color:rgba(255,255,255,.94);font-size:13px;font-weight:600;letter-spacing:.35px;text-shadow:0 2px 10px rgba(0,0,0,.45)}
-.force-lock-lock{width:11px;height:10px;display:inline-grid;place-items:center;border:1.7px solid rgba(255,255,255,.95);border-radius:3px;font-size:0;position:relative}
-.force-lock-lock:before{content:"";position:absolute;width:6px;height:6px;left:0;right:0;margin:auto;top:-8px;border:1.5px solid rgba(255,255,255,.95);border-bottom:0;border-radius:6px 6px 0 0}
-.force-lock-clock{margin-top:clamp(54px,12vh,112px);font-size:clamp(72px,19vw,96px);line-height:1;font-weight:300;letter-spacing:-4px;font-variant-numeric:tabular-nums;text-shadow:0 5px 28px rgba(0,0,0,.48)}
-.force-lock-date{margin-top:14px;color:rgba(255,255,255,.88);font-size:15px;font-weight:500;text-shadow:0 2px 12px rgba(0,0,0,.55)}
-.force-lock-form{width:100%;max-width:340px;margin-top:auto;display:flex;flex-direction:column;align-items:stretch;gap:13px;padding:20px 18px 17px;border:1px solid rgba(255,255,255,.15);border-radius:23px;background:rgba(12,9,7,.48);box-shadow:0 18px 44px rgba(0,0,0,.28);text-align:center}
-.force-lock-form label{color:rgba(255,255,255,.88);font-size:13px;font-weight:600;letter-spacing:.25px}
-.force-lock-form input{width:100%;height:56px;margin:0;padding:0 18px;border:1px solid rgba(255,255,255,.24);border-radius:15px;outline:0;background:rgba(255,255,255,.09);color:#fff;font-size:23px;letter-spacing:9px;text-align:center;caret-color:#fff;color-scheme:dark}
-.force-lock-form input::placeholder{font-size:20px;letter-spacing:9px;color:rgba(255,255,255,.45)}
-.force-lock-form input:focus{border-color:rgba(255,255,255,.62);background:rgba(255,255,255,.14)}
-.force-lock-form button{height:51px;margin:0;border:1px solid rgba(255,255,255,.18);border-radius:15px;background:linear-gradient(180deg,#f16a36,#d9471b);box-shadow:0 7px 18px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.20);color:#fff;font-size:15px;font-weight:700;letter-spacing:.2px}
-.force-lock-form button:active{transform:scale(.985);background:linear-gradient(180deg,#e65e2e,#c83b15)}
-.force-lock-hint{margin-top:14px;color:rgba(255,255,255,.72);font-size:11px;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.55)}
+.force-lock-clock{margin-top:clamp(34px,8vh,66px);font-size:clamp(48px,13vw,64px);line-height:1;font-weight:300;letter-spacing:-2.5px;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.42)}
+.force-lock-date{margin-top:9px;color:rgba(255,255,255,.84);font-size:13px;font-weight:400;text-shadow:0 2px 10px rgba(0,0,0,.46)}
+.force-lock-form{width:min(220px,76vw);margin:auto 0 clamp(38px,12vh,92px);padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none}
+.force-lock-form input{display:block;width:100%;height:42px;margin:0;padding:0 14px;border:1px solid rgba(255,255,255,.30);border-radius:11px;outline:0;background:rgba(8,7,6,.24);box-shadow:0 4px 15px rgba(0,0,0,.12);color:#fff;font-size:15px;letter-spacing:2px;text-align:center;caret-color:#fff;color-scheme:dark}
+.force-lock-form input::placeholder{font-size:12px;letter-spacing:.25px;color:rgba(255,255,255,.66)}
+.force-lock-form input:focus{border-color:rgba(255,255,255,.66);background:rgba(8,7,6,.34)}
+.force-lock-form input::-ms-reveal{display:none}
 </style>
 </head>
 <body>
 <div class="phone" id="phone">
  <main class="screen" id="screen">
   <div class="wallpaper"></div>
-  <section class="force-lock" id="forceLock" hidden aria-label="Bloqueio do Digital Force">
-   <div class="force-lock-top"><span class="force-lock-lock" aria-hidden="true">●</span><span>Digital Force</span></div>
+  <section class="force-lock" id="forceLock" hidden aria-label="Entrada">
    <div class="force-lock-clock" id="forceLockClock">--:--</div>
-   <div class="force-lock-date" id="forceLockDate">Digite o código para desbloquear</div>
-   <form class="force-lock-form" id="forceLockForm" autocomplete="off">
-    <label for="forceLockCode">Código numérico</label>
-    <input id="forceLockCode" name="code" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="2" minlength="1" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="••" required>
-    <button type="submit">Desbloquear</button>
+   <div class="force-lock-date" id="forceLockDate"></div>
+   <form class="force-lock-form" id="forceLockForm" autocomplete="off" novalidate>
+    <input id="forceLockCode" name="code" type="password" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Digite para continuar" aria-label="Código de entrada">
    </form>
-   <div class="force-lock-hint">Acesso protegido pelo Digital Force</div>
   </section>
   <section class="home" id="home">
    <header class="home-head"></header>
@@ -2010,21 +2000,50 @@ function updateForceLockClock(){
  clock.textContent=now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
  date.textContent=now.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
 }
+function forceCodeToNumber(raw){
+ var code=String(raw==null?'':raw).trim();
+ if(!code)return null;
+
+ // Sequências numéricas podem ter qualquer comprimento sem perder precisão.
+ // O ciclo 2600 preserva a posição equivalente em listas de 100, 52 e 10 itens.
+ if(/^[0-9]+$/.test(code)){
+  var remainder=0,hasNonZero=false;
+  for(var i=0;i<code.length;i++){
+   var digit=code.charCodeAt(i)-48;
+   if(digit!==0)hasNonZero=true;
+   remainder=(remainder*10+digit)%2600;
+  }
+  return remainder===0&&hasNonZero?2600:remainder;
+ }
+
+ // Entradas com letras ou símbolos também geram uma seleção estável.
+ var hash=2166136261;
+ for(var j=0;j<code.length;j++){
+  hash^=code.charCodeAt(j);
+  hash=Math.imul(hash,16777619);
+ }
+ return (hash>>>0)||1;
+}
 function unlockWithForce(raw){
- var code=String(raw||'').replace(/[^0-9]/g,'').slice(0,2);
- if(!/^[0-9]{1,2}$/.test(code)){showToast('Digite um ou dois números');return false;}
- S.seq=[];S.timerForce=parseInt(code,10);saveSequence();
+ var value=forceCodeToNumber(raw);
+ if(value===null)return false;
+ S.seq=[];S.timerForce=value;saveSequence();
  var lock=$('#forceLock'),input=$('#forceLockCode');
  if(lock){lock.hidden=true;if(lock._clockTimer){clearInterval(lock._clockTimer);lock._clockTimer=null;}}
  if(input)input.value='';
  if(navigator.vibrate)try{navigator.vibrate(24)}catch(e){}
  return true;
 }
-var forceLockForm=$('#forceLockForm');
+var forceLockForm=$('#forceLockForm'),forceLockCode=$('#forceLockCode');
 if(forceLockForm)forceLockForm.addEventListener('submit',function(e){
  e.preventDefault();
- var input=$('#forceLockCode');
- if(input)unlockWithForce(input.value);
+ if(forceLockCode)unlockWithForce(forceLockCode.value);
+});
+if(forceLockCode)forceLockCode.addEventListener('keydown',function(e){
+ if(e.key==='Enter'){
+  e.preventDefault();
+  unlockWithForce(this.value);
+ }
 });
 function resetSequence(){S.seq=[];S.timerForce=null;saveSequence()}
 function recordDigit(page,digit){
@@ -2709,7 +2728,7 @@ function buildList(n){
  if(!base.length)base=['Titanic','Avatar','Matrix','O Rei Leão'];
  var out=[],b=0,pos=n;
  if(!pos)pos=1+Math.floor(Math.random()*max);
- pos=Math.max(1,Math.min(max,pos));
+ else pos=1+((Math.abs(Math.trunc(pos))-1)%max);
  for(var p=1;p<=max;p++)out.push(p===pos?forced:base[(b++)%base.length]);
  return {items:out,position:pos};
 }
