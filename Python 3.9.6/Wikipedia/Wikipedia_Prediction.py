@@ -19,6 +19,7 @@ class WikipediaHomeParser(HTMLParser):
         self.section = None
         self.in_heading = False
         self.heading_text = []
+        self.heading_tag = None
         self.heading_previous_section = None
         self.paragraphs = []
         self.current_paragraph = None
@@ -49,8 +50,11 @@ class WikipediaHomeParser(HTMLParser):
               "eventos recentes" in marker):
             self.section = "events"
 
-        if tag in ("h1", "h2", "h3", "h4"):
+        # A Página principal em português usa DIV.main-page-block-heading,
+        # e não necessariamente h2/h3 ou IDs mp-tfa/mp-itn.
+        if tag in ("h1", "h2", "h3", "h4") or "main-page-block-heading" in classes.split():
             self.in_heading = True
+            self.heading_tag = tag
             self.heading_text = []
             self.heading_previous_section = self.section
             return
@@ -75,16 +79,17 @@ class WikipediaHomeParser(HTMLParser):
 
     def handle_endtag(self, tag):
         if self.in_heading:
-            if tag in ("h1", "h2", "h3", "h4"):
+            if tag == self.heading_tag:
                 heading = self._normalise("".join(self.heading_text))
                 if "artigo em destaque" in heading or "artigo destacado" in heading:
                     self.section = "featured"
                 elif ("eventos atuais" in heading or "eventos recentes" in heading or
-                      "eventos" == heading or "na imprensa" in heading):
+                      heading == "eventos" or "na imprensa" in heading):
                     self.section = "events"
                 else:
                     self.section = self.heading_previous_section
                 self.in_heading = False
+                self.heading_tag = None
             return
 
         if tag == "a" and self.current_anchor is not None:
