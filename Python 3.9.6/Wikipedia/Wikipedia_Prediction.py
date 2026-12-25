@@ -733,6 +733,187 @@ body{font-family:var(--font-sans);background:var(--bg);color:var(--color-base);l
     .result{transition:none}
 }
 
+
+/* Ajustes visuais inspirados na Página principal da Wikipédia em português. */
+.main{
+    flex:1;
+    width:calc(100% - 32px);
+    max-width:1440px;
+    margin:22px auto 34px;
+}
+.main-intro{
+    margin:0 0 16px;
+    padding:18px 20px 15px;
+    border:1px solid #eaecf0;
+    background:#f8f9fa;
+    text-align:center;
+}
+.main-intro-title{
+    margin:0 0 5px;
+    color:#202122;
+    font-family:var(--font-serif);
+    font-size:1.55rem;
+    font-weight:400;
+    line-height:1.3;
+}
+.main-intro-title strong{font-weight:700}
+.main-intro-description{
+    margin:0 auto 12px;
+    color:#54595d;
+    font-size:.98rem;
+    line-height:1.5;
+}
+.main-intro-description a,
+.main-intro-links a,
+.main-topic-nav a,
+.explore-links a{
+    color:#36c;
+    text-decoration:none;
+}
+.main-intro-description a:hover,
+.main-intro-links a:hover,
+.main-topic-nav a:hover,
+.explore-links a:hover{text-decoration:underline}
+.main-intro-links{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:7px 18px;
+    margin:0 0 12px;
+    font-size:.9rem;
+}
+.main-topic-nav{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:7px 0;
+    padding-top:11px;
+    border-top:1px solid #eaecf0;
+    font-size:.9rem;
+}
+.main-topic-nav a{padding:0 11px;border-right:1px solid #c8ccd1}
+.main-topic-nav a:last-child{border-right:0}
+.main-page-responsive-columns{
+    display:grid;
+    grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+    align-items:start;
+    gap:14px;
+}
+.main-page-first-row>div{
+    min-width:0;
+    margin:0!important;
+    border:1px solid #c8ccd1;
+    border-top:4px solid #a3d3a1;
+    background:#f5faf5;
+}
+.main-page-first-row>div:last-of-type{
+    border-top-color:#a7c7e7;
+    background:#f5f8fc;
+}
+.section-heading{
+    margin:0 12px;
+    padding:10px 3px 8px;
+    border-bottom:1px solid #a2a9b1;
+    background:transparent;
+    color:#202122;
+    font-family:var(--font-serif);
+    font-size:1.28rem;
+    font-variant:normal;
+    font-weight:400;
+    line-height:1.35;
+}
+.main-page-block-contents{
+    padding:13px 15px 15px;
+    border:0;
+    line-height:1.65;
+    overflow-wrap:anywhere;
+}
+.featured-text{
+    color:#202122;
+    font-size:1rem;
+    line-height:1.65;
+}
+.featured-text p{margin:0 0 12px}
+.featured-text a,.events a{color:#36c;text-decoration:none}
+.featured-text a:hover,.events a:hover{text-decoration:underline}
+.featured-img{
+    width:156px;
+    margin:2px 0 9px 14px;
+    padding:3px;
+    border:1px solid #c8ccd1;
+    background:#fff;
+}
+.featured-img img{
+    width:100%;
+    height:auto;
+    max-height:220px;
+    object-fit:contain;
+    border:0;
+    background:#fff;
+}
+.events{padding:13px 17px 15px}
+.events ul{margin:0;padding-left:1.15em}
+.events li{
+    margin:0 0 9px;
+    color:#202122;
+    font-size:.97rem;
+    line-height:1.58;
+}
+.events li:last-child{margin-bottom:0}
+#wikiUpdated{
+    padding-top:9px;
+    border-top:1px solid rgba(84,89,93,.18);
+}
+.explore-section{
+    margin-top:16px;
+    padding:13px 16px 15px;
+    border:1px solid #eaecf0;
+    background:#fff;
+}
+.explore-heading{
+    margin:0 0 10px;
+    padding-bottom:7px;
+    border-bottom:1px solid #c8ccd1;
+    color:#202122;
+    font-family:var(--font-serif);
+    font-size:1.22rem;
+    font-weight:400;
+}
+.explore-links{
+    display:flex;
+    flex-wrap:wrap;
+    gap:9px 22px;
+    font-size:.92rem;
+}
+.footer{
+    margin-top:8px;
+    padding:20px 16px;
+    border-top:1px solid #eaecf0;
+    background:#f8f9fa;
+    color:#54595d;
+    font-size:13px;
+    line-height:1.7;
+    text-align:center;
+}
+.footer a{color:#36c}
+@media (max-width:760px){
+    .main{width:calc(100% - 24px);margin:14px auto 24px}
+    .main-intro{padding:15px 12px 12px}
+    .main-intro-title{font-size:1.35rem}
+    .main-topic-nav{gap:8px 0}
+    .main-topic-nav a{padding:0 8px}
+    .main-page-responsive-columns{grid-template-columns:minmax(0,1fr);gap:13px}
+    .section-heading{font-size:1.18rem}
+    .main-page-block-contents{padding:12px}
+    .featured-img{width:118px;margin-left:10px}
+    .events{padding:12px 14px}
+}
+@media (max-width:380px){
+    .main-intro-links{gap:6px 11px}
+    .main-topic-nav a{padding:0 6px;font-size:.84rem}
+    .featured-img{width:100px}
+}
+
 </style>
 </head>
 <body>
@@ -812,6 +993,30 @@ body{font-family:var(--font-sans);background:var(--bg);color:var(--color-base);l
 </div>
 </header>
 <main class="main">
+<section class="main-intro" aria-label="Bem-vindo à Wikipédia">
+    <h1 class="main-intro-title">Bem-vindos à <strong>Wikipédia</strong></h1>
+    <p class="main-intro-description">
+        A enciclopédia livre que todos podem <a href="https://pt.wikipedia.org/wiki/Wikip%C3%A9dia:Seja_bem-vindo">editar</a>.
+    </p>
+    <nav class="main-intro-links" aria-label="Ajuda e navegação">
+        <a href="https://pt.wikipedia.org/wiki/Wikip%C3%A9dia:Ajuda">Ajuda</a>
+        <a href="https://pt.wikipedia.org/wiki/Especial:Todas_as_p%C3%A1ginas">Índice</a>
+        <a href="https://pt.wikipedia.org/wiki/Wikip%C3%A9dia:Perguntas_frequentes">Perguntas</a>
+        <a href="https://pt.wikipedia.org/wiki/Wikip%C3%A9dia:Pol%C3%ADticas_e_recomenda%C3%A7%C3%B5es">Políticas</a>
+        <a href="https://pt.wikipedia.org/wiki/Portal:Conte%C3%BAdo">Portais</a>
+    </nav>
+    <nav class="main-topic-nav" aria-label="Temas da Wikipédia">
+        <a href="https://pt.wikipedia.org/wiki/Portal:Artes">Arte</a>
+        <a href="https://pt.wikipedia.org/wiki/Portal:Biologia">Biologia</a>
+        <a href="https://pt.wikipedia.org/wiki/Portal:Ci%C3%AAncia">Ciência</a>
+        <a href="https://pt.wikipedia.org/wiki/Portal:Filosofia">Filosofia</a>
+        <a href="https://pt.wikipedia.org/wiki/Portal:F%C3%ADsica">Física</a>
+        <a href="https://pt.wikipedia.org/wiki/Portal:Geografia">Geografia</a>
+        <a href="https://pt.wikipedia.org/wiki/Portal:Hist%C3%B3ria">História</a>
+        <a href="https://pt.wikipedia.org/wiki/Portal:Matem%C3%A1tica">Matemática</a>
+        <a href="https://pt.wikipedia.org/wiki/Portal:Qu%C3%ADmica">Química</a>
+    </nav>
+</section>
 <div class="main-page-responsive-columns main-page-first-row">
     <div class="featured-column">
         <div class="section-heading">Artigo em destaque</div>
@@ -828,9 +1033,21 @@ body{font-family:var(--font-sans);background:var(--bg);color:var(--color-base);l
         </div>
     </div>
 </div>
+<section class="explore-section" aria-label="Explore a Wikipédia">
+    <h2 class="explore-heading">Explore a Wikipédia</h2>
+    <nav class="explore-links">
+        <a href="https://pt.wikipedia.org/wiki/Wikip%C3%A9dia:Conte%C3%BAdo_destacado">Conteúdo destacado</a>
+        <a href="https://pt.wikipedia.org/wiki/Especial:Aleat%C3%B3ria">Página aleatória</a>
+        <a href="https://pt.wikipedia.org/wiki/Especial:Mudan%C3%A7as_recentes">Mudanças recentes</a>
+        <a href="https://pt.wikipedia.org/wiki/Wikip%C3%A9dia:Portais">Portais</a>
+        <a href="https://pt.wikipedia.org/wiki/Wikip%C3%A9dia:Contato">Contato</a>
+    </nav>
+</section>
 </main>
 <footer class="footer">
 Conteúdo disponível sob <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt">CC BY-SA 4.0</a> · <a href="https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Terms_of_Use">Termos de Uso</a> · <a href="https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Privacy_policy">Privacidade</a><br>
+<a href="https://pt.wikipedia.org/wiki/Wikip%C3%A9dia:Sobre_a_Wikip%C3%A9dia">Sobre a Wikipédia</a> ·
+<a href="https://pt.wikipedia.org/wiki/Wikip%C3%A9dia:Contato">Contato</a> ·
 <a href="https://pt.wikipedia.org" style="display:inline-block;margin-top:8px">Versão desktop</a>
 </footer>
 <div class="overlay" id="overlay">
