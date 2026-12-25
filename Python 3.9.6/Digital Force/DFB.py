@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v67-realme-style-no-password-manager';
+const CACHE_NAME = 'dfb-v68-unlock-transition';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -1788,7 +1788,10 @@ button{border:0;cursor:pointer}
 }
 
 /* Tela de entrada: wallpaper independente, com sombra suave e controles próprios. */
-.force-lock{position:absolute!important;inset:0!important;z-index:1200!important;isolation:isolate!important;overflow:hidden!important;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 34px) 22px calc(env(safe-area-inset-bottom) + 24px);background:#0b0908!important;background-image:none!important;color:#fff;text-align:center;opacity:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.force-lock{position:absolute!important;inset:0!important;z-index:1200!important;isolation:isolate!important;overflow:hidden!important;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 34px) 22px calc(env(safe-area-inset-bottom) + 24px);background:#0b0908!important;background-image:none!important;color:#fff;text-align:center;opacity:1;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@keyframes dfbForceUnlock{0%{opacity:1;transform:scale(1);filter:blur(0)}55%{opacity:.62;transform:scale(1.025);filter:blur(.5px)}100%{opacity:0;transform:scale(1.055);filter:blur(2px)}}
+.force-lock.is-unlocking{animation:dfbForceUnlock .42s cubic-bezier(.2,.72,.25,1) forwards!important;pointer-events:none!important}
+@media(prefers-reduced-motion:reduce){.force-lock.is-unlocking{animation-duration:.12s!important}}
 .force-lock[hidden]{display:none!important}
 #screen.force-lock-active #home{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 #screen.force-lock-active > .wallpaper{visibility:hidden!important}
@@ -2078,20 +2081,38 @@ function forceCodeToNumber(raw){
  return (hash>>>0)||1;
 }
 function unlockWithForce(raw){
+ var lock=$('#forceLock'),input=$('#forceLockCode'),screen=$('#screen');
+ if(lock&&lock.classList.contains('is-unlocking'))return true;
  var value=forceCodeToNumber(raw);
  if(value===null)return false;
  S.seq=[];S.timerForce=value;saveSequence();
- var lock=$('#forceLock'),input=$('#forceLockCode'),screen=$('#screen');
- if(lock){
+
+ // Fecha o teclado e revela a home atrás do bloqueio. A cópia do wallpaper
+ // permanece por cima durante a animação, como uma transição de desbloqueio Android.
+ if(input){input.blur();input.value='';}
+ if($home){$home.style.removeProperty('display');$home.classList.remove('hidden');}
+ if(screen)screen.classList.remove('force-lock-active');
+
+ function finishUnlock(){
+  if(!lock)return;
+  if(lock._unlockTimer){clearTimeout(lock._unlockTimer);lock._unlockTimer=null;}
   lock.hidden=true;
+  lock.classList.remove('is-unlocking','keyboard-active');
   var lockWallpaper=$('.force-lock-wallpaper',lock),dim=$('.force-lock-dim',lock);
   if(lockWallpaper)lockWallpaper.remove();
   if(dim)dim.remove();
+  if(navigator.vibrate)try{navigator.vibrate(24)}catch(e){}
  }
- if($home){$home.style.removeProperty('display');$home.classList.remove('hidden');}
- if(screen)screen.classList.remove('force-lock-active');
- if(input)input.value='';
- if(navigator.vibrate)try{navigator.vibrate(24)}catch(e){}
+ if(lock){
+  lock.classList.remove('keyboard-active');
+  lock.classList.add('is-unlocking');
+  lock.addEventListener('animationend',function(e){
+   if(e.target===lock)finishUnlock();
+  },{once:true});
+  lock._unlockTimer=setTimeout(finishUnlock,520);
+ }else{
+  finishUnlock();
+ }
  return true;
 }
 var forceLockForm=$('#forceLockForm'),forceLockCode=$('#forceLockCode');
