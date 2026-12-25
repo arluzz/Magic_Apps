@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v54-password-force-lock';
+const CACHE_NAME = 'dfb-v55-force-lock-wallpaper';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -1787,38 +1787,38 @@ button{border:0;cursor:pointer}
   pointer-events:auto!important;
 }
 
-/* Password Force: bloqueio numérico em tela cheia, inspirado no Android. */
-.force-lock{position:absolute;inset:0;z-index:1200;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(env(safe-area-inset-top) + 10vh) 28px calc(env(safe-area-inset-bottom) + 28px);background:linear-gradient(180deg,rgba(7,9,14,.66),rgba(7,9,14,.90)),radial-gradient(ellipse at 50% 28%,#46546a 0%,#18202d 48%,#090b10 100%);color:#f7f8fb;text-align:center;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+/* Bloqueio interno do Digital Force: mantém o mesmo papel de parede da tela inicial. */
+.force-lock{position:absolute;inset:0;z-index:1200;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(env(safe-area-inset-top) + 9vh) 26px calc(env(safe-area-inset-bottom) + 28px);background:transparent;color:#fff;text-align:center}
 .force-lock[hidden]{display:none!important}
-.force-lock-top{display:flex;align-items:center;gap:9px;color:rgba(255,255,255,.82);font-size:14px;letter-spacing:.3px}
-.force-lock-lock{width:10px;height:10px;display:inline-grid;place-items:center;border:2px solid #e8edf5;border-radius:3px;font-size:0;position:relative}
-.force-lock-lock:before{content:"";position:absolute;width:6px;height:6px;left:0;right:0;margin:auto;top:-8px;border:1.5px solid #e8edf5;border-bottom:0;border-radius:6px 6px 0 0}
-.force-lock-clock{margin-top:clamp(45px,12vh,105px);font-size:clamp(68px,19vw,92px);line-height:1;font-weight:300;letter-spacing:-3px;font-variant-numeric:tabular-nums;text-shadow:0 4px 24px rgba(0,0,0,.25)}
-.force-lock-date{margin-top:13px;color:rgba(242,245,250,.78);font-size:15px}
-.force-lock-form{width:100%;max-width:330px;margin-top:auto;display:flex;flex-direction:column;align-items:stretch;gap:12px;text-align:left}
-.force-lock-form label{color:rgba(242,245,250,.78);font-size:13px}
-.force-lock-form input{width:100%;height:58px;margin:0;padding:0 18px;border:1px solid rgba(255,255,255,.22);border-radius:16px;outline:0;background:rgba(255,255,255,.10);color:#fff;font-size:23px;letter-spacing:9px;text-align:center;caret-color:#fff;color-scheme:dark}
-.force-lock-form input::placeholder{font-size:14px;letter-spacing:0;color:rgba(255,255,255,.48)}
-.force-lock-form input:focus{border-color:rgba(255,255,255,.62);background:rgba(255,255,255,.15)}
-.force-lock-form button{height:54px;margin:0;border:0;border-radius:28px;background:#e8edf5;color:#18202b;font-size:15px;font-weight:700}
-.force-lock-form button:active{transform:scale(.985);background:#d5deeb}
-.force-lock-hint{margin-top:16px;color:rgba(242,245,250,.58);font-size:11px;text-align:center}
+.force-lock-top{display:flex;align-items:center;gap:10px;padding:9px 15px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(12,9,7,.32);box-shadow:0 8px 24px rgba(0,0,0,.18);color:rgba(255,255,255,.94);font-size:13px;font-weight:600;letter-spacing:.35px;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+.force-lock-lock{width:11px;height:10px;display:inline-grid;place-items:center;border:1.7px solid rgba(255,255,255,.95);border-radius:3px;font-size:0;position:relative}
+.force-lock-lock:before{content:"";position:absolute;width:6px;height:6px;left:0;right:0;margin:auto;top:-8px;border:1.5px solid rgba(255,255,255,.95);border-bottom:0;border-radius:6px 6px 0 0}
+.force-lock-clock{margin-top:clamp(54px,12vh,112px);font-size:clamp(72px,19vw,96px);line-height:1;font-weight:300;letter-spacing:-4px;font-variant-numeric:tabular-nums;text-shadow:0 5px 28px rgba(0,0,0,.48)}
+.force-lock-date{margin-top:14px;color:rgba(255,255,255,.88);font-size:15px;font-weight:500;text-shadow:0 2px 12px rgba(0,0,0,.55)}
+.force-lock-form{width:100%;max-width:340px;margin-top:auto;display:flex;flex-direction:column;align-items:stretch;gap:13px;padding:20px 18px 17px;border:1px solid rgba(255,255,255,.15);border-radius:23px;background:rgba(12,9,7,.48);box-shadow:0 18px 44px rgba(0,0,0,.28);text-align:center}
+.force-lock-form label{color:rgba(255,255,255,.88);font-size:13px;font-weight:600;letter-spacing:.25px}
+.force-lock-form input{width:100%;height:56px;margin:0;padding:0 18px;border:1px solid rgba(255,255,255,.24);border-radius:15px;outline:0;background:rgba(255,255,255,.09);color:#fff;font-size:23px;letter-spacing:9px;text-align:center;caret-color:#fff;color-scheme:dark}
+.force-lock-form input::placeholder{font-size:20px;letter-spacing:9px;color:rgba(255,255,255,.45)}
+.force-lock-form input:focus{border-color:rgba(255,255,255,.62);background:rgba(255,255,255,.14)}
+.force-lock-form button{height:51px;margin:0;border:1px solid rgba(255,255,255,.18);border-radius:15px;background:linear-gradient(180deg,#f16a36,#d9471b);box-shadow:0 7px 18px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.20);color:#fff;font-size:15px;font-weight:700;letter-spacing:.2px}
+.force-lock-form button:active{transform:scale(.985);background:linear-gradient(180deg,#e65e2e,#c83b15)}
+.force-lock-hint{margin-top:14px;color:rgba(255,255,255,.72);font-size:11px;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.55)}
 </style>
 </head>
 <body>
 <div class="phone" id="phone">
  <main class="screen" id="screen">
   <div class="wallpaper"></div>
-  <section class="force-lock" id="forceLock" hidden aria-label="Tela de bloqueio">
+  <section class="force-lock" id="forceLock" hidden aria-label="Bloqueio do Digital Force">
    <div class="force-lock-top"><span class="force-lock-lock" aria-hidden="true">●</span><span>Digital Force</span></div>
    <div class="force-lock-clock" id="forceLockClock">--:--</div>
    <div class="force-lock-date" id="forceLockDate">Digite o código para desbloquear</div>
    <form class="force-lock-form" id="forceLockForm" autocomplete="off">
-    <label for="forceLockCode">Senha numérica</label>
-    <input id="forceLockCode" name="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" minlength="1" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Digite 1 ou 2 números" required>
+    <label for="forceLockCode">Código numérico</label>
+    <input id="forceLockCode" name="code" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="2" minlength="1" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="••" required>
     <button type="submit">Desbloquear</button>
    </form>
-   <div class="force-lock-hint">Use o botão OK do teclado para continuar</div>
+   <div class="force-lock-hint">Acesso protegido pelo Digital Force</div>
   </section>
   <section class="home" id="home">
    <header class="home-head"></header>
