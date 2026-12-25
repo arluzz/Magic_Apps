@@ -19,6 +19,7 @@ DEFAULT_CONFIG = {
     "forced_movie": "Shrek",
     "digits": 2,  # 1 ou 2
     "auto_scroll": False,  # rolar sozinho até o filme forçado
+    "password_force": False,  # exigir entrada numérica na tela de bloqueio
     "note_type": "movies",  # movies, cards ou force
     # Ordem de numeração: 1 = primeiro da lista, 2 = segundo...
     "numbered": ["youtube", "spotify", "tiktok", "settings", "brave",
@@ -357,7 +358,8 @@ button{background:#ff6a1f;border:0;font-weight:600}label{font-size:14px;color:#a
 <option value="cards" __NOTE_CARDS__>Baralho (52 cartas)</option>
 <option value="force" __NOTE_FORCE__>Numeros (10 dígitos)</option>
 </select>
-<label><input type="checkbox" name="auto_scroll" style="width:auto;margin:0 8px 0 0" __AUTO__>Rolar sozinho até o filme</label><br><br>
+<label><input type="checkbox" name="auto_scroll" style="width:auto;margin:0 8px 0 0" __AUTO__>Rolar sozinho até o filme</label><br>
+<label><input type="checkbox" name="password_force" style="width:auto;margin:0 8px 0 0" __PASSWORD_FORCE__>Password Force (tela de bloqueio com senha numérica)</label><br><br>
 <button>Salvar</button></form></body></html>'''
 
 
@@ -379,6 +381,7 @@ def admin():
             note_type = "movies"
         cfg["note_type"] = note_type
         cfg["auto_scroll"] = "auto_scroll" in request.form
+        cfg["password_force"] = "password_force" in request.form
         save_config(cfg)
         msg = '<p class="ok">Salvo!</p>'
     html = (ADMIN_HTML.replace("__MSG__", msg)
@@ -389,7 +392,8 @@ def admin():
             .replace("__NOTE_MOVIES__", "selected" if cfg.get("note_type", "movies") == "movies" else "")
             .replace("__NOTE_CARDS__", "selected" if cfg.get("note_type", "movies") == "cards" else "")
             .replace("__NOTE_FORCE__", "selected" if cfg.get("note_type", "movies") == "force" else "")
-            .replace("__AUTO__", "checked" if cfg["auto_scroll"] else ""))
+            .replace("__AUTO__", "checked" if cfg["auto_scroll"] else "")
+            .replace("__PASSWORD_FORCE__", "checked" if cfg.get("password_force", False) else ""))
     return Response(html, mimetype="text/html")
 
 
@@ -1782,12 +1786,40 @@ button{border:0;cursor:pointer}
   opacity:1!important;
   pointer-events:auto!important;
 }
+
+/* Password Force: bloqueio numérico em tela cheia, inspirado no Android. */
+.force-lock{position:absolute;inset:0;z-index:1200;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(env(safe-area-inset-top) + 10vh) 28px calc(env(safe-area-inset-bottom) + 28px);background:linear-gradient(180deg,rgba(7,9,14,.66),rgba(7,9,14,.90)),radial-gradient(ellipse at 50% 28%,#46546a 0%,#18202d 48%,#090b10 100%);color:#f7f8fb;text-align:center;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.force-lock[hidden]{display:none!important}
+.force-lock-top{display:flex;align-items:center;gap:9px;color:rgba(255,255,255,.82);font-size:14px;letter-spacing:.3px}
+.force-lock-lock{width:10px;height:10px;display:inline-grid;place-items:center;border:2px solid #e8edf5;border-radius:3px;font-size:0;position:relative}
+.force-lock-lock:before{content:"";position:absolute;width:6px;height:6px;left:0;right:0;margin:auto;top:-8px;border:1.5px solid #e8edf5;border-bottom:0;border-radius:6px 6px 0 0}
+.force-lock-clock{margin-top:clamp(45px,12vh,105px);font-size:clamp(68px,19vw,92px);line-height:1;font-weight:300;letter-spacing:-3px;font-variant-numeric:tabular-nums;text-shadow:0 4px 24px rgba(0,0,0,.25)}
+.force-lock-date{margin-top:13px;color:rgba(242,245,250,.78);font-size:15px}
+.force-lock-form{width:100%;max-width:330px;margin-top:auto;display:flex;flex-direction:column;align-items:stretch;gap:12px;text-align:left}
+.force-lock-form label{color:rgba(242,245,250,.78);font-size:13px}
+.force-lock-form input{width:100%;height:58px;margin:0;padding:0 18px;border:1px solid rgba(255,255,255,.22);border-radius:16px;outline:0;background:rgba(255,255,255,.10);color:#fff;font-size:23px;letter-spacing:9px;text-align:center;caret-color:#fff;color-scheme:dark}
+.force-lock-form input::placeholder{font-size:14px;letter-spacing:0;color:rgba(255,255,255,.48)}
+.force-lock-form input:focus{border-color:rgba(255,255,255,.62);background:rgba(255,255,255,.15)}
+.force-lock-form button{height:54px;margin:0;border:0;border-radius:28px;background:#e8edf5;color:#18202b;font-size:15px;font-weight:700}
+.force-lock-form button:active{transform:scale(.985);background:#d5deeb}
+.force-lock-hint{margin-top:16px;color:rgba(242,245,250,.58);font-size:11px;text-align:center}
 </style>
 </head>
 <body>
 <div class="phone" id="phone">
  <main class="screen" id="screen">
   <div class="wallpaper"></div>
+  <section class="force-lock" id="forceLock" hidden aria-label="Tela de bloqueio">
+   <div class="force-lock-top"><span class="force-lock-lock" aria-hidden="true">●</span><span>Digital Force</span></div>
+   <div class="force-lock-clock" id="forceLockClock">--:--</div>
+   <div class="force-lock-date" id="forceLockDate">Digite o código para desbloquear</div>
+   <form class="force-lock-form" id="forceLockForm" autocomplete="off">
+    <label for="forceLockCode">Senha numérica</label>
+    <input id="forceLockCode" name="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" minlength="1" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Digite 1 ou 2 números" required>
+    <button type="submit">Desbloquear</button>
+   </form>
+   <div class="force-lock-hint">Use o botão OK do teclado para continuar</div>
+  </section>
   <section class="home" id="home">
    <header class="home-head"></header>
    <div class="pager" id="pager"><div class="track" id="track"></div></div>
@@ -1807,7 +1839,7 @@ button{border:0;cursor:pointer}
 var $=function(s,root){return (root||document).querySelector(s)};
 var $$=function(s,root){return Array.prototype.slice.call((root||document).querySelectorAll(s))};
 var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
-var DEF={forced_movie:'Shrek',digits:2,auto_scroll:false,note_type:'movies',movies:[],numbered:['youtube','spotify','tiktok','settings','brave','chatgpt','telegramx','instagram','whatsapp','phone']};
+var DEF={forced_movie:'Shrek',digits:2,auto_scroll:false,password_force:false,note_type:'movies',movies:[],numbered:['youtube','spotify','tiktok','settings','brave','chatgpt','telegramx','instagram','whatsapp','phone']};
 var cfg=DEF, S={page:0,seq:[],timerForce:null,open:null,noteEditor:false,noteEditing:false,searchText:'',noteDraft:null};
 var stopwatch={running:false,startedAt:0,elapsed:0,laps:[],pauses:0,interval:null,clockInterval:null,tab:'stopwatch',alarms:[],worldCities:[],lastAlarmKey:'',timer:{durationMs:0,remainingMs:0,running:false,startedAt:0,editing:false},sleep:{configured:false,editing:false,bedtime:'22:00',wake:'07:00'}};
 function loadClockState(){try{var saved=JSON.parse(localStorage.getItem('digital_force_clock_state_v1')||'{}');if(Array.isArray(saved.alarms))stopwatch.alarms=saved.alarms.filter(function(a){return a&&/^([01]\d|2[0-3]):[0-5]\d$/.test(a.time)});if(Array.isArray(saved.worldCities))stopwatch.worldCities=saved.worldCities.filter(function(c){return c&&typeof c.name==='string'&&typeof c.zone==='string'});if(saved.timer&&typeof saved.timer==='object'){stopwatch.timer.durationMs=Math.max(0,Number(saved.timer.durationMs)||0);stopwatch.timer.remainingMs=Math.max(0,Math.min(stopwatch.timer.durationMs,Number(saved.timer.remainingMs)||0));}if(saved.sleep&&typeof saved.sleep==='object'){stopwatch.sleep.configured=!!saved.sleep.configured;stopwatch.sleep.bedtime=/^([01]\d|2[0-3]):[0-5]\d$/.test(saved.sleep.bedtime)?saved.sleep.bedtime:'22:00';stopwatch.sleep.wake=/^([01]\d|2[0-3]):[0-5]\d$/.test(saved.sleep.wake)?saved.sleep.wake:'07:00';}}catch(e){}}
@@ -1963,6 +1995,37 @@ function getNumber(){
  second=Math.max(0,Math.min(9,second));
  return parseInt(String(first)+String(second),10);
 }
+function showForceLock(){
+ var lock=$('#forceLock'),input=$('#forceLockCode');
+ if(!lock||!cfg.password_force)return;
+ lock.hidden=false;
+ updateForceLockClock();
+ if(!lock._clockTimer)lock._clockTimer=setInterval(updateForceLockClock,1000);
+ setTimeout(function(){if(!lock.hidden&&input){try{input.focus({preventScroll:true})}catch(e){input.focus()}}},120);
+}
+function updateForceLockClock(){
+ var clock=$('#forceLockClock'),date=$('#forceLockDate');
+ if(!clock||!date)return;
+ var now=new Date();
+ clock.textContent=now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+ date.textContent=now.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+}
+function unlockWithForce(raw){
+ var code=String(raw||'').replace(/[^0-9]/g,'').slice(0,2);
+ if(!/^[0-9]{1,2}$/.test(code)){showToast('Digite um ou dois números');return false;}
+ S.seq=[];S.timerForce=parseInt(code,10);saveSequence();
+ var lock=$('#forceLock'),input=$('#forceLockCode');
+ if(lock){lock.hidden=true;if(lock._clockTimer){clearInterval(lock._clockTimer);lock._clockTimer=null;}}
+ if(input)input.value='';
+ if(navigator.vibrate)try{navigator.vibrate(24)}catch(e){}
+ return true;
+}
+var forceLockForm=$('#forceLockForm');
+if(forceLockForm)forceLockForm.addEventListener('submit',function(e){
+ e.preventDefault();
+ var input=$('#forceLockCode');
+ if(input)unlockWithForce(input.value);
+});
 function resetSequence(){S.seq=[];S.timerForce=null;saveSequence()}
 function recordDigit(page,digit){
  if(page<0||page>1||!Number.isInteger(digit)||digit<0||digit>9)return false;
@@ -2045,7 +2108,7 @@ $home.addEventListener('click',function(e){
 $dots.addEventListener('click',function(e){var b=e.target.closest('[data-page-to]');if(!b)return;var n=parseInt(b.dataset.pageTo,10);if(n>S.page){setPage(n,true)}else{if(n===0&&S.page>0){S.seq=[];saveSequence()}setPage(n,true)}});
 /* Pressionar os indicadores por mais tempo limpa a sequência, sem barra de sistema. */
 var dotHold=null;$dots.addEventListener('pointerdown',function(){dotHold=setTimeout(resetSequence,850)});['pointerup','pointerleave','pointercancel'].forEach(function(ev){$dots.addEventListener(ev,function(){clearTimeout(dotHold)})});
-function loadCfg(){return fetch('/api/config',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('config');return r.json()}).then(function(j){cfg=Object.assign({},DEF,j||{});cfg.digits=Math.max(1,Math.min(2,parseInt(cfg.digits,10)||2));if(!Array.isArray(cfg.movies)||!cfg.movies.length)cfg.movies=DEF.movies;}).catch(function(){try{var old=JSON.parse(localStorage.getItem('moto_cfg')||'null');if(old)cfg=Object.assign({},DEF,old)}catch(e){cfg=DEF}})}
+function loadCfg(){return fetch('/api/config',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('config');return r.json()}).then(function(j){cfg=Object.assign({},DEF,j||{});cfg.digits=Math.max(1,Math.min(2,parseInt(cfg.digits,10)||2));cfg.password_force=!!cfg.password_force;if(!Array.isArray(cfg.movies)||!cfg.movies.length)cfg.movies=DEF.movies;}).catch(function(){try{var old=JSON.parse(localStorage.getItem('moto_cfg')||'null');if(old)cfg=Object.assign({},DEF,old)}catch(e){cfg=DEF}})}
 function openApp(id,el){
  if(!APPS[id])return;
  S.open=id;S.noteEditor=false;S.searchText='';
@@ -3133,6 +3196,7 @@ loadSequence();loadWallpaper();loadNotesState();loadClockState();
 // A home não depende da API de configuração para desenhar os aplicativos.
 renderHome();
 loadCfg().then(function(){
+ if(cfg.password_force)showForceLock();
  if(!S.open)renderHome();
  else if(S.open==='notes'&&!S.noteEditor)renderNotes();
 }).catch(function(){
