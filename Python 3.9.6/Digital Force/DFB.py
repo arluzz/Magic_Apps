@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v68-unlock-transition';
+const CACHE_NAME = 'dfb-v69-unlock-waapi-refresh';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -2082,36 +2082,63 @@ function forceCodeToNumber(raw){
 }
 function unlockWithForce(raw){
  var lock=$('#forceLock'),input=$('#forceLockCode'),screen=$('#screen');
- if(lock&&lock.classList.contains('is-unlocking'))return true;
+ if(lock&&lock._unlocking)return true;
  var value=forceCodeToNumber(raw);
  if(value===null)return false;
  S.seq=[];S.timerForce=value;saveSequence();
 
- // Fecha o teclado e revela a home atrás do bloqueio. A cópia do wallpaper
- // permanece por cima durante a animação, como uma transição de desbloqueio Android.
+ // Fecha o teclado e deixa a tela inicial aparecer por trás do painel de bloqueio.
  if(input){input.blur();input.value='';}
  if($home){$home.style.removeProperty('display');$home.classList.remove('hidden');}
  if(screen)screen.classList.remove('force-lock-active');
 
+ var reducedMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var duration=reducedMotion?180:680;
+
  function finishUnlock(){
   if(!lock)return;
   if(lock._unlockTimer){clearTimeout(lock._unlockTimer);lock._unlockTimer=null;}
+  if(lock._unlockAnimation){
+   lock._unlockAnimation.onfinish=null;
+   lock._unlockAnimation.oncancel=null;
+   try{lock._unlockAnimation.cancel()}catch(e){}
+   lock._unlockAnimation=null;
+  }
   lock.hidden=true;
+  lock._unlocking=false;
   lock.classList.remove('is-unlocking','keyboard-active');
+  lock.style.removeProperty('will-change');
   var lockWallpaper=$('.force-lock-wallpaper',lock),dim=$('.force-lock-dim',lock);
   if(lockWallpaper)lockWallpaper.remove();
   if(dim)dim.remove();
   if(navigator.vibrate)try{navigator.vibrate(24)}catch(e){}
  }
+
  if(lock){
-  lock.classList.remove('keyboard-active');
-  lock.classList.add('is-unlocking');
-  lock.addEventListener('animationend',function(e){
-   if(e.target===lock)finishUnlock();
-  },{once:true});
-  lock._unlockTimer=setTimeout(finishUnlock,520);
+  lock._unlocking=true;
+  lock.classList.remove('keyboard-active','is-unlocking');
+  lock.style.setProperty('will-change','opacity, transform, filter');
+  // Web Animations API torna a transição explícita e independente do CSS carregado.
+  if(typeof lock.animate==='function'){
+   try{
+    var animation=lock.animate([
+     {opacity:1,transform:'scale(1)',filter:'blur(0px)'},
+     {opacity:.88,transform:'scale(1.025)',filter:'blur(1px)',offset:.48},
+     {opacity:0,transform:'scale(1.085)',filter:'blur(7px)'}
+    ],{duration:duration,easing:'cubic-bezier(.22,.61,.36,1)',fill:'forwards'});
+    lock._unlockAnimation=animation;
+    animation.onfinish=finishUnlock;
+    lock._unlockTimer=setTimeout(finishUnlock,duration+180);
+   }catch(e){
+    lock.classList.add('is-unlocking');
+    lock._unlockTimer=setTimeout(finishUnlock,760);
+   }
+  }else{
+   lock.classList.add('is-unlocking');
+   lock._unlockTimer=setTimeout(finishUnlock,760);
+  }
  }else{
-  finishUnlock();
+  if(navigator.vibrate)try{navigator.vibrate(24)}catch(e){}
  }
  return true;
 }
