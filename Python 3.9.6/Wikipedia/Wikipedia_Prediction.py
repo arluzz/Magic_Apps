@@ -38,6 +38,7 @@ class WikipediaHomeParser(HTMLParser):
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         element_id = self._normalise(attrs.get("id", ""))
+        raw_classes = (attrs.get("class") or "").split()
         classes = self._normalise(attrs.get("class", ""))
 
         # Os nomes dos módulos variam entre versões e idiomas.
@@ -52,7 +53,7 @@ class WikipediaHomeParser(HTMLParser):
 
         # A Página principal em português usa DIV.main-page-block-heading,
         # e não necessariamente h2/h3 ou IDs mp-tfa/mp-itn.
-        if tag in ("h1", "h2", "h3", "h4") or "main-page-block-heading" in classes.split():
+        if tag in ("h1", "h2", "h3", "h4") or "main-page-block-heading" in raw_classes:
             self.in_heading = True
             self.heading_tag = tag
             self.heading_text = []
