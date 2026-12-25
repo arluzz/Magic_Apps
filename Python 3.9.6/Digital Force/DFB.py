@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v66-emergency-button-bottom';
+const CACHE_NAME = 'dfb-v67-realme-style-no-password-manager';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -1805,8 +1805,10 @@ button{border:0;cursor:pointer}
 .force-lock-clock,.force-lock-date{display:none!important}
 .force-lock-entry{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;order:5!important;width:min(290px,84vw)!important;margin:0!important;display:flex;flex-direction:column;align-items:center}
 .force-lock-form{width:100%;margin:0;padding:0;display:block;background:transparent;border:0;box-shadow:none}
-.force-lock-field{position:relative;width:100%;height:54px;border:1px solid rgba(255,255,255,.20);border-radius:9999px;background:rgba(255,255,255,.07);box-shadow:0 6px 20px rgba(0,0,0,.14),inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden}
-#forceLock form#forceLockForm input#forceLockCode{appearance:none!important;-webkit-appearance:none!important;display:block!important;box-sizing:border-box!important;width:100%!important;height:54px!important;min-height:54px!important;margin:0!important;padding:0 58px 0 20px!important;border:0!important;border-radius:9999px!important;-webkit-border-radius:9999px!important;outline:0!important;background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;color:#fff!important;font-size:16px!important;letter-spacing:2px;text-align:left;caret-color:#fff;color-scheme:dark}
+.force-lock-field{position:relative;width:100%;height:54px;border:1px solid rgba(255,255,255,.24);border-radius:16px;background:rgba(24,27,33,.58);box-shadow:0 5px 18px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.07);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:hidden;transition:border-color .18s ease,background .18s ease}
+.force-lock-field:focus-within{border-color:rgba(255,255,255,.48);background:rgba(30,34,42,.72)}
+.force-lock-field.revealed input#forceLockCode{-webkit-text-security:none!important;text-security:none}
+#forceLock form#forceLockForm input#forceLockCode{appearance:none!important;-webkit-appearance:none!important;display:block!important;box-sizing:border-box!important;width:100%!important;height:54px!important;min-height:54px!important;margin:0!important;padding:0 58px 0 20px!important;border:0!important;border-radius:9999px!important;-webkit-border-radius:9999px!important;outline:0!important;background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;color:#fff!important;font-size:16px!important;letter-spacing:2px;text-align:left;caret-color:#fff;color-scheme:dark;-webkit-text-security:disc!important;text-security:disc}
 #forceLock form#forceLockForm input#forceLockCode:focus{border:0!important;background:transparent!important}
 #forceLock form#forceLockForm input#forceLockCode::-ms-reveal{display:none}
 .force-lock-eye{position:absolute;right:7px;top:7px;width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:rgba(255,255,255,.90);cursor:pointer}
@@ -1828,7 +1830,7 @@ button{border:0;cursor:pointer}
    <div class="force-lock-entry">
     <form class="force-lock-form" id="forceLockForm" autocomplete="off" novalidate>
      <div class="force-lock-field">
-      <input id="forceLockCode" name="code" type="password" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="" aria-label="Senha">
+      <input id="forceLockCode" name="force_code" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="" aria-label="Código de desbloqueio">
       <button class="force-lock-eye" id="forceLockEye" type="button" aria-label="Mostrar senha" aria-pressed="false">
        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 12s3.5-6 9.8-6 9.8 6 9.8 6-3.5 6-9.8 6-9.8-6-9.8-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>
       </button>
@@ -2109,8 +2111,9 @@ if(forceLockCode)forceLockCode.addEventListener('keydown',function(e){
 });
 var forceLockEye=$('#forceLockEye');
 if(forceLockEye&&forceLockCode)forceLockEye.addEventListener('click',function(){
- var reveal=forceLockCode.type==='password';
- forceLockCode.type=reveal?'text':'password';
+ var reveal=this.getAttribute('aria-pressed')!=='true';
+ var field=forceLockCode.closest('.force-lock-field');
+ if(field)field.classList.toggle('revealed',reveal);
  this.setAttribute('aria-pressed',reveal?'true':'false');
  this.setAttribute('aria-label',reveal?'Ocultar senha':'Mostrar senha');
  this.innerHTML=reveal
