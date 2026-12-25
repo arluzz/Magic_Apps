@@ -378,6 +378,11 @@ def build_home_html():
         1
     )
     page_html = page_html.replace(
+        '<button id=searchIcon',
+        '<button type=button id=searchIcon',
+        1
+    )
+    page_html = page_html.replace(
         '<div class=main-page-block-contents id=mwCA',
         '<div class=main-page-block-contents id=mwCA data-wiki-section="featured"',
         1
