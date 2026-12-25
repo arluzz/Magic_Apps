@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v61-lock-eye-emergency-glass';
+const CACHE_NAME = 'dfb-v62-compact-emergency-plain-lock';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -1795,9 +1795,10 @@ button{border:0;cursor:pointer}
 .force-lock-wallpaper{position:absolute!important;inset:0!important;z-index:0!important;display:block!important;width:100%!important;height:100%!important;visibility:visible!important;opacity:1!important;pointer-events:none!important}
 .force-lock-dim{position:absolute!important;inset:0!important;z-index:1!important;background:rgba(0,0,0,.24)!important;pointer-events:none!important}
 .force-lock-top-lock,.force-lock-clock,.force-lock-date,.force-lock-entry,.force-lock-emergency{position:relative!important;z-index:2!important}
-.force-lock-top-lock{width:54px;height:54px;display:grid;place-items:center;margin:0 auto;border:1px solid rgba(255,255,255,.20);border-radius:50%;background:rgba(255,255,255,.10);box-shadow:0 7px 22px rgba(0,0,0,.18);color:#fff}
-.force-lock-top-lock svg{width:25px;height:25px;display:block}
-.force-lock-clock{margin-top:clamp(38px,8vh,70px);font-size:clamp(50px,13vw,66px);line-height:1;font-weight:300;letter-spacing:-2.5px;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.48)}
+.force-lock-top-lock{width:auto;height:auto;display:grid;place-items:center;margin:0 auto;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#fff}
+.force-lock-top-lock svg{width:29px;height:29px;display:block}
+.force-lock-prompt{position:relative;z-index:2;margin:12px auto 0;color:rgba(255,255,255,.92);font-size:14px;font-weight:500;letter-spacing:.15px;text-shadow:0 2px 12px rgba(0,0,0,.48)}
+.force-lock-clock{margin-top:clamp(34px,7vh,58px);font-size:clamp(50px,13vw,66px);line-height:1;font-weight:300;letter-spacing:-2.5px;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.48)}
 .force-lock-date{margin-top:9px;color:rgba(255,255,255,.86);font-size:13px;font-weight:400;text-shadow:0 2px 10px rgba(0,0,0,.5)}
 .force-lock-entry{width:min(290px,84vw);margin:auto 0 0;display:flex;flex-direction:column;align-items:center}
 .force-lock-form{width:100%;margin:0;padding:0;display:block;background:transparent;border:0;box-shadow:none}
@@ -1808,9 +1809,8 @@ button{border:0;cursor:pointer}
 .force-lock-eye{position:absolute;right:7px;top:7px;width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:rgba(255,255,255,.90);cursor:pointer}
 .force-lock-eye:active{background:rgba(255,255,255,.12)}
 .force-lock-eye svg{width:21px;height:21px;display:block}
-.force-lock-prompt{margin-top:16px;color:rgba(255,255,255,.92);font-size:14px;font-weight:500;letter-spacing:.15px;text-shadow:0 2px 12px rgba(0,0,0,.48)}
-.force-lock-emergency{min-width:132px;height:42px;margin-top:clamp(28px,6vh,48px);padding:0 22px;border:1px solid rgba(255,255,255,.34);border-radius:9999px;background:rgba(18,18,18,.38);color:#fff;font-size:13px;font-weight:600;letter-spacing:.15px;box-shadow:0 5px 18px rgba(0,0,0,.18)}
-.force-lock-emergency:active{background:rgba(255,255,255,.16)}
+.force-lock-emergency{min-width:104px;height:32px;margin-top:clamp(22px,5vh,36px);padding:0 16px;border:0!important;border-radius:9999px;background:rgba(12,11,10,.84)!important;color:rgba(255,255,255,.90);font-size:11px;font-weight:500;letter-spacing:.1px;box-shadow:0 3px 12px rgba(0,0,0,.24)}
+.force-lock-emergency:active{background:rgba(8,7,6,.96)!important}
 </style>
 </head>
 <body>
@@ -1821,6 +1821,7 @@ button{border:0;cursor:pointer}
    <div class="force-lock-top-lock" aria-hidden="true">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10" width="15" height="11" rx="2.4"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/><path d="M12 14v3"/></svg>
    </div>
+   <div class="force-lock-prompt">Digite sua senha</div>
    <div class="force-lock-clock" id="forceLockClock">--:--</div>
    <div class="force-lock-date" id="forceLockDate"></div>
    <div class="force-lock-entry">
@@ -1832,7 +1833,6 @@ button{border:0;cursor:pointer}
       </button>
      </div>
     </form>
-    <div class="force-lock-prompt">Digite sua senha</div>
    </div>
    <button class="force-lock-emergency" id="forceLockEmergency" type="button">Emergência</button>
   </section>
