@@ -12,11 +12,12 @@ WIKI_CACHE_SECONDS = 300
 
 
 class WikipediaHomeParser(HTMLParser):
-    """Extrai as seções de destaque e eventos do HTML da página principal."""
+    """Extrai os módulos de destaque e eventos da página principal."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.section = None
+        self.section_from_id = False
         self.in_heading = False
         self.heading_text = []
         self.paragraphs = []
@@ -30,21 +31,27 @@ class WikipediaHomeParser(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        element_id = (attrs.get("id") or "").casefold()
 
-        if tag in ("h2", "h3"):
+        # Identificadores dos módulos da Página principal da Wikipédia.
+        if element_id == "mp-tfa":
+            self.section = "featured"
+            self.section_from_id = True
+        elif element_id == "mp-itn":
+            self.section = "events"
+            self.section_from_id = True
+
+        # Alternativa para versões que não usam os identificadores mp-tfa/mp-itn.
+        if tag in ("h2", "h3") and not self.section_from_id:
             self.section = None
             self.in_heading = True
             self.heading_text = []
             return
 
-        # Algumas versões do layout usam o identificador no span interno.
-        if attrs.get("id", "").casefold() in ("artigo_em_destaque", "eventos_atuais"):
-            self.section = None
-            self.in_heading = True
-            self.heading_text = []
+        if self.in_heading:
             return
 
-        if self.in_heading or not self.section:
+        if not self.section:
             return
 
         if self.section == "featured":
@@ -53,7 +60,7 @@ class WikipediaHomeParser(HTMLParser):
             elif tag == "img" and self.featured_image is None:
                 self.featured_image = attrs.get("src")
 
-        if self.section == "events":
+        elif self.section == "events":
             if tag == "ul":
                 if self.events_list_depth:
                     self.events_list_depth += 1
@@ -92,7 +99,8 @@ class WikipediaHomeParser(HTMLParser):
 
         if tag == "p" and self.current_paragraph is not None:
             self.current_paragraph["text"] = " ".join("".join(self.current_paragraph["text"]).split())
-            self.paragraphs.append(self.current_paragraph)
+            if self.current_paragraph["text"]:
+                self.paragraphs.append(self.current_paragraph)
             self.current_paragraph = None
 
         if tag == "li" and self.current_event is not None:
@@ -157,7 +165,10 @@ def load_wikipedia_home():
                 if item.get("text")
             ]
             if not paragraphs:
-                raise ValueError("Não foi possível localizar o artigo em destaque.")
+                raise ValueError(
+                    "O HTML foi recebido, mas o parser não encontrou parágrafos em #mp-tfa. "
+                    "A estrutura da página principal pode ter mudado."
+                )
 
             first_paragraph = paragraphs[0]
             first_link = next(
