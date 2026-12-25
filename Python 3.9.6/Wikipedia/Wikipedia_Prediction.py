@@ -4,7 +4,7 @@ from urllib.parse import urljoin
 import requests, time, threading
 app = Flask(__name__)
 state = {"query": None, "ts": 0.0, "lock": threading.Lock()}
-HEADERS = {"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15", "Accept": "application/json", "Accept-Language": "pt-BR,pt;q=0.9"}
+HEADERS = {"User-Agent": "WikipediaPrediction/1.1 (https://github.com/arluzz/Magic_Apps)", "Accept": "application/json,text/html;q=0.9", "Accept-Language": "pt-BR,pt;q=0.9"}
 WIKIPEDIA_API = "https://pt.wikipedia.org/w/api.php"
 WIKIPEDIA_HOME_PAGE = "Wikipédia:Página principal"
 WIKI_CACHE = {"data": None, "updated": 0.0, "lock": threading.Lock()}
@@ -32,6 +32,13 @@ class WikipediaHomeParser(HTMLParser):
         attrs = dict(attrs)
 
         if tag in ("h2", "h3"):
+            self.section = None
+            self.in_heading = True
+            self.heading_text = []
+            return
+
+        # Algumas versões do layout usam o identificador no span interno.
+        if attrs.get("id", "").casefold() in ("artigo_em_destaque", "eventos_atuais"):
             self.section = None
             self.in_heading = True
             self.heading_text = []
@@ -129,13 +136,18 @@ def load_wikipedia_home():
                     "formatversion": 2
                 },
                 headers=HEADERS,
-                timeout=15
+                timeout=20
             )
             response.raise_for_status()
             payload = response.json()
-            page_html = payload.get("parse", {}).get("text", "")
+            if "error" in payload:
+                raise ValueError(payload["error"].get("info", "Erro retornado pela API da Wikipédia."))
+            parsed_page = payload.get("parse") or {}
+            page_html = parsed_page.get("text", "")
+            if isinstance(page_html, dict):
+                page_html = page_html.get("*", "")
             if not page_html:
-                raise ValueError("A Wikipédia não retornou o conteúdo da página principal.")
+                raise ValueError("A API respondeu, mas não retornou o HTML da página principal.")
 
             parser = WikipediaHomeParser()
             parser.feed(page_html)
@@ -883,8 +895,14 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
     function updateHome(){
         fetch('/api/wikipedia-home', {cache:'no-store'})
             .then(function(response){
-                if (!response.ok) throw new Error('Falha ao carregar os dados');
-                return response.json();
+                return response.json().catch(function(){
+                    throw new Error('O servidor retornou uma resposta que não é JSON.');
+                }).then(function(data){
+                    if (!response.ok){
+                        throw new Error(data.error || ('Erro HTTP ' + response.status));
+                    }
+                    return data;
+                });
             })
             .then(function(data){
                 if (data.featured && data.featured.title){
@@ -923,12 +941,17 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
                     updatedBox.textContent = 'Dados consultados em ' + data.updated_at;
                 }
             })
-            .catch(function(){
-                if (featuredBox && !featuredBox.textContent.trim()){
-                    featuredBox.textContent = 'Não foi possível carregar o artigo em destaque.';
-                }
-                if (eventsBox && !eventsBox.textContent.trim()){
-                    eventsBox.textContent = 'Não foi possível carregar os eventos atuais.';
+            .catch(function(error){
+                var message = error && error.message ? error.message : 'Erro desconhecido.';
+                featuredBox.innerHTML = '<p>Não foi possível carregar o artigo em destaque.</p>' +
+                    '<p style="font-size:13px;color:#a00">Detalhes: ' + escapeHtml(message) + '</p>' +
+                    '<p><button type="button" id="retryWikiHome">Tentar novamente</button></p>';
+                eventsBox.innerHTML = '<li>Não foi possível carregar os eventos atuais. ' +
+                    escapeHtml(message) + '</li>';
+
+                var retryButton = document.getElementById('retryWikiHome');
+                if (retryButton){
+                    retryButton.onclick = updateHome;
                 }
             });
     }
