@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v72-lock-keyboard-lift';
+const CACHE_NAME = 'dfb-v73-lock-keyboard-text-code';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -1809,7 +1809,7 @@ button{border:0;cursor:pointer}
 .force-lock-entry{position:absolute!important;left:50%!important;top:calc(45% - var(--force-lock-keyboard-shift,0px))!important;transform:translate(-50%,-50%)!important;transition:top .24s cubic-bezier(.2,.8,.2,1)!important;will-change:top;order:5!important;width:min(260px,78vw)!important;margin:0!important;display:flex;flex-direction:column;align-items:center}
 .force-lock-form{width:100%;margin:0;padding:0;display:block;background:transparent;border:0;box-shadow:none}
 .force-lock-field{position:relative;width:100%;height:54px;border:1px solid rgba(255,255,255,.24)!important;border-radius:28px!important;background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.055))!important;box-shadow:0 8px 24px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.12)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:hidden!important;clip-path:inset(0 round 28px)}
-#forceLock form#forceLockForm input#forceLockCode{appearance:none!important;-webkit-appearance:none!important;display:block!important;box-sizing:border-box!important;width:100%!important;height:54px!important;min-height:54px!important;margin:0!important;padding:0 58px 0 20px!important;border:0!important;border-radius:28px!important;-webkit-border-radius:28px!important;clip-path:inset(0 round 28px)!important;outline:0!important;background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;color:#fff!important;font-size:16px!important;letter-spacing:2px;text-align:left;caret-color:#fff;color-scheme:dark}
+#forceLock form#forceLockForm input#forceLockCode{appearance:none!important;-webkit-appearance:none!important;display:block!important;box-sizing:border-box!important;width:100%!important;height:54px!important;min-height:54px!important;margin:0!important;padding:0 58px 0 20px!important;border:0!important;border-radius:28px!important;-webkit-border-radius:28px!important;clip-path:inset(0 round 28px)!important;outline:0!important;background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;color:#fff!important;font-size:16px!important;letter-spacing:2px;text-align:left;caret-color:#fff;color-scheme:dark;-webkit-text-security:disc}
 #forceLock form#forceLockForm input#forceLockCode:focus{border:0!important;background:transparent!important}
 #forceLock form#forceLockForm input#forceLockCode::-ms-reveal{display:none}
 .force-lock-eye{position:absolute;right:7px;top:7px;width:40px;height:40px;margin:0!important;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:rgba(255,255,255,.90);cursor:pointer}
@@ -1829,9 +1829,9 @@ button{border:0;cursor:pointer}
    </div>
    <div class="force-lock-prompt">Digite sua senha</div>
    <div class="force-lock-entry">
-    <form class="force-lock-form" id="forceLockForm" autocomplete="off" novalidate>
+    <form class="force-lock-form" id="forceLockForm" autocomplete="off" data-form-type="other" role="presentation" novalidate>
      <div class="force-lock-field">
-      <input id="forceLockCode" name="code" type="password" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="" aria-label="Senha">
+      <input id="forceLockCode" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" placeholder="" aria-label="Código de acesso">
       <button class="force-lock-eye" id="forceLockEye" type="button" aria-label="Mostrar senha" aria-pressed="false">
        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 12s3.5-6 9.8-6 9.8 6 9.8 6-3.5 6-9.8 6-9.8-6-9.8-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>
       </button>
@@ -2148,22 +2148,39 @@ if(forceLockForm)forceLockForm.addEventListener('submit',function(e){
  e.preventDefault();
  if(forceLockCode)unlockWithForce(forceLockCode.value);
 });
+function measureForceLockBaseHeight(lock){
+ var viewport=window.visualViewport;
+ return Math.max(
+  lock&&lock.clientHeight||0,
+  window.innerHeight||0,
+  document.documentElement.clientHeight||0,
+  viewport&&viewport.height||0
+ );
+}
 function updateForceLockKeyboardPosition(){
  var lock=$('#forceLock'),entry=lock&&$('.force-lock-entry',lock);
  if(!lock||!entry||lock.hidden)return;
  if(!lock.classList.contains('keyboard-active')){
   entry.style.setProperty('--force-lock-keyboard-shift','0px');
-  lock._keyboardBaseHeight=Math.max(lock.clientHeight||0,window.innerHeight||0,document.documentElement.clientHeight||0);
+  lock._keyboardBaseHeight=measureForceLockBaseHeight(lock);
   return;
  }
  var viewport=window.visualViewport;
- var base=lock._keyboardBaseHeight||Math.max(lock.clientHeight||0,window.innerHeight||0,document.documentElement.clientHeight||0);
- var visibleHeight=viewport&&viewport.height?viewport.height:window.innerHeight;
+ var base=lock._keyboardBaseHeight||measureForceLockBaseHeight(lock);
+ var visibleHeight=viewport&&viewport.height?viewport.height:(window.innerHeight||document.documentElement.clientHeight||0);
  var offsetTop=viewport?viewport.offsetTop:0;
- var normalTop=base*.45;
- var visibleTop=offsetTop+visibleHeight*.45;
- var shift=Math.max(0,normalTop-visibleTop);
+ // Mantém o campo na mesma proporção da área que continua visível acima do teclado.
+ var originalCenter=base*.45;
+ var visibleCenter=offsetTop+visibleHeight*.45;
+ var shift=Math.max(0,originalCenter-visibleCenter);
  entry.style.setProperty('--force-lock-keyboard-shift',Math.round(shift)+'px');
+}
+function scheduleForceLockKeyboardPosition(){
+ if(window.requestAnimationFrame)window.requestAnimationFrame(updateForceLockKeyboardPosition);
+ setTimeout(updateForceLockKeyboardPosition,80);
+ setTimeout(updateForceLockKeyboardPosition,180);
+ setTimeout(updateForceLockKeyboardPosition,360);
+ setTimeout(updateForceLockKeyboardPosition,520);
 }
 if(window.visualViewport){
  window.visualViewport.addEventListener('resize',updateForceLockKeyboardPosition);
@@ -2174,11 +2191,9 @@ if(forceLockCode){
  forceLockCode.addEventListener('focus',function(){
   var lock=$('#forceLock');
   if(lock){
-   if(!lock._keyboardBaseHeight)lock._keyboardBaseHeight=Math.max(lock.clientHeight||0,window.innerHeight||0,document.documentElement.clientHeight||0);
+   lock._keyboardBaseHeight=measureForceLockBaseHeight(lock);
    lock.classList.add('keyboard-active');
-   updateForceLockKeyboardPosition();
-   setTimeout(updateForceLockKeyboardPosition,80);
-   setTimeout(updateForceLockKeyboardPosition,260);
+   scheduleForceLockKeyboardPosition();
   }
  });
  forceLockCode.addEventListener('blur',function(){
@@ -2187,6 +2202,7 @@ if(forceLockCode){
    lock.classList.remove('keyboard-active');
    var entry=$('.force-lock-entry',lock);
    if(entry)entry.style.setProperty('--force-lock-keyboard-shift','0px');
+   lock._keyboardBaseHeight=measureForceLockBaseHeight(lock);
   }
  });
 }
@@ -2198,10 +2214,10 @@ if(forceLockCode)forceLockCode.addEventListener('keydown',function(e){
 });
 var forceLockEye=$('#forceLockEye');
 if(forceLockEye&&forceLockCode)forceLockEye.addEventListener('click',function(){
- var reveal=forceLockCode.type==='password';
- forceLockCode.type=reveal?'text':'password';
+ var reveal=forceLockCode.style.webkitTextSecurity!=='none';
+ forceLockCode.style.webkitTextSecurity=reveal?'none':'disc';
  this.setAttribute('aria-pressed',reveal?'true':'false');
- this.setAttribute('aria-label',reveal?'Ocultar senha':'Mostrar senha');
+ this.setAttribute('aria-label',reveal?'Ocultar código':'Mostrar código');
  this.innerHTML=reveal
   ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.2A10.8 10.8 0 0 1 12 6c6.3 0 9.8 6 9.8 6a16 16 0 0 1-3.2 3.8"/><path d="M6.2 6.3C3.6 8 2.2 12 2.2 12s3.5 6 9.8 6c1 0 1.9-.2 2.7-.5"/></svg>'
   : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 12s3.5-6 9.8-6 9.8 6 9.8 6-3.5 6-9.8 6-9.8-6-9.8-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>';
