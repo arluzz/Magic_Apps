@@ -1835,7 +1835,7 @@ button{border:0;cursor:pointer}
     <div class="force-lock-prompt">Digite sua senha</div>
    </div>
    <button class="force-lock-emergency" id="forceLockEmergency" type="button">Emergência</button>
-  </section>  </section>
+  </section>
   <section class="home" id="home">
    <header class="home-head"></header>
    <div class="pager" id="pager"><div class="track" id="track"></div></div>
