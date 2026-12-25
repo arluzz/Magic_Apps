@@ -1,8 +1,196 @@
 from flask import Flask, request, jsonify, render_template_string
+from html.parser import HTMLParser
+from urllib.parse import urljoin
 import requests, time, threading
 app = Flask(__name__)
 state = {"query": None, "ts": 0.0, "lock": threading.Lock()}
 HEADERS = {"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15", "Accept": "application/json", "Accept-Language": "pt-BR,pt;q=0.9"}
+WIKIPEDIA_API = "https://pt.wikipedia.org/w/api.php"
+WIKIPEDIA_HOME_PAGE = "Wikipédia:Página principal"
+WIKI_CACHE = {"data": None, "updated": 0.0, "lock": threading.Lock()}
+WIKI_CACHE_SECONDS = 300
+
+
+class WikipediaHomeParser(HTMLParser):
+    """Extrai as seções de destaque e eventos do HTML da página principal."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.section = None
+        self.in_heading = False
+        self.heading_text = []
+        self.paragraphs = []
+        self.current_paragraph = None
+        self.events = []
+        self.current_event = None
+        self.events_list_found = False
+        self.events_list_depth = 0
+        self.current_anchor = None
+        self.featured_image = None
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+
+        if tag in ("h2", "h3"):
+            self.section = None
+            self.in_heading = True
+            self.heading_text = []
+            return
+
+        if self.in_heading or not self.section:
+            return
+
+        if self.section == "featured":
+            if tag == "p" and self.current_paragraph is None:
+                self.current_paragraph = {"text": [], "links": []}
+            elif tag == "img" and self.featured_image is None:
+                self.featured_image = attrs.get("src")
+
+        if self.section == "events":
+            if tag == "ul":
+                if self.events_list_depth:
+                    self.events_list_depth += 1
+                elif not self.events_list_found:
+                    self.events_list_found = True
+                    self.events_list_depth = 1
+            elif tag == "li" and self.events_list_depth == 1 and self.current_event is None:
+                self.current_event = {"text": [], "links": []}
+
+        if tag == "a" and attrs.get("href"):
+            self.current_anchor = {"href": attrs["href"], "text": []}
+
+    def handle_endtag(self, tag):
+        if self.in_heading:
+            if tag in ("h2", "h3"):
+                heading = " ".join("".join(self.heading_text).split()).casefold()
+                if "artigo em destaque" in heading:
+                    self.section = "featured"
+                elif "eventos atuais" in heading:
+                    self.section = "events"
+                else:
+                    self.section = None
+                self.in_heading = False
+            return
+
+        if tag == "a" and self.current_anchor is not None:
+            anchor = {
+                "href": self.current_anchor["href"],
+                "text": " ".join("".join(self.current_anchor["text"]).split())
+            }
+            if self.current_paragraph is not None:
+                self.current_paragraph["links"].append(anchor)
+            if self.current_event is not None:
+                self.current_event["links"].append(anchor)
+            self.current_anchor = None
+
+        if tag == "p" and self.current_paragraph is not None:
+            self.current_paragraph["text"] = " ".join("".join(self.current_paragraph["text"]).split())
+            self.paragraphs.append(self.current_paragraph)
+            self.current_paragraph = None
+
+        if tag == "li" and self.current_event is not None:
+            self.current_event["text"] = " ".join("".join(self.current_event["text"]).split())
+            if self.current_event["text"]:
+                self.events.append(self.current_event)
+            self.current_event = None
+
+        if tag == "ul" and self.section == "events" and self.events_list_depth:
+            self.events_list_depth -= 1
+
+    def handle_data(self, data):
+        if self.in_heading:
+            self.heading_text.append(data)
+            return
+
+        if self.current_paragraph is not None:
+            self.current_paragraph["text"].append(data)
+        if self.current_event is not None:
+            self.current_event["text"].append(data)
+        if self.current_anchor is not None:
+            self.current_anchor["text"].append(data)
+
+
+def load_wikipedia_home():
+    """Carrega e guarda em cache o artigo em destaque e os eventos atuais."""
+    now = time.time()
+    with WIKI_CACHE["lock"]:
+        cached = WIKI_CACHE["data"]
+        if cached and now - WIKI_CACHE["updated"] < WIKI_CACHE_SECONDS:
+            return cached
+
+        try:
+            response = requests.get(
+                WIKIPEDIA_API,
+                params={
+                    "action": "parse",
+                    "page": WIKIPEDIA_HOME_PAGE,
+                    "prop": "text",
+                    "format": "json",
+                    "formatversion": 2
+                },
+                headers=HEADERS,
+                timeout=15
+            )
+            response.raise_for_status()
+            payload = response.json()
+            page_html = payload.get("parse", {}).get("text", "")
+            if not page_html:
+                raise ValueError("A Wikipédia não retornou o conteúdo da página principal.")
+
+            parser = WikipediaHomeParser()
+            parser.feed(page_html)
+
+            paragraphs = [
+                item for item in parser.paragraphs
+                if item.get("text")
+            ]
+            if not paragraphs:
+                raise ValueError("Não foi possível localizar o artigo em destaque.")
+
+            first_paragraph = paragraphs[0]
+            first_link = next(
+                (link for link in first_paragraph["links"] if link.get("text")),
+                None
+            )
+            if not first_link:
+                raise ValueError("O título do artigo em destaque não foi encontrado.")
+
+            featured = {
+                "title": first_link["text"],
+                "url": urljoin("https://pt.wikipedia.org", first_link["href"]),
+                "summary": first_paragraph["text"],
+                "image": (
+                    urljoin("https://pt.wikipedia.org", parser.featured_image)
+                    if parser.featured_image else None
+                )
+            }
+
+            events = []
+            for item in parser.events:
+                text = item.get("text", "")
+                if not text:
+                    continue
+                link = next((entry for entry in item["links"] if entry.get("text")), None)
+                events.append({
+                    "text": text,
+                    "title": link["text"] if link else text[:100],
+                    "url": urljoin("https://pt.wikipedia.org", link["href"]) if link else None
+                })
+
+            data = {
+                "featured": featured,
+                "events": events,
+                "updated_at": time.strftime("%d/%m/%Y %H:%M:%S", time.localtime())
+            }
+            WIKI_CACHE["data"] = data
+            WIKI_CACHE["updated"] = now
+            return data
+
+        except Exception as error:
+            if cached:
+                return cached
+            raise RuntimeError("Não foi possível atualizar os dados da Wikipédia: " + str(error))
+
 HTML_HOME = r'''<!DOCTYPE html>
 <html lang="pt" dir="ltr"><head>
 <meta charset="UTF-8">
@@ -601,32 +789,15 @@ body{font-family:var(--font-sans);background:var(--bg);color:var(--color-base);l
     <div class="featured-column">
         <div class="section-heading">Artigo em destaque</div>
         <div class="main-page-block-contents featured">
-            <figure class="featured-img">
-                <a href="https://pt.wikipedia.org/wiki/Pombo-passageiro" title="Pombo-passageiro">
-                    <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Bird_lore_%281913%29_%2814562557107%29.jpg/250px-Bird_lore_%281913%29_%2814562557107%29.jpg?utm_source=pt.wikipedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail" srcset="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Bird_lore_%281913%29_%2814562557107%29.jpg/330px-Bird_lore_%281913%29_%2814562557107%29.jpg?utm_source=pt.wikipedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail 2x" alt="Pombo-passageiro" width="150" height="200" loading="lazy">
-                </a>
-            </figure>
-            <div class="featured-text">
-                <p><b><a href="https://pt.wikipedia.org/wiki/Pombo-passageiro">Pombo-passageiro</a></b> ou <b>pombo-viajante</b> (<a href="https://pt.wikipedia.org/wiki/Nome_cient%C3%ADfico">nome científico</a>: <i><b>Ectopistes migratorius</b></i>) é uma espécie <a href="https://pt.wikipedia.org/wiki/Extin%C3%A7%C3%A3o">extinta</a> de <a href="https://pt.wikipedia.org/wiki/Pombo">pombo</a> que era <a href="https://pt.wikipedia.org/wiki/Endemismo">endêmica</a> da <a href="https://pt.wikipedia.org/wiki/Am%C3%A9rica_do_Norte">América do Norte</a>. Único membro do gênero <i><b>Ectopistes</b></i>, a ave desapareceu na natureza por volta do ano 1900, e o último exemplar conhecido, uma fêmea chamada <a href="https://pt.wikipedia.org/wiki/Martha_(pombo-passageiro)">Martha</a>, morreu no <a href="https://pt.wikipedia.org/wiki/Zool%C3%B3gico_de_Cincinnati">Zoológico de Cincinnati</a> em 1 de setembro de 1914.</p>
-                <p>O pombo-passageiro apresentava <a href="https://pt.wikipedia.org/wiki/Dimorfismo_sexual">dimorfismo sexual</a>: tamanho e coloração dos machos eram diferentes das fêmeas. O macho tinha 39 a 41 cm de comprimento, e eram principalmente cinza nas partes superiores, mais claro na parte inferior, com penas <a href="https://pt.wikipedia.org/wiki/Iridesc%C3%AAncia">iridescentes</a> cor de bronze no pescoço e manchas pretas nas asas. A fêmea media 38 a 40 cm e era mais opaca e marrom do que o macho de um modo geral. Os jovens eram semelhantes à fêmea, mas sem iridescência. Habitava principalmente as florestas decíduas do leste da <a href="https://pt.wikipedia.org/wiki/Am%C3%A9rica_do_Norte">América do Norte</a> e também foi registrado em outros lugares, mas se reproduzia principalmente em torno dos <a href="https://pt.wikipedia.org/wiki/Grandes_Lagos_da_Am%C3%A9rica_do_Norte">Grandes Lagos</a>. <i>(<b><a href="https://pt.wikipedia.org/wiki/Pombo-passageiro">Artigo completo...</a></b>)</i></p>
-            </div>
+            <div id="featuredContent" class="featured-text"><p>Carregando o artigo em destaque...</p></div>
         </div>
     </div>
 
     <div class="events-column">
         <div class="section-heading">Eventos atuais</div>
         <div class="main-page-block-contents events">
-            <figure class="events-img">
-                <a href="https://pt.wikipedia.org/wiki/Inc%C3%AAndios_nos_estados_do_Amazonas_e_Par%C3%A1_em_2026" title="Incêndios nos estados do Amazonas e Pará em 2026">
-                    <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Amazofires_amo_20261012.jpg/250px-Amazofires_amo_20261012.jpg?utm_source=pt.wikipedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail" alt="Imagem de satélite dos incêndios" width="125" height="83" loading="lazy">
-                </a>
-            </figure>
-            <ul>
-                <li><b><a href="https://pt.wikipedia.org/wiki/Inc%C3%AAndios_nos_estados_do_Amazonas_e_Par%C3%A1_em_2026">Onda de incêndios florestais clandestinos</a></b> <i>(imagem de satélite)</i> nos estados brasileiros do <a href="https://pt.wikipedia.org/wiki/Amazonas">Amazonas</a> e do <a href="https://pt.wikipedia.org/wiki/Par%C3%A1">Pará</a> encobre cidades como <a href="https://pt.wikipedia.org/wiki/Manaus">Manaus</a>, <a href="https://pt.wikipedia.org/wiki/Parintins">Parintins</a> e <a href="https://pt.wikipedia.org/wiki/Santar%C3%A9m_(Par%C3%A1)">Santarém</a> com densas nuvens de fumaça.</li>
-                <li><b><a href="https://pt.wikipedia.org/wiki/Nidal_Hasan">Nidal Hasan</a></b>, responsável pelo <a href="https://pt.wikipedia.org/wiki/Tiroteio_de_Fort_Hood_de_2009">tiroteio de Fort Hood de 2009</a>, é executado por <a href="https://pt.wikipedia.org/wiki/Fuzilamento">fuzilamento</a>, na primeira execução realizada pelas <a href="https://pt.wikipedia.org/wiki/For%C3%A7as_Armadas_dos_Estados_Unidos">Forças Armadas dos Estados Unidos</a> desde 1961.</li>
-                <li>Nas <b><a href="https://pt.wikipedia.org/wiki/Elei%C3%A7%C3%B5es_gerais_na_Espanha_em_2026">eleições gerais espanholas</a></b>, o <a href="https://pt.wikipedia.org/wiki/Partido_Popular_(Espanha)">Partido Popular</a>, liderado por <a href="https://pt.wikipedia.org/wiki/Alberto_N%C3%BA%C3%B1ez_Feij%C3%B3o">Alberto Núñez Feijóo</a>, conquista o maior número de cadeiras e soma, com o <a href="https://pt.wikipedia.org/wiki/Vox_(partido_pol%C3%ADtico)">Vox</a>, a maioria absoluta no <a href="https://pt.wikipedia.org/wiki/Congresso_dos_Deputados_(Espanha)">Congresso dos Deputados</a>.</li>
-                <li><a href="https://pt.wikipedia.org/wiki/Sociedade_Esportiva_Palmeiras">Palmeiras</a> derrota <a href="https://pt.wikipedia.org/wiki/Club_Estudiantes_de_La_Plata">Estudiantes de La Plata</a> na <b><a href="https://pt.wikipedia.org/wiki/Final_da_Copa_Libertadores_da_Am%C3%A9rica_de_2026">final</a></b> e conquista a <a href="https://pt.wikipedia.org/wiki/Copa_Libertadores_da_Am%C3%A9rica_de_2026">Copa Libertadores da América</a> pela quarta vez.</li>
-            </ul>
+            <ul id="currentEvents"><li>Carregando os eventos atuais...</li></ul>
+            <p id="wikiUpdated" style="margin-top:12px;font-size:12px;color:#72777d"></p>
         </div>
     </div>
 </div>
@@ -689,6 +860,83 @@ function doSearch(term){if(term===lastQ)return;lastQ=term;results.innerHTML='<di
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 })();
 </script>
+<script>
+(function(){
+    var featuredBox = document.getElementById('featuredContent');
+    var eventsBox = document.getElementById('currentEvents');
+    var updatedBox = document.getElementById('wikiUpdated');
+
+    function escapeHtml(value){
+        return String(value || '').replace(/[&<>"']/g, function(ch){
+            return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+        });
+    }
+
+    function safeUrl(value){
+        try {
+            var url = new URL(value, window.location.origin);
+            if (url.protocol === 'https:' || url.protocol === 'http:') return url.href;
+        } catch (error) {}
+        return '#';
+    }
+
+    function updateHome(){
+        fetch('/api/wikipedia-home', {cache:'no-store'})
+            .then(function(response){
+                if (!response.ok) throw new Error('Falha ao carregar os dados');
+                return response.json();
+            })
+            .then(function(data){
+                if (data.featured && data.featured.title){
+                    var article = data.featured;
+                    var title = escapeHtml(article.title);
+                    var link = safeUrl(article.url);
+                    var image = '';
+                    if (article.image){
+                        image = '<figure class="featured-img"><a href="' + link + '"><img src="' +
+                            safeUrl(article.image) + '" alt="' + title +
+                            '" width="150" height="200" loading="lazy"></a></figure>';
+                    }
+                    featuredBox.innerHTML = image +
+                        '<div class="featured-text"><p><b><a href="' + link + '">' + title +
+                        '</a></b> — ' + escapeHtml(article.summary) + '</p>' +
+                        '<p><i><b><a href="' + link + '">Artigo completo...</a></b></i></p></div>';
+                }
+
+                if (Array.isArray(data.events) && data.events.length){
+                    eventsBox.innerHTML = data.events.map(function(item){
+                        var text = String(item.text || '');
+                        var title = String(item.title || '');
+                        var url = safeUrl(item.url);
+                        if (title && text.toLocaleLowerCase().indexOf(title.toLocaleLowerCase()) === 0){
+                            return '<li><b><a href="' + url + '">' + escapeHtml(title) +
+                                '</a></b>' + escapeHtml(text.slice(title.length)) + '</li>';
+                        }
+                        return '<li>' + escapeHtml(text) +
+                            (item.url ? ' <a href="' + url + '">Ver artigo</a>' : '') + '</li>';
+                    }).join('');
+                } else {
+                    eventsBox.innerHTML = '<li>Nenhum evento atual foi listado pela Wikipédia.</li>';
+                }
+
+                if (updatedBox && data.updated_at){
+                    updatedBox.textContent = 'Dados consultados em ' + data.updated_at;
+                }
+            })
+            .catch(function(){
+                if (featuredBox && !featuredBox.textContent.trim()){
+                    featuredBox.textContent = 'Não foi possível carregar o artigo em destaque.';
+                }
+                if (eventsBox && !eventsBox.textContent.trim()){
+                    eventsBox.textContent = 'Não foi possível carregar os eventos atuais.';
+                }
+            });
+    }
+
+    updateHome();
+    window.setInterval(updateHome, 5 * 60 * 1000);
+})();
+</script>
 </body></html>
 '''
 HTML_WIKI = r'''<!DOCTYPE html>
@@ -718,6 +966,14 @@ def api_set():
 def api_last():
     with state["lock"]:
         return jsonify({"query": state["query"], "ts": state["ts"]})
+@app.route('/api/wikipedia-home')
+def api_wikipedia_home():
+    try:
+        return jsonify(load_wikipedia_home())
+    except Exception as error:
+        return jsonify({"error": str(error)}), 502
+
+
 @app.route('/api/search')
 def api_search():
     q = request.args.get('q', '').strip()
