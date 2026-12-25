@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v56-compact-unlimited-entry';
+const CACHE_NAME = 'dfb-v57-opaque-wallpaper-pill-input';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -1787,15 +1787,17 @@ button{border:0;cursor:pointer}
   pointer-events:auto!important;
 }
 
-/* Entrada compacta sobre o mesmo elemento .wallpaper usado pela tela inicial. */
-.force-lock{position:absolute;inset:0;z-index:1200;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(env(safe-area-inset-top) + 10vh) 20px calc(env(safe-area-inset-bottom) + 18px);background:transparent!important;color:#fff;text-align:center;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* Bloqueio opaco com uma cópia exata do wallpaper da tela inicial. */
+.force-lock{position:absolute;inset:0;z-index:1200;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(env(safe-area-inset-top) + 10vh) 20px calc(env(safe-area-inset-bottom) + 18px);background:#0b0908!important;color:#fff;text-align:center;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .force-lock[hidden]{display:none!important}
+.force-lock-wallpaper{position:absolute!important;inset:0!important;z-index:0!important;width:100%!important;height:100%!important;pointer-events:none!important}
+.force-lock-clock,.force-lock-date,.force-lock-form{position:relative;z-index:1}
 .force-lock-clock{margin-top:clamp(34px,8vh,66px);font-size:clamp(48px,13vw,64px);line-height:1;font-weight:300;letter-spacing:-2.5px;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.42)}
 .force-lock-date{margin-top:9px;color:rgba(255,255,255,.84);font-size:13px;font-weight:400;text-shadow:0 2px 10px rgba(0,0,0,.46)}
-.force-lock-form{width:min(220px,76vw);margin:auto 0 clamp(38px,12vh,92px);padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none}
-.force-lock-form input{display:block;width:100%;height:42px;margin:0;padding:0 14px;border:1px solid rgba(255,255,255,.30);border-radius:11px;outline:0;background:rgba(8,7,6,.24);box-shadow:0 4px 15px rgba(0,0,0,.12);color:#fff;font-size:15px;letter-spacing:2px;text-align:center;caret-color:#fff;color-scheme:dark}
-.force-lock-form input::placeholder{font-size:12px;letter-spacing:.25px;color:rgba(255,255,255,.66)}
-.force-lock-form input:focus{border-color:rgba(255,255,255,.66);background:rgba(8,7,6,.34)}
+.force-lock-form{width:min(240px,80vw);margin:auto 0 clamp(38px,12vh,92px);padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none}
+.force-lock-form input{display:block;box-sizing:border-box;width:100%;height:46px;margin:0;padding:0 20px;border:1px solid rgba(255,255,255,.34);border-radius:999px!important;outline:0;background:rgba(12,10,9,.82);box-shadow:0 5px 16px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.06);color:#fff;font-size:15px;letter-spacing:2px;text-align:center;caret-color:#fff;color-scheme:dark}
+.force-lock-form input::placeholder{font-size:12px;letter-spacing:.25px;color:rgba(255,255,255,.68)}
+.force-lock-form input:focus{border-color:rgba(255,255,255,.72);background:rgba(12,10,9,.92)}
 .force-lock-form input::-ms-reveal{display:none}
 </style>
 </head>
@@ -1986,8 +1988,22 @@ function getNumber(){
  return parseInt(String(first)+String(second),10);
 }
 function showForceLock(){
- var lock=$('#forceLock'),input=$('#forceLockCode');
+ var lock=$('#forceLock'),input=$('#forceLockCode'),sourceWallpaper=$wallpaper;
  if(!lock||!cfg.password_force)return;
+
+ // Copia o wallpaper real, incluindo imagem personalizada e estilos inline.
+ // Assim a tela de entrada fica opaca e os elementos da home não aparecem atrás.
+ if(sourceWallpaper){
+  var lockWallpaper=$('.force-lock-wallpaper',lock);
+  if(!lockWallpaper){
+   lockWallpaper=sourceWallpaper.cloneNode(false);
+   lockWallpaper.classList.add('force-lock-wallpaper');
+   lock.insertBefore(lockWallpaper,lock.firstChild);
+  }else{
+   lockWallpaper.style.cssText=sourceWallpaper.style.cssText;
+  }
+ }
+
  lock.hidden=false;
  updateForceLockClock();
  if(!lock._clockTimer)lock._clockTimer=setInterval(updateForceLockClock,1000);
