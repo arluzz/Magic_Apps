@@ -1752,6 +1752,36 @@ button{border:0;cursor:pointer}
  .clock-timer-setup .clock-small-action{padding:0 10px!important;font-size:12px!important}
 }
 
+
+/* DFB Notes final overrides: absolute black, above legacy theme rules. */
+#overlay .note-editor{
+ background:#000000!important;
+ background-color:#000000!important;
+ color:#e9ebf0!important;
+ color-scheme:dark!important;
+ animation:none!important;
+ transform-origin:0 0!important;
+ will-change:transform,border-radius!important;
+ backface-visibility:hidden!important;
+}
+#overlay .note-editor .editor-toolbar,
+#overlay .note-editor .editor-content,
+#overlay .note-editor .editor-bottom{
+ background:#000000!important;
+ background-color:#000000!important;
+}
+#overlay .note-editor .editor-toolbar{
+ border-bottom-color:#171717!important;
+}
+#overlay .note-editor .editor-bottom{
+ border-top-color:#171717!important;
+}
+#overlay .note-editor .editor-content{
+ opacity:1!important;
+}
+@media(prefers-reduced-motion:reduce){
+ #overlay .note-editor{animation:none!important;will-change:auto!important}
+}
 </style>
 </head>
 <body>
@@ -2798,10 +2828,10 @@ function renderEditor(newNote,noteId,sourceCard){
   var sourceRect=sourceCard.getBoundingClientRect(),overlayRect=$overlay.getBoundingClientRect();
   if(sourceRect.width>0&&sourceRect.height>0&&overlayRect.width>0&&overlayRect.height>0){
    noteLaunchRect={
-    top:Math.max(0,sourceRect.top-overlayRect.top),
-    right:Math.max(0,overlayRect.right-sourceRect.right),
-    bottom:Math.max(0,overlayRect.bottom-sourceRect.bottom),
-    left:Math.max(0,sourceRect.left-overlayRect.left)
+    left:sourceRect.left-overlayRect.left,
+    top:sourceRect.top-overlayRect.top,
+    scaleX:sourceRect.width/overlayRect.width,
+    scaleY:sourceRect.height/overlayRect.height
    };
   }
  }
@@ -2824,18 +2854,14 @@ function renderEditor(newNote,noteId,sourceCard){
   '<input type="file" class="note-image-picker" id="noteImagePicker" accept="image/*"></section>';
  var editorRoot=$overlay.querySelector('.note-editor');
  if(editorRoot&&noteLaunchRect&&typeof editorRoot.animate==='function'){
-  var startClip='inset('+Math.round(noteLaunchRect.top)+'px '+Math.round(noteLaunchRect.right)+'px '+Math.round(noteLaunchRect.bottom)+'px '+Math.round(noteLaunchRect.left)+'px round 14px)';
+  /* Zoom de navegação: a tela nasce exatamente na posição/tamanho do cartão tocado. */
+  var startTransform='translate3d('+noteLaunchRect.left+'px,'+noteLaunchRect.top+'px,0) scale('+noteLaunchRect.scaleX+','+noteLaunchRect.scaleY+')';
+  editorRoot.style.transformOrigin='0 0';
   editorRoot.animate([
-   {clipPath:startClip,opacity:.94,transform:'translate3d(0,5px,0) scale(.992)'},
-   {clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1,transform:'translate3d(0,0,0) scale(1)'}
-  ],{duration:390,easing:'cubic-bezier(.22,.78,.22,1)',fill:'both'});
-  var editorContent=$('#editorContent');
-  if(editorContent){
-   editorContent.animate([
-    {opacity:.82,transform:'translate3d(0,8px,0)'},
-    {opacity:1,transform:'translate3d(0,0,0)'}
-   ],{duration:280,delay:45,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'});
-  }
+   {transform:startTransform,borderRadius:'14px'},
+   {offset:.82,transform:'translate3d(0,-1px,0) scale(1.006,1.006)',borderRadius:'0px'},
+   {transform:'translate3d(0,0,0) scale(1,1)',borderRadius:'0px'}
+  ],{duration:255,easing:'cubic-bezier(.18,.88,.24,1)',fill:'both'});
  }
  var titleEl=$('#editorTitle'),bodyEl=$('#editorBody');
  titleEl.addEventListener('input',saveActiveNote);bodyEl.addEventListener('input',saveActiveNote);
