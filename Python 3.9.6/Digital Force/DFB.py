@@ -270,8 +270,8 @@ button{background:#ff6a1f;border:0;font-weight:600}label{font-size:14px;color:#a
 
 
 /* V7: refinamento de interação e superfícies nativas */
-.notes-app{background:#111214!important;color:#e8e9ed!important}
-.notes-toolbar{height:calc(62px + env(safe-area-inset-top));padding-left:12px;padding-right:12px;background:#111214!important;border-bottom:1px solid rgba(255,255,255,.045)!important}
+.notes-app{background:#030303!important;color:#e8e9ed!important}
+.notes-toolbar{height:calc(62px + env(safe-area-inset-top));padding-left:12px;padding-right:12px;background:#050505!important;border-bottom:1px solid rgba(255,255,255,.045)!important}
 .notes-toolbar-title{font-size:19px!important;font-weight:600!important;letter-spacing:-.2px}
 .notes-icon-btn{width:42px;height:42px;border-radius:50%;color:#c8cbd2!important}
 .notes-icon-btn:active{background:#303238!important}
@@ -286,14 +286,14 @@ button{background:#ff6a1f;border:0;font-weight:600}label{font-size:14px;color:#a
 .note-card-meta{margin-top:11px!important;font-size:11px!important;color:#858b96!important}
 .note-card-pin{margin-left:auto;color:#d5a27a;font-size:12px;font-weight:600}
 .notes-fab{right:19px!important;bottom:calc(env(safe-area-inset-bottom) + 22px)!important;width:54px!important;height:54px!important;border-radius:17px!important;background:#d5a27a!important;color:#20150f!important}
-.note-editor{background:#111214!important;color:#e8e9ed!important}
-.editor-toolbar{height:calc(62px + env(safe-area-inset-top));padding-left:10px!important;padding-right:12px!important;background:#111214!important;border-bottom:1px solid #292c32!important}
-.editor-content{padding:20px 20px calc(env(safe-area-inset-bottom) + 100px)!important;background:#111214!important}
+.note-editor{background:#000000!important;color:#e8e9ed!important;will-change:clip-path,opacity,transform}
+.editor-toolbar{height:calc(62px + env(safe-area-inset-top));padding-left:10px!important;padding-right:12px!important;background:#050505!important;border-bottom:1px solid #202020!important}
+.editor-content{padding:20px 20px calc(env(safe-area-inset-bottom) + 100px)!important;background:#000000!important}
 .editor-title{font-size:24px!important;line-height:32px!important;font-weight:600!important;color:#f0f1f4!important;margin-bottom:9px!important}
 .editor-meta{font-size:11px!important;color:#8f949e!important;margin-bottom:22px!important}
 .editor-lines{font-size:15px!important;line-height:1.75!important;color:#d6d8de!important;min-height:55vh!important}
 .editor-lines div{min-height:25px!important;line-height:25px!important}
-.editor-bottom{height:calc(62px + env(safe-area-inset-bottom))!important;padding-bottom:calc(env(safe-area-inset-bottom) + 3px)!important;background:rgba(25,26,30,.98)!important;border-top:1px solid #2a2d34!important}
+.editor-bottom{height:calc(62px + env(safe-area-inset-bottom))!important;padding-bottom:calc(env(safe-area-inset-bottom) + 3px)!important;background:rgba(8,8,8,.98)!important;border-top:1px solid #202020!important}
 .editor-tool{width:46px!important;height:44px!important;border-radius:13px!important;color:#c2c6cf!important}
 .editor-tool:active{background:#30333a!important}
 .editor-info{font-size:10px!important;color:#858b96!important}
@@ -2792,7 +2792,19 @@ function saveActiveNote(){
  saveNotesState();
  var info=$('#editorInfo');if(info)info.textContent='Salvo';
 }
-function renderEditor(newNote,noteId){
+function renderEditor(newNote,noteId,sourceCard){
+ var noteLaunchRect=null;
+ if(!newNote&&sourceCard&&typeof sourceCard.getBoundingClientRect==='function'){
+  var sourceRect=sourceCard.getBoundingClientRect(),overlayRect=$overlay.getBoundingClientRect();
+  if(sourceRect.width>0&&sourceRect.height>0&&overlayRect.width>0&&overlayRect.height>0){
+   noteLaunchRect={
+    top:Math.max(0,sourceRect.top-overlayRect.top),
+    right:Math.max(0,overlayRect.right-sourceRect.right),
+    bottom:Math.max(0,overlayRect.bottom-sourceRect.bottom),
+    left:Math.max(0,sourceRect.left-overlayRect.left)
+   };
+  }
+ }
  if(newNote){activeNote={id:'note-'+Date.now(),title:'Nova nota',bodyText:'',bodyHtml:'',pinned:false,updatedAt:'',_new:true};activeNote.updatedAt=noteTime(activeNote.id);}
  else{activeNote=noteId==='force'?forcedNoteState:(noteId==='force-cards'?forcedCardState:(noteId==='force-numbers'?forcedNumberState:(noteId?customNotes.filter(function(n){return n.id===noteId})[0]:getSelectedNote())))||getSelectedNote();}
  if(activeNote===forcedNoteState&&activeNote.bodyText===null)activeNote.bodyText=defaultForcedText();
@@ -2810,6 +2822,21 @@ function renderEditor(newNote,noteId){
   '<div class="editor-content" id="editorContent"><div class="editor-title" id="editorTitle" contenteditable="'+editable+'" role="textbox" aria-label="Título da nota" spellcheck="false">'+esc(title)+'</div><div class="editor-meta"><span>Última edição</span><span class="editor-meta-sep">·</span><time>'+esc(activeNote.updatedAt||noteTime(activeNote.id))+'</time></div><div class="editor-lines" id="editorBody" contenteditable="'+editable+'" role="textbox" aria-label="Conteúdo da nota" spellcheck="false">'+lines+'</div></div>'+
   '<div class="editor-bottom" id="editorBottom"'+(S.noteEditing?'':' hidden')+'><div class="editor-format-group"><button type="button" class="editor-tool format-text" data-action="format-bold" aria-label="Negrito"><b>B</b></button><button type="button" class="editor-tool format-text italic" data-action="format-italic" aria-label="Itálico"><i>I</i></button><button type="button" class="editor-tool format-text underline" data-action="format-underline" aria-label="Sublinhado"><u>U</u></button></div><span class="editor-tool-separator"></span><button type="button" class="editor-tool" data-action="insert-list" aria-label="Lista com marcadores"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/></svg></button><button type="button" class="editor-tool" data-action="insert-numbered-list" aria-label="Lista numerada"><svg viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3 5h2v3M3 11h2l-2 2h2M3 17h2a1 1 0 0 1-2 1h2"/></svg></button><button type="button" class="editor-tool" data-action="insert-checklist" aria-label="Checklist"><svg viewBox="0 0 24 24"><path d="M10 6h10M10 18h10M3 6l2 2 3-4M3 16l2 2 3-4"/></svg></button><button type="button" class="editor-tool" data-action="add-image" aria-label="Adicionar imagem"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg></button><span class="editor-tool-separator"></span><button type="button" class="editor-tool" data-action="undo-note" aria-label="Desfazer"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h9a7 7 0 0 1 0 14h-2"/></svg></button><button type="button" class="editor-tool" data-action="redo-note" aria-label="Refazer"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5m5 5h-9a7 7 0 0 0 0 14h2"/></svg></button></div>'+
   '<input type="file" class="note-image-picker" id="noteImagePicker" accept="image/*"></section>';
+ var editorRoot=$overlay.querySelector('.note-editor');
+ if(editorRoot&&noteLaunchRect&&typeof editorRoot.animate==='function'){
+  var startClip='inset('+Math.round(noteLaunchRect.top)+'px '+Math.round(noteLaunchRect.right)+'px '+Math.round(noteLaunchRect.bottom)+'px '+Math.round(noteLaunchRect.left)+'px round 14px)';
+  editorRoot.animate([
+   {clipPath:startClip,opacity:.94,transform:'translate3d(0,5px,0) scale(.992)'},
+   {clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1,transform:'translate3d(0,0,0) scale(1)'}
+  ],{duration:390,easing:'cubic-bezier(.22,.78,.22,1)',fill:'both'});
+  var editorContent=$('#editorContent');
+  if(editorContent){
+   editorContent.animate([
+    {opacity:.82,transform:'translate3d(0,8px,0)'},
+    {opacity:1,transform:'translate3d(0,0,0)'}
+   ],{duration:280,delay:45,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'});
+  }
+ }
  var titleEl=$('#editorTitle'),bodyEl=$('#editorBody');
  titleEl.addEventListener('input',saveActiveNote);bodyEl.addEventListener('input',saveActiveNote);
  // A própria superfície de texto funciona como um campo de escrita nativo:
@@ -3034,7 +3061,7 @@ $overlay.addEventListener('click',function(e){
  else if(a==='sleep-start'||a==='sleep-edit'){stopwatch.sleep.editing=true;renderStopwatch();}
  else if(a==='sleep-cancel'){stopwatch.sleep.editing=false;renderStopwatch();}
  else if(a==='sleep-save'){var bed=$('#sleepBedtime'),wake=$('#sleepWake');if(!bed||!wake||!bed.value||!wake.value){showToast('Preencha os dois horários');}else{stopwatch.sleep.bedtime=bed.value;stopwatch.sleep.wake=wake.value;stopwatch.sleep.configured=true;stopwatch.sleep.editing=false;saveClockState();renderStopwatch();showToast('Rotina salva');}}
- else if(a==='open-note')renderEditor(false,b.dataset.noteId||'force');
+ else if(a==='open-note')renderEditor(false,b.dataset.noteId||'force',b);
  else if(a==='back-notes'){saveActiveNote();if(activeNote&&activeNote._new)activeNote=null;renderNotes();S.noteEditor=false;}
  else if(a==='new-note')renderEditor(true);
  else if(a==='save-note'){
