@@ -134,7 +134,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v52-photos-day-label-tap-controls';
+const CACHE_NAME = 'dfb-v53-photos-full-date-labels';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -2119,9 +2119,12 @@ function photoDayLabel(photo){
  var d=new Date(photoDateStamp(photo)),now=new Date();
  var today=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
  var day=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
- var weekdays=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+ var weekdays=['Dom.','Seg.','Ter.','Qua.','Qui.','Sex.','Sáb.'];
+ var months=['jan.','fev.','mar.','abr.','mai.','jun.','jul.','ago.','set.','out.','nov.','dez.'];
  if(day===today)return 'Hoje';
- return weekdays[d.getDay()];
+ var label=weekdays[d.getDay()]+', '+String(d.getDate())+' de '+months[d.getMonth()];
+ if(d.getFullYear()!==now.getFullYear())label+=' de '+String(d.getFullYear());
+ return label;
 }
 function photoAlbumGroups(){
  var groups={},order=[];
