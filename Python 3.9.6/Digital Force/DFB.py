@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v59-move-wallpaper-solid-entry';
+const CACHE_NAME = 'dfb-v60-lock-own-opaque-background';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -1787,12 +1787,13 @@ button{border:0;cursor:pointer}
   pointer-events:auto!important;
 }
 
-/* Tela de entrada com wallpaper real em primeiro plano e home fora da composição. */
-.force-lock{position:absolute!important;inset:0!important;z-index:1200!important;isolation:isolate!important;overflow:hidden!important;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(env(safe-area-inset-top) + 10vh) 20px calc(env(safe-area-inset-bottom) + 18px);background:#0b0908!important;background-image:none!important;color:#fff;text-align:center;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* Tela de entrada pinta o wallpaper diretamente num fundo opaco próprio. */
+.force-lock{position:absolute!important;inset:0!important;z-index:1200!important;isolation:isolate!important;overflow:hidden!important;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(env(safe-area-inset-top) + 10vh) 20px calc(env(safe-area-inset-bottom) + 18px);background-color:#030303!important;background-image:radial-gradient(48% 38% at 71% 45%,rgba(238,49,5,.20),transparent 72%),linear-gradient(180deg,#020202 0%,#050302 60%,#020202 100%)!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;color:#fff;text-align:center;opacity:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .force-lock[hidden]{display:none!important}
 #screen.force-lock-active #home{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
-.force-lock-wallpaper{position:absolute!important;inset:0!important;z-index:0!important;display:block!important;width:100%!important;height:100%!important;visibility:visible!important;opacity:1!important;pointer-events:none!important}
-.force-lock-wallpaper:before,.force-lock-wallpaper:after{pointer-events:none!important}
+#screen.force-lock-active .wallpaper{visibility:hidden!important}
+.force-lock:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;clip-path:polygon(100% 8%,100% 68%,57% 63%,72% 33%);background:linear-gradient(112deg,#280602 0%,#6d1005 23%,#ef3105 48%,#a52207 71%,#260704 100%);filter:blur(.4px)}
+.force-lock:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;clip-path:polygon(0 55%,58% 63%,100% 74%,100% 100%,0 100%);background:linear-gradient(147deg,#050302 0%,#160703 38%,#4a1707 52%,#100602 73%,#020202 100%);opacity:.96}
 .force-lock-clock,.force-lock-date,.force-lock-form{position:relative!important;z-index:1!important}
 .force-lock-clock{margin-top:clamp(34px,8vh,66px);font-size:clamp(48px,13vw,64px);line-height:1;font-weight:300;letter-spacing:-2.5px;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.42)}
 .force-lock-date{margin-top:9px;color:rgba(255,255,255,.84);font-size:13px;font-weight:400;text-shadow:0 2px 10px rgba(0,0,0,.46)}
@@ -1993,21 +1994,17 @@ function showForceLock(){
  var lock=$('#forceLock'),input=$('#forceLockCode'),sourceWallpaper=$wallpaper,screen=$('#screen');
  if(!lock||!cfg.password_force)return;
 
- // Move o wallpaper original para dentro do bloqueio; não cria cópia nem camada translúcida.
- // A home é removida do layout enquanto a entrada está ativa.
+ // Usa o wallpaper original como fonte, mas desenha-o no próprio painel opaco.
+ // A home deixa de participar do layout enquanto o campo estiver ativo.
  if(screen)screen.classList.add('force-lock-active');
- if(sourceWallpaper&&sourceWallpaper.parentNode!==lock){
-  lock.insertBefore(sourceWallpaper,lock.firstChild);
- }
+ if($home)$home.style.setProperty('display','none','important');
  if(sourceWallpaper){
-  sourceWallpaper.classList.add('force-lock-wallpaper');
-  sourceWallpaper.style.setProperty('position','absolute','important');
-  sourceWallpaper.style.setProperty('inset','0','important');
-  sourceWallpaper.style.setProperty('z-index','0','important');
-  sourceWallpaper.style.setProperty('display','block','important');
-  sourceWallpaper.style.setProperty('width','100%','important');
-  sourceWallpaper.style.setProperty('height','100%','important');
-  sourceWallpaper.style.setProperty('opacity','1','important');
+  var sourceStyle=window.getComputedStyle(sourceWallpaper);
+  lock.style.setProperty('background-color',sourceStyle.backgroundColor||'#030303','important');
+  lock.style.setProperty('background-image',sourceStyle.backgroundImage,'important');
+  lock.style.setProperty('background-size',sourceStyle.backgroundSize||'cover','important');
+  lock.style.setProperty('background-position',sourceStyle.backgroundPosition||'center','important');
+  lock.style.setProperty('background-repeat',sourceStyle.backgroundRepeat||'no-repeat','important');
  }
  lock.hidden=false;
  if(input){
@@ -2061,22 +2058,11 @@ function unlockWithForce(raw){
  S.seq=[];S.timerForce=value;saveSequence();
  var lock=$('#forceLock'),input=$('#forceLockCode'),screen=$('#screen');
  if(lock){lock.hidden=true;if(lock._clockTimer){clearInterval(lock._clockTimer);lock._clockTimer=null;}}
- // Recoloca o wallpaper na posição original antes de mostrar a home novamente.
- if($wallpaper&&screen&&$wallpaper.parentNode!==screen){
-  screen.insertBefore($wallpaper,lock);
- }
- if($wallpaper){
-  $wallpaper.classList.remove('force-lock-wallpaper');
-  $wallpaper.style.removeProperty('z-index');
-  $wallpaper.style.removeProperty('display');
-  $wallpaper.style.removeProperty('width');
-  $wallpaper.style.removeProperty('height');
-  $wallpaper.style.removeProperty('opacity');
-  $wallpaper.style.removeProperty('position');
-  $wallpaper.style.removeProperty('inset');
+ if($home){$home.style.removeProperty('display');$home.classList.remove('hidden');}
+ if(lock){
+  ['background-color','background-image','background-size','background-position','background-repeat'].forEach(function(prop){lock.style.removeProperty(prop);});
  }
  if(screen)screen.classList.remove('force-lock-active');
- $home.classList.remove('hidden');
  if(input)input.value='';
  if(navigator.vibrate)try{navigator.vibrate(24)}catch(e){}
  return true;
