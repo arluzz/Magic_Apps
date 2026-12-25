@@ -134,7 +134,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v51-photos-weekday-short-date';
+const CACHE_NAME = 'dfb-v52-photos-day-label-tap-controls';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -1764,6 +1764,24 @@ button{border:0;cursor:pointer}
   font-variant-numeric:lining-nums tabular-nums!important;
   font-feature-settings:"tnum" 1!important;
 }
+
+/* V52: Ao tocar na foto, esmaece os controles; Voltar permanece sempre visível. */
+.photos-viewer .photos-viewer-date-block,
+.photos-viewer .photo-viewer-share,
+.photos-viewer .photos-viewer-actions {
+  opacity:1;
+  transition:opacity .24s cubic-bezier(.2,.8,.2,1)!important;
+}
+.photos-viewer.controls-hidden .photos-viewer-date-block,
+.photos-viewer.controls-hidden .photo-viewer-share,
+.photos-viewer.controls-hidden .photos-viewer-actions {
+  opacity:0!important;
+  pointer-events:none!important;
+}
+.photos-viewer.controls-hidden .photo-viewer-back {
+  opacity:1!important;
+  pointer-events:auto!important;
+}
 </style>
 </head>
 <body>
@@ -2101,15 +2119,9 @@ function photoDayLabel(photo){
  var d=new Date(photoDateStamp(photo)),now=new Date();
  var today=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
  var day=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
- var distance=Math.round((today-day)/86400000);
- var weekdays=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
- var shortWeekdays=['Dom.','Seg.','Ter.','Qua.','Qui.','Sex.','Sáb.'];
- var shortMonths=['jan.','fev.','mar.','abr.','mai.','jun.','jul.','ago.','set.','out.','nov.','dez.'];
- if(distance===0)return weekdays[d.getDay()]+', Hoje';
- if(distance===1)return weekdays[d.getDay()]+', Ontem';
- var label=shortWeekdays[d.getDay()]+', '+String(d.getDate())+' de '+shortMonths[d.getMonth()];
- if(d.getFullYear()!==now.getFullYear())label+=' de '+String(d.getFullYear());
- return label;
+ var weekdays=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+ if(day===today)return 'Hoje';
+ return weekdays[d.getDay()];
 }
 function photoAlbumGroups(){
  var groups={},order=[];
@@ -2224,7 +2236,7 @@ function updatePhotoViewerMeta(index){
  var photo=photoLibrary[index];if(!photo)return;
  var stamp=Number(photo.lastModified||photo.addedAt||Date.now()),date=new Date(stamp);
  var dateEl=$('#photoViewerDate'),timeEl=$('#photoViewerTime'),countEl=$('#photoViewerCount');
- if(dateEl)dateEl.textContent=photoDateText(date,false);
+ if(dateEl)dateEl.textContent=photoDayLabel(photo);
  var indices=photoIndicesForCurrentView(),position=indices.indexOf(index);
  var countText=String(position>=0?position+1:1)+' de '+String(indices.length)+' fotos';
  if(timeEl)timeEl.textContent=date.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
@@ -2350,6 +2362,7 @@ function showPhoto(index,dir){
  var photo=photoLibrary[index],viewer=$('#photosViewer'),img=$('#photosViewerImage'),next=$('#photosViewerNextImage'),name=$('#photosViewerName');
  if(!photo||!viewer||!img||!next||photoAnimating)return;
  if(typeof dir==='number'&&!viewer.hidden){completePhotoSlide(index,dir,photoStageWidth());return;}
+ viewer.classList.remove('controls-hidden');
  clearPhotoAnimationTimer();
  photoMotionToken++;photoViewerRequest++;
  var requestId=photoViewerRequest;
@@ -2566,8 +2579,15 @@ $overlay.addEventListener('pointermove',function(e){
 function finishPhotoPointer(e,cancelled){
  if(!photoSwipe||e.pointerId!==photoSwipe.id)return;
  var g=photoSwipe;photoSwipe=null;
- if(!g.horizontal)return;
- var main=$('#photosViewerImage'),next=$('#photosViewerNextImage'),viewer=$('#photosViewer');
+ var viewer=$('#photosViewer');
+ if(!g.horizontal){
+  if(!cancelled&&!g.cancelled&&Math.abs(g.dx)<10&&Math.abs(g.dy)<10&&
+     viewer&&!viewer.hidden&&Date.now()-photoLastSwipeAt>PHOTO_SWIPE_COOLDOWN_MS){
+   viewer.classList.toggle('controls-hidden');
+  }
+  return;
+ }
+ var main=$('#photosViewerImage'),next=$('#photosViewerNextImage');
  if(!main||!next||!viewer||viewer.hidden)return;
  var direction=g.dx<0?1:-1,threshold=Math.max(68,g.width*.20);
  /* Exige um arrasto intencional; velocidade alta sozinha não troca a imagem. */
