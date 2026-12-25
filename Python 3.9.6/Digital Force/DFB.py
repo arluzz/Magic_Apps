@@ -1788,12 +1788,12 @@ button{border:0;cursor:pointer}
 }
 
 /* Tela de entrada: wallpaper independente, com sombra suave e controles próprios. */
-.force-lock{position:absolute!important;inset:0!important;z-index:1200!important;isolation:isolate!important;overflow:hidden!important;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(env(safe-area-inset-top) + 34px) 22px calc(env(safe-area-inset-bottom) + 24px);background:#0b0908!important;background-image:none!important;color:#fff;text-align:center;opacity:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.force-lock{position:absolute!important;inset:0!important;z-index:1200!important;isolation:isolate!important;overflow:hidden!important;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 34px) 22px calc(env(safe-area-inset-bottom) + 24px);background:#0b0908!important;background-image:none!important;color:#fff;text-align:center;opacity:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .force-lock[hidden]{display:none!important}
 #screen.force-lock-active #home{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 #screen.force-lock-active > .wallpaper{visibility:hidden!important}
 .force-lock-wallpaper{position:absolute!important;inset:0!important;z-index:0!important;display:block!important;width:100%!important;height:100%!important;visibility:visible!important;opacity:1!important;pointer-events:none!important}
-.force-lock-dim{position:absolute!important;inset:0!important;z-index:1!important;background:rgba(0,0,0,.24)!important;pointer-events:none!important}
+.force-lock-dim{position:absolute!important;inset:0!important;z-index:1!important;background:rgba(0,0,0,.56)!important;pointer-events:none!important}
 .force-lock-top-lock,.force-lock-prompt,.force-lock-clock,.force-lock-date,.force-lock-entry,.force-lock-emergency{position:relative!important;z-index:2!important}
 .force-lock-top-lock{order:1!important;width:auto;height:auto;display:grid;place-items:center;margin:0 auto;border:0!important;border-radius:0!important;background:none!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;color:#fff}
 .force-lock-top-lock::before,.force-lock-top-lock::after{content:none!important;display:none!important}
@@ -1801,7 +1801,8 @@ button{border:0;cursor:pointer}
 .force-lock-prompt{order:2!important;margin:8px auto 0;color:rgba(255,255,255,.92);font-size:14px;font-weight:500;letter-spacing:.15px;text-shadow:0 2px 12px rgba(0,0,0,.48)}
 .force-lock-clock{order:3!important;margin-top:clamp(34px,7vh,58px);font-size:clamp(50px,13vw,66px);line-height:1;font-weight:300;letter-spacing:-2.5px;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.48)}
 .force-lock-date{order:4!important;margin-top:9px;color:rgba(255,255,255,.86);font-size:13px;font-weight:400;text-shadow:0 2px 10px rgba(0,0,0,.5)}
-.force-lock-entry{order:5!important;width:min(290px,84vw);margin:auto 0 0;display:flex;flex-direction:column;align-items:center}
+.force-lock-clock,.force-lock-date{display:none!important}
+.force-lock-entry{order:5!important;width:min(290px,84vw);margin:26px 0 0!important;display:flex;flex-direction:column;align-items:center}
 .force-lock-form{width:100%;margin:0;padding:0;display:block;background:transparent;border:0;box-shadow:none}
 .force-lock-field{position:relative;width:100%;height:54px;border:1px solid rgba(255,255,255,.20);border-radius:9999px;background:rgba(255,255,255,.07);box-shadow:0 6px 20px rgba(0,0,0,.14),inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden}
 #forceLock form#forceLockForm input#forceLockCode{appearance:none!important;-webkit-appearance:none!important;display:block!important;box-sizing:border-box!important;width:100%!important;height:54px!important;min-height:54px!important;margin:0!important;padding:0 58px 0 20px!important;border:0!important;border-radius:9999px!important;-webkit-border-radius:9999px!important;outline:0!important;background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;color:#fff!important;font-size:16px!important;letter-spacing:2px;text-align:left;caret-color:#fff;color-scheme:dark}
