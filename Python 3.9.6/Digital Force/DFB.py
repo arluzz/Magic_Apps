@@ -134,7 +134,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v49-photos-ascii-date-everywhere';
+const CACHE_NAME = 'dfb-v50-photos-date-text-font';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -1752,6 +1752,18 @@ button{border:0;cursor:pointer}
  .clock-timer-setup .clock-small-action{padding:0 10px!important;font-size:12px!important}
 }
 
+
+/* V50: Datas do app Fotos sempre usam glifos de texto, nunca apresentação emoji.
+   O app inteiro herda font-variant-emoji:emoji; esta exceção corrige os cabeçalhos. */
+.photos-app .photos-day-title,
+.photos-app #photoViewerDate,
+.photos-app .photos-viewer-date-block strong {
+  font-family:Roboto,Arial,sans-serif!important;
+  font-variant:normal!important;
+  font-variant-emoji:text!important;
+  font-variant-numeric:lining-nums tabular-nums!important;
+  font-feature-settings:"tnum" 1!important;
+}
 </style>
 </head>
 <body>
