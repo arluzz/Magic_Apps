@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v71-lock-input-rounded';
+const CACHE_NAME = 'dfb-v72-lock-keyboard-lift';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -1806,7 +1806,7 @@ button{border:0;cursor:pointer}
 .force-lock-clock{order:3!important;margin-top:clamp(34px,7vh,58px);font-size:clamp(50px,13vw,66px);line-height:1;font-weight:300;letter-spacing:-2.5px;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.48)}
 .force-lock-date{order:4!important;margin-top:9px;color:rgba(255,255,255,.86);font-size:13px;font-weight:400;text-shadow:0 2px 10px rgba(0,0,0,.5)}
 .force-lock-clock,.force-lock-date{display:none!important}
-.force-lock-entry{position:absolute!important;left:50%!important;top:45%!important;transform:translate(-50%,-50%)!important;order:5!important;width:min(260px,78vw)!important;margin:0!important;display:flex;flex-direction:column;align-items:center}
+.force-lock-entry{position:absolute!important;left:50%!important;top:calc(45% - var(--force-lock-keyboard-shift,0px))!important;transform:translate(-50%,-50%)!important;transition:top .24s cubic-bezier(.2,.8,.2,1)!important;will-change:top;order:5!important;width:min(260px,78vw)!important;margin:0!important;display:flex;flex-direction:column;align-items:center}
 .force-lock-form{width:100%;margin:0;padding:0;display:block;background:transparent;border:0;box-shadow:none}
 .force-lock-field{position:relative;width:100%;height:54px;border:1px solid rgba(255,255,255,.24)!important;border-radius:28px!important;background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.055))!important;box-shadow:0 8px 24px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.12)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:hidden!important;clip-path:inset(0 round 28px)}
 #forceLock form#forceLockForm input#forceLockCode{appearance:none!important;-webkit-appearance:none!important;display:block!important;box-sizing:border-box!important;width:100%!important;height:54px!important;min-height:54px!important;margin:0!important;padding:0 58px 0 20px!important;border:0!important;border-radius:28px!important;-webkit-border-radius:28px!important;clip-path:inset(0 round 28px)!important;outline:0!important;background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;color:#fff!important;font-size:16px!important;letter-spacing:2px;text-align:left;caret-color:#fff;color-scheme:dark}
@@ -2052,6 +2052,9 @@ function showForceLock(){
  }
 
  lock.hidden=false;
+ lock._keyboardBaseHeight=Math.max(lock.clientHeight||0,window.innerHeight||0,document.documentElement.clientHeight||0);
+ var lockEntry=$('.force-lock-entry',lock);
+ if(lockEntry)lockEntry.style.setProperty('--force-lock-keyboard-shift','0px');
  setTimeout(function(){if(!lock.hidden&&input){try{input.focus({preventScroll:true})}catch(e){input.focus()}}},120);
 }
 function forceCodeToNumber(raw){
@@ -2145,9 +2148,47 @@ if(forceLockForm)forceLockForm.addEventListener('submit',function(e){
  e.preventDefault();
  if(forceLockCode)unlockWithForce(forceLockCode.value);
 });
+function updateForceLockKeyboardPosition(){
+ var lock=$('#forceLock'),entry=lock&&$('.force-lock-entry',lock);
+ if(!lock||!entry||lock.hidden)return;
+ if(!lock.classList.contains('keyboard-active')){
+  entry.style.setProperty('--force-lock-keyboard-shift','0px');
+  lock._keyboardBaseHeight=Math.max(lock.clientHeight||0,window.innerHeight||0,document.documentElement.clientHeight||0);
+  return;
+ }
+ var viewport=window.visualViewport;
+ var base=lock._keyboardBaseHeight||Math.max(lock.clientHeight||0,window.innerHeight||0,document.documentElement.clientHeight||0);
+ var visibleHeight=viewport&&viewport.height?viewport.height:window.innerHeight;
+ var offsetTop=viewport?viewport.offsetTop:0;
+ var normalTop=base*.45;
+ var visibleTop=offsetTop+visibleHeight*.45;
+ var shift=Math.max(0,normalTop-visibleTop);
+ entry.style.setProperty('--force-lock-keyboard-shift',Math.round(shift)+'px');
+}
+if(window.visualViewport){
+ window.visualViewport.addEventListener('resize',updateForceLockKeyboardPosition);
+ window.visualViewport.addEventListener('scroll',updateForceLockKeyboardPosition);
+}
+window.addEventListener('resize',updateForceLockKeyboardPosition);
 if(forceLockCode){
- forceLockCode.addEventListener('focus',function(){var lock=$('#forceLock');if(lock)lock.classList.add('keyboard-active')});
- forceLockCode.addEventListener('blur',function(){var lock=$('#forceLock');if(lock)lock.classList.remove('keyboard-active')});
+ forceLockCode.addEventListener('focus',function(){
+  var lock=$('#forceLock');
+  if(lock){
+   if(!lock._keyboardBaseHeight)lock._keyboardBaseHeight=Math.max(lock.clientHeight||0,window.innerHeight||0,document.documentElement.clientHeight||0);
+   lock.classList.add('keyboard-active');
+   updateForceLockKeyboardPosition();
+   setTimeout(updateForceLockKeyboardPosition,80);
+   setTimeout(updateForceLockKeyboardPosition,260);
+  }
+ });
+ forceLockCode.addEventListener('blur',function(){
+  var lock=$('#forceLock');
+  if(lock){
+   lock.classList.remove('keyboard-active');
+   var entry=$('.force-lock-entry',lock);
+   if(entry)entry.style.setProperty('--force-lock-keyboard-shift','0px');
+  }
+ });
 }
 if(forceLockCode)forceLockCode.addEventListener('keydown',function(e){
  if(e.key==='Enter'){
