@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v65-lock-header-top';
+const CACHE_NAME = 'dfb-v66-emergency-button-bottom';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -1812,7 +1812,7 @@ button{border:0;cursor:pointer}
 .force-lock-eye{position:absolute;right:7px;top:7px;width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:rgba(255,255,255,.90);cursor:pointer}
 .force-lock-eye:active{background:rgba(255,255,255,.12)}
 .force-lock-eye svg{width:21px;height:21px;display:block}
-.force-lock-emergency{position:absolute!important;left:50%!important;top:calc(50% + 48px)!important;transform:translateX(-50%)!important;order:6!important;min-width:104px;height:32px;margin:14px 0 0!important;padding:0 16px;border:0!important;border-radius:9999px;background:rgba(12,11,10,.84)!important;color:rgba(255,255,255,.90);font-size:11px;font-weight:500;letter-spacing:.1px;box-shadow:0 3px 12px rgba(0,0,0,.24)}
+.force-lock-emergency{position:absolute!important;left:50%!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 24px)!important;transform:translateX(-50%)!important;order:6!important;min-width:104px;height:32px;margin:0!important;padding:0 16px;border:0!important;border-radius:9999px;background:rgba(12,11,10,.84)!important;color:rgba(255,255,255,.90);font-size:11px;font-weight:500;letter-spacing:.1px;box-shadow:0 3px 12px rgba(0,0,0,.24)}
 .force-lock-emergency:active{background:rgba(8,7,6,.96)!important}
 </style>
 </head>
