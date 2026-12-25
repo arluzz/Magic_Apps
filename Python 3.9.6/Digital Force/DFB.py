@@ -2083,9 +2083,13 @@ function photoDayLabel(photo){
  var distance=Math.round((today-day)/86400000);
  if(distance===0)return 'Hoje';
  if(distance===1)return 'Ontem';
- var options={day:'numeric',month:'long'};
- if(d.getFullYear()!==now.getFullYear())options.year='numeric';
- return d.toLocaleDateString('pt-BR',options);
+ /* Usa nomes explícitos para impedir que o navegador aplique formatos
+    especiais aos algarismos (como os emojis de tecla numérica). */
+ var months=['janeiro','fevereiro','março','abril','maio','junho',
+             'julho','agosto','setembro','outubro','novembro','dezembro'];
+ var label=String(d.getDate())+' de '+months[d.getMonth()];
+ if(d.getFullYear()!==now.getFullYear())label+=' de '+d.getFullYear();
+ return label;
 }
 function photoAlbumGroups(){
  var groups={},order=[];
