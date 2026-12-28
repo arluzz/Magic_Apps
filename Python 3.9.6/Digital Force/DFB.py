@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v96-password-layout-polish';
+const CACHE_NAME = 'dfb-v97-password-layout-polish';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -2279,6 +2279,18 @@ button{border:0;cursor:pointer}
 }
 #forceLock .force-lock-emergency:active{
  background:rgba(255,255,255,.20)!important;
+}
+
+/* V97 — campo mais estreito e entrada ligeiramente mais baixa. */
+#forceLock .force-lock-entry{
+ transform:translate3d(-50%,calc(-50% - var(--force-lock-keyboard-shift,0px) + 7px),0) scale(1.12)!important;
+}
+#forceLock .force-lock-form{
+ width:92%!important;
+}
+#forceLock.keyboard-active .force-lock-emergency{
+ margin-top:49px!important;
+ transform:translateY(18px)!important;
 }
 </style>
 </head>
