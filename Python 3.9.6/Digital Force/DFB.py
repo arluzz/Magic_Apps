@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v86-password-keyboard-sync';
+const CACHE_NAME = 'dfb-v87-access-code-autofill';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -2253,7 +2253,7 @@ button{border:0;cursor:pointer}
    <div class="force-lock-entry">
     <form class="force-lock-form" id="forceLockForm" autocomplete="off" data-form-type="other" role="presentation" novalidate>
      <div class="force-lock-field">
-      <input id="forceLockCode" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" placeholder="" aria-label="Código de acesso">
+      <input id="forceLockCode" name="dfb_access_code_entry" type="text" inputmode="text" enterkeyhint="done" autocomplete="one-time-code" aria-autocomplete="none" autocapitalize="off" autocorrect="off" spellcheck="false" data-form-type="other" data-autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" autofill="off" placeholder="" aria-label="Código de acesso">
       <button class="force-lock-eye" id="forceLockEye" type="button" aria-label="Mostrar senha" aria-pressed="false">
        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 12s3.5-6 9.8-6 9.8 6 9.8 6-3.5 6-9.8 6-9.8-6-9.8-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>
       </button>
