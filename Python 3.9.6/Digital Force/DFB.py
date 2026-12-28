@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v93-password-layout-polish';
+const CACHE_NAME = 'dfb-v94-password-layout-polish';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -2251,6 +2251,32 @@ button{border:0;cursor:pointer}
  transition:background .18s ease!important;
 }
 #forceLock .force-lock-emergency:active{background:rgba(255,255,255,.19)!important}
+
+/* V94 — overrides finais da tela de senha: largura, contraste e afastamentos. */
+#forceLock .force-lock-prompt{
+ top:calc(env(safe-area-inset-top) + 100px)!important;
+}
+#forceLock .force-lock-entry{
+ width:min(296px,80vw)!important;
+ transform:translate3d(-50%,calc(-50% - var(--force-lock-keyboard-shift,0px)),0) scale(1.14)!important;
+}
+#forceLock .force-lock-field{
+ border-color:rgba(255,255,255,.18)!important;
+ background:rgba(255,255,255,.17)!important;
+}
+#forceLock .force-lock-field:focus-within{
+ border-color:rgba(255,255,255,.22)!important;
+ background:rgba(255,255,255,.19)!important;
+}
+#forceLock .force-lock-emergency,
+#forceLock.keyboard-active .force-lock-emergency{
+ margin-top:21px!important;
+ border-color:rgba(255,255,255,.18)!important;
+ background:rgba(255,255,255,.15)!important;
+}
+#forceLock .force-lock-emergency:active{
+ background:rgba(255,255,255,.20)!important;
+}
 </style>
 </head>
 <body>
