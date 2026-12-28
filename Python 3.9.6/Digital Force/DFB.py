@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v75-notes-return-transition';
+const CACHE_NAME = 'dfb-v76-notes-black-yellow';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -1988,6 +1988,92 @@ button{border:0;cursor:pointer}
 @media(prefers-reduced-motion:reduce){
  .note-editor.is-closing{animation:none!important;will-change:auto!important}
 }
+
+/* V55 — Identidade preto e amarelo para o Bloco de Notas. */
+.notes-app,
+.note-editor{
+ --notes-yellow:#f2c431;
+ --notes-yellow-soft:#dcb52c;
+ --notes-yellow-dim:rgba(242,196,49,.16);
+ background:#000!important;
+ color:#f2f2f2!important;
+ color-scheme:dark!important;
+}
+.notes-toolbar,.editor-toolbar{
+ background:#050505!important;
+ border-bottom:1px solid #28220e!important;
+}
+.notes-toolbar-title{color:#f4f0df!important}
+.notes-heading{color:#f2c431!important}
+.notes-icon-btn,.editor-toolbar .notes-icon-btn{color:#e3bd38!important}
+.notes-icon-btn:active,.editor-tool:active{background:rgba(242,196,49,.13)!important}
+.notes-search{
+ background:#111!important;
+ border:1px solid rgba(242,196,49,.27)!important;
+ color:#d4b94d!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.025)!important;
+}
+.notes-search svg{stroke:#e4bd36!important}
+.notes-search input{color:#f1f1f1!important}
+.notes-search input::placeholder{color:#888!important}
+#noteCards .note-card{
+ background:#101010!important;
+ border:1px solid #292929!important;
+ border-left:2px solid #9f801d!important;
+ box-shadow:0 2px 9px rgba(0,0,0,.3)!important;
+}
+#noteCards .note-card:active{background:#191919!important}
+#noteCards .note-card-title{color:#f2f0e7!important}
+#noteCards .note-card-preview{color:#b9b9b9!important}
+#noteCards .note-card-meta{color:#898989!important;border-color:#292929!important}
+#noteCards .note-card-date{color:#888!important}
+#noteCards .note-card-pin{color:#f2c431!important}
+.notes-empty{color:#858585!important}
+.notes-fab{
+ background:#f2c431!important;
+ color:#111!important;
+ box-shadow:0 4px 14px rgba(242,196,49,.18)!important;
+}
+.note-editor{background:#000!important}
+.editor-toolbar{background:#050505!important}
+.editor-toolbar .notes-icon-btn{color:#e3bd38!important}
+.editor-save{
+ background:#f2c431!important;
+ color:#17130a!important;
+ box-shadow:0 2px 8px rgba(242,196,49,.12)!important;
+}
+.editor-save:active{background:#dcb52c!important}
+.editor-content{background:#000!important}
+.editor-title{color:#f5f2e8!important}
+.editor-meta{color:#858585!important}
+.editor-meta-sep{color:#5d5d5d!important}
+.editor-lines{color:#dedede!important}
+.editor-lines:focus{caret-color:#f2c431!important}
+.editor-lines:empty:before{color:#777!important}
+.editor-bottom{
+ background:#080808!important;
+ border-top:1px solid #28220e!important;
+ box-shadow:0 -3px 12px rgba(0,0,0,.34)!important;
+}
+.editor-tool{color:#c3b36f!important}
+.editor-tool:active{background:rgba(242,196,49,.13)!important}
+.editor-tool-separator{background:rgba(242,196,49,.18)!important}
+.editor-format-group .editor-tool:focus-visible,
+.editor-tool:focus-visible,
+.notes-icon-btn:focus-visible{
+ outline:1px solid #f2c431!important;
+ outline-offset:2px!important;
+}
+.notes-menu-layer{background:rgba(0,0,0,.62)!important}
+.notes-menu{
+ background:#171717!important;
+ border:1px solid #39321a!important;
+ box-shadow:0 10px 28px rgba(0,0,0,.5)!important;
+}
+.notes-menu button{color:#eee9d7!important}
+.notes-menu button:active{background:rgba(242,196,49,.13)!important}
+.notes-menu .danger{color:#ff8b80!important}
+
 </style>
 </head>
 <body>
