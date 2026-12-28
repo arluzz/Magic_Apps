@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v91-password-fine-tuning';
+const CACHE_NAME = 'dfb-v92-password-layout-polish';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -2195,20 +2195,20 @@ button{border:0;cursor:pointer}
 .notes-menu .danger{color:#ff8b80!important}
 
 
-/* V91 — refinamento visual da tela Digitar senha. */
+/* V92 — refinamento visual e posicionamento da tela Digitar senha. */
 #forceLock .force-lock-top-lock{
- transform:translateX(-50%) scale(1.16)!important;
+ transform:translateX(-50%) scale(1.10)!important;
  transform-origin:center center!important;
 }
-#forceLock .force-lock-top-lock svg{width:29px!important;height:29px!important}
+#forceLock .force-lock-top-lock svg{width:27px!important;height:27px!important}
 #forceLock .force-lock-prompt{
- transform:translateX(-50%) scale(1.12)!important;
+ transform:translateX(-50%) scale(1.08)!important;
  transform-origin:center center!important;
- font-size:15px!important;
+ font-size:14.5px!important;
 }
 #forceLock .force-lock-entry{
- top:43%!important;
- width:min(334px,87vw)!important;
+ top:45%!important;
+ width:min(326px,85vw)!important;
  transform:translate3d(-50%,calc(-50% - var(--force-lock-keyboard-shift,0px)),0) scale(1.16)!important;
  transform-origin:center center!important;
  transition:transform .28s cubic-bezier(.22,.61,.36,1)!important;
@@ -2217,9 +2217,9 @@ button{border:0;cursor:pointer}
 #forceLock.keyboard-active .force-lock-entry{transition:none!important}
 #forceLock .force-lock-field{
  height:48px!important;
- border:1px solid rgba(255,255,255,.105)!important;
+ border:1px solid rgba(255,255,255,.12)!important;
  border-radius:24px!important;
- background:rgba(255,255,255,.085)!important;
+ background:rgba(255,255,255,.12)!important;
  box-shadow:0 3px 10px rgba(0,0,0,.10)!important;
  backdrop-filter:blur(5px)!important;
  -webkit-backdrop-filter:blur(5px)!important;
@@ -2234,8 +2234,8 @@ button{border:0;cursor:pointer}
  font-size:17px!important;
 }
 #forceLock .force-lock-field:focus-within{
- border-color:rgba(255,255,255,.15)!important;
- background:rgba(255,255,255,.095)!important;
+ border-color:rgba(255,255,255,.17)!important;
+ background:rgba(255,255,255,.13)!important;
 }
 #forceLock .force-lock-emergency,
 #forceLock.keyboard-active .force-lock-emergency{
@@ -2244,13 +2244,13 @@ button{border:0;cursor:pointer}
  transform:none!important;align-self:center!important;
  display:inline-flex!important;align-items:center!important;justify-content:center!important;
  min-width:104px!important;height:32px!important;margin:9px 0 0!important;padding:0 16px!important;
- border:1px solid rgba(255,255,255,.10)!important;border-radius:9999px!important;
- background:rgba(255,255,255,.07)!important;color:rgba(255,255,255,.93)!important;
+ border:1px solid rgba(255,255,255,.13)!important;border-radius:9999px!important;
+ background:rgba(255,255,255,.10)!important;color:rgba(255,255,255,.96)!important;
  box-shadow:0 3px 9px rgba(0,0,0,.10)!important;
  backdrop-filter:blur(5px)!important;-webkit-backdrop-filter:blur(5px)!important;
  transition:background .18s ease!important;
 }
-#forceLock .force-lock-emergency:active{background:rgba(255,255,255,.11)!important}
+#forceLock .force-lock-emergency:active{background:rgba(255,255,255,.15)!important}
 </style>
 </head>
 <body>
