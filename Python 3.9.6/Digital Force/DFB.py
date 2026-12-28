@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v73-lock-keyboard-text-code';
+const CACHE_NAME = 'dfb-v74-notes-black-unlock-screen';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -1797,7 +1797,7 @@ button{border:0;cursor:pointer}
 #screen.force-lock-active > .wallpaper{visibility:hidden!important}
 .force-lock-wallpaper{position:absolute!important;inset:0!important;z-index:0!important;display:block!important;width:100%!important;height:100%!important;visibility:visible!important;opacity:1!important;pointer-events:none!important}
 .force-lock-dim{position:absolute!important;inset:0!important;z-index:1!important;background:rgba(0,0,0,.56)!important;pointer-events:none!important;transition:background .18s ease}
-.force-lock.keyboard-active .force-lock-dim{background:rgba(0,0,0,.84)!important}
+.force-lock.keyboard-active .force-lock-dim{background:rgba(0,0,0,.68)!important}
 .force-lock-top-lock,.force-lock-prompt,.force-lock-clock,.force-lock-date,.force-lock-entry,.force-lock-emergency{position:relative!important;z-index:2!important}
 .force-lock-top-lock{position:absolute!important;left:50%!important;top:calc(env(safe-area-inset-top) + 42px)!important;transform:translateX(-50%)!important;order:1!important;width:auto;height:auto;display:grid;place-items:center;margin:0!important;border:0!important;border-radius:0!important;background:none!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;color:#fff}
 .force-lock-top-lock::before,.force-lock-top-lock::after{content:none!important;display:none!important}
@@ -1808,7 +1808,7 @@ button{border:0;cursor:pointer}
 .force-lock-clock,.force-lock-date{display:none!important}
 .force-lock-entry{position:absolute!important;left:50%!important;top:calc(43% - var(--force-lock-keyboard-shift,0px))!important;transform:translate(-50%,-50%)!important;transition:top .24s cubic-bezier(.2,.8,.2,1)!important;will-change:top;order:5!important;width:min(260px,78vw)!important;margin:0!important;display:flex;flex-direction:column;align-items:center}
 .force-lock-form{width:100%;margin:0;padding:0;display:block;background:transparent;border:0;box-shadow:none}
-.force-lock-field{position:relative;width:100%;height:54px;border:1px solid rgba(255,255,255,.13)!important;border-radius:28px!important;background:rgba(18,18,20,.48)!important;box-shadow:0 6px 18px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.045)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:hidden!important;clip-path:inset(0 round 28px)}
+.force-lock-field{position:relative;width:100%;height:54px;border:1px solid rgba(255,255,255,.17)!important;border-radius:28px!important;background:rgba(255,255,255,.085)!important;box-shadow:0 6px 18px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.075)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:hidden!important;clip-path:inset(0 round 28px)}
 #forceLock form#forceLockForm input#forceLockCode{appearance:none!important;-webkit-appearance:none!important;display:block!important;box-sizing:border-box!important;width:100%!important;height:54px!important;min-height:54px!important;margin:0!important;padding:0 58px 0 20px!important;border:0!important;border-radius:28px!important;-webkit-border-radius:28px!important;clip-path:inset(0 round 28px)!important;outline:0!important;background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;color:#fff!important;font-size:16px!important;letter-spacing:2px;text-align:left;caret-color:#fff;color-scheme:dark;-webkit-text-security:disc}
 #forceLock form#forceLockForm input#forceLockCode:focus{border:0!important;background:transparent!important}
 #forceLock form#forceLockForm input#forceLockCode::-ms-reveal{display:none}
@@ -3324,6 +3324,12 @@ function closeNoteEditor(showSaved){
   if(finished)return;
   finished=true;
   if(editor&&editor._noteCloseTimer){clearTimeout(editor._noteCloseTimer);editor._noteCloseTimer=null;}
+  if(editor&&editor._noteExitAnimation){
+   editor._noteExitAnimation.onfinish=null;
+   try{editor._noteExitAnimation.cancel()}catch(e){}
+   editor._noteExitAnimation=null;
+  }
+  if(editor)editor.style.removeProperty('will-change');
   if(S.open==='notes'){
    renderNotes();
    S.noteEditor=false;
@@ -3333,9 +3339,20 @@ function closeNoteEditor(showSaved){
  }
  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(!editor||reduced){finishClose();return;}
- editor.addEventListener('animationend',function(e){
-  if(e.target===editor&&e.animationName==='noteEditorExit')finishClose();
- });
+
+ editor.style.setProperty('will-change','transform, opacity');
+ if(typeof editor.animate==='function'){
+  try{
+   var exitAnimation=editor.animate([
+    {opacity:1,transform:'translate3d(0,0,0) scale(1)'},
+    {opacity:0,transform:'translate3d(0,12px,0) scale(.985)'}
+   ],{duration:250,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+   editor._noteExitAnimation=exitAnimation;
+   exitAnimation.onfinish=finishClose;
+   editor._noteCloseTimer=setTimeout(finishClose,320);
+   return;
+  }catch(e){}
+ }
  editor.classList.add('is-closing');
  editor._noteCloseTimer=setTimeout(finishClose,270);
 }
