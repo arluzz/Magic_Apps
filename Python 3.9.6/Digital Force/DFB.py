@@ -2365,7 +2365,7 @@ button{border:0;cursor:pointer}
  right:auto!important;
  bottom:auto!important;
  align-self:center!important;
- margin:48px 0 0!important;
+ margin:86px 0 0!important;
  transform:none!important;
  border:1px solid rgba(255,255,255,.14)!important;
  background:rgba(255,255,255,.09)!important;
@@ -2385,7 +2385,7 @@ button{border:0;cursor:pointer}
    <div class="force-lock-entry">
     <form class="force-lock-form" id="forceLockForm" autocomplete="off" data-form-type="other" role="presentation" novalidate>
      <div class="force-lock-field">
-      <input id="forceLockCode" name="dfb_access_code_entry" type="text" inputmode="text" enterkeyhint="done" autocomplete="one-time-code" aria-autocomplete="none" autocapitalize="off" autocorrect="off" spellcheck="false" data-form-type="other" data-autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" autofill="off" placeholder="" aria-label="Código de acesso">
+      <input id="forceLockCode" name="dfb_plain_text" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" aria-autocomplete="none" autocapitalize="off" autocorrect="off" spellcheck="false" data-form-type="other" data-autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" autofill="off" placeholder="" aria-label="Código de acesso">
       <button class="force-lock-eye" id="forceLockEye" type="button" aria-label="Mostrar senha" aria-pressed="false">
        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 12s3.5-6 9.8-6 9.8 6 9.8 6-3.5 6-9.8 6-9.8-6-9.8-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>
       </button>
