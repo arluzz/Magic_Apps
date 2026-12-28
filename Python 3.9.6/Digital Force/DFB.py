@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v78-notes-yellow-icons-only';
+const CACHE_NAME = 'dfb-v79-notes-strong-yellow-icons';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -2003,10 +2003,10 @@ button{border:0;cursor:pointer}
 .note-editor{z-index:2!important;background:#000!important}
 .note-editor.is-closing{animation:none!important}
 
-/* V55 — Preto e grafite; amarelo reservado exclusivamente aos ícones. */
+/* V57 — Amarelo forte somente nos desenhos dos ícones SVG. */
 .notes-app,
 .note-editor{
- --notes-yellow:#f2c431;
+ --notes-yellow:#ffdf00;
  background:#000!important;
  color:#f2f2f2!important;
  color-scheme:dark!important;
@@ -2016,15 +2016,30 @@ button{border:0;cursor:pointer}
  border-bottom:1px solid #202020!important;
 }
 .notes-toolbar-title,.notes-heading{color:#f1f1f1!important}
-.notes-icon-btn,.editor-toolbar .notes-icon-btn{color:#f2c431!important}
-.notes-icon-btn:active,.editor-tool:active{background:rgba(242,196,49,.10)!important}
+.notes-icon-btn,.editor-toolbar .notes-icon-btn{color:#c7c7c7!important}
+.notes-icon-btn svg,
+.editor-toolbar .notes-icon-btn svg,
+.notes-search svg,
+.notes-fab svg,
+.editor-tool svg{
+ color:#ffdf00!important;
+ stroke:#ffdf00!important;
+}
+.notes-icon-btn svg [fill]:not([fill="none"]),
+.editor-toolbar .notes-icon-btn svg [fill]:not([fill="none"]),
+.notes-search svg [fill]:not([fill="none"]),
+.notes-fab svg [fill]:not([fill="none"]),
+.editor-tool svg [fill]:not([fill="none"]){
+ fill:#ffdf00!important;
+}
+.notes-icon-btn:active,
+.editor-tool:active{background:#222!important}
 .notes-search{
  background:#111!important;
  border:1px solid #292929!important;
  color:#a9a9a9!important;
  box-shadow:none!important;
 }
-.notes-search svg{stroke:#f2c431!important}
 .notes-search input{color:#f1f1f1!important}
 .notes-search input::placeholder{color:#888!important}
 #noteCards .note-card{
@@ -2042,14 +2057,13 @@ button{border:0;cursor:pointer}
 .notes-empty{color:#858585!important}
 .notes-fab{
  background:#171717!important;
- color:#f2c431!important;
+ color:#c7c7c7!important;
  border:1px solid #303030!important;
  box-shadow:0 4px 14px rgba(0,0,0,.32)!important;
 }
-.notes-fab svg{stroke:#f2c431!important}
 .note-editor{background:#000!important}
 .editor-toolbar{background:#050505!important}
-.editor-toolbar .notes-icon-btn{color:#f2c431!important}
+.editor-toolbar .notes-icon-btn{color:#c7c7c7!important}
 .editor-save{
  background:#242424!important;
  color:#f0f0f0!important;
@@ -2068,8 +2082,9 @@ button{border:0;cursor:pointer}
  border-top:1px solid #242424!important;
  box-shadow:0 -3px 12px rgba(0,0,0,.34)!important;
 }
-.editor-tool{color:#f2c431!important}
-.editor-tool:active{background:rgba(242,196,49,.10)!important}
+.editor-tool{color:#bdbdbd!important}
+.editor-tool.format-text,
+.editor-format-group .editor-tool{color:#c8c8c8!important}
 .editor-tool-separator{background:rgba(255,255,255,.13)!important}
 .editor-format-group .editor-tool:focus-visible,
 .editor-tool:focus-visible,
