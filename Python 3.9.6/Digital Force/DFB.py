@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v87-access-code-autofill';
+const CACHE_NAME = 'dfb-v88-screen-density';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -494,7 +494,7 @@ INDEX_HTML = r'''<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=0.96,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0b0908">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2195,10 +2195,10 @@ button{border:0;cursor:pointer}
 .notes-menu .danger{color:#ff8b80!important}
 
 
-/* V86 — input e Emergência deslocam juntos acompanhando o teclado. */
+/* V88 — densidade visual leve e ajustes finais do campo de acesso. */
 #forceLock .force-lock-entry{
  top:43%!important;
- width:min(350px,90vw)!important;
+ width:min(334px,87vw)!important;
  transform:translate3d(-50%,calc(-50% - var(--force-lock-keyboard-shift,0px)),0)!important;
  transition:transform .28s cubic-bezier(.22,.61,.36,1)!important;
  will-change:transform!important;
@@ -2206,9 +2206,9 @@ button{border:0;cursor:pointer}
 #forceLock.keyboard-active .force-lock-entry{transition:none!important}
 #forceLock .force-lock-field{
  height:48px!important;
- border:1px solid rgba(255,255,255,.075)!important;
+ border:1px solid rgba(255,255,255,.09)!important;
  border-radius:24px!important;
- background:rgba(255,255,255,.045)!important;
+ background:rgba(255,255,255,.065)!important;
  box-shadow:0 3px 10px rgba(0,0,0,.10)!important;
  backdrop-filter:blur(5px)!important;
  -webkit-backdrop-filter:blur(5px)!important;
@@ -2222,8 +2222,8 @@ button{border:0;cursor:pointer}
  clip-path:inset(0 round 24px)!important;
 }
 #forceLock .force-lock-field:focus-within{
- border-color:rgba(255,255,255,.11)!important;
- background:rgba(255,255,255,.055)!important;
+ border-color:rgba(255,255,255,.13)!important;
+ background:rgba(255,255,255,.075)!important;
 }
 #forceLock .force-lock-emergency,
 #forceLock.keyboard-active .force-lock-emergency{
@@ -2232,13 +2232,13 @@ button{border:0;cursor:pointer}
  transform:none!important;align-self:center!important;
  display:inline-flex!important;align-items:center!important;justify-content:center!important;
  min-width:104px!important;height:32px!important;margin:9px 0 0!important;padding:0 16px!important;
- border:1px solid rgba(255,255,255,.065)!important;border-radius:9999px!important;
- background:rgba(255,255,255,.035)!important;color:rgba(255,255,255,.88)!important;
+ border:1px solid rgba(255,255,255,.085)!important;border-radius:9999px!important;
+ background:rgba(255,255,255,.05)!important;color:rgba(255,255,255,.90)!important;
  box-shadow:0 3px 9px rgba(0,0,0,.10)!important;
  backdrop-filter:blur(5px)!important;-webkit-backdrop-filter:blur(5px)!important;
  transition:background .18s ease!important;
 }
-#forceLock .force-lock-emergency:active{background:rgba(255,255,255,.075)!important}
+#forceLock .force-lock-emergency:active{background:rgba(255,255,255,.09)!important}
 </style>
 </head>
 <body>
