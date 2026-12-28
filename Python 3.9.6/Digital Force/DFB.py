@@ -1789,8 +1789,8 @@ button{border:0;cursor:pointer}
 
 /* Tela de entrada: wallpaper independente, com sombra suave e controles próprios. */
 .force-lock{position:absolute!important;inset:0!important;z-index:1200!important;isolation:isolate!important;overflow:hidden!important;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 34px) 22px calc(env(safe-area-inset-bottom) + 24px);background:#0b0908!important;background-image:none!important;color:#fff;text-align:center;opacity:1;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-@keyframes dfbForceUnlock{0%{opacity:1;transform:scale(1);filter:blur(0)}55%{opacity:.62;transform:scale(1.025);filter:blur(.5px)}100%{opacity:0;transform:scale(1.055);filter:blur(2px)}}
-.force-lock.is-unlocking{animation:dfbForceUnlock .42s cubic-bezier(.2,.72,.25,1) forwards!important;pointer-events:none!important}
+@keyframes dfbForceUnlock{0%{opacity:1;transform:translate3d(0,0,0) scale(1)}55%{opacity:.76;transform:translate3d(0,-3px,0) scale(1.015)}100%{opacity:0;transform:translate3d(0,-8px,0) scale(1.035)}}
+.force-lock.is-unlocking{animation:dfbForceUnlock .48s cubic-bezier(.2,.72,.25,1) forwards!important;will-change:opacity,transform!important;pointer-events:none!important}
 @media(prefers-reduced-motion:reduce){.force-lock.is-unlocking{animation-duration:.12s!important}}
 .force-lock[hidden]{display:none!important}
 #screen.force-lock-active #home{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
@@ -2094,7 +2094,7 @@ function unlockWithForce(raw){
  if(screen)screen.classList.remove('force-lock-active');
 
  var reducedMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- var duration=reducedMotion?180:680;
+ var duration=reducedMotion?120:480;
 
  function finishUnlock(){
   if(!lock)return;
@@ -2118,25 +2118,25 @@ function unlockWithForce(raw){
  if(lock){
   lock._unlocking=true;
   lock.classList.remove('keyboard-active','is-unlocking');
-  lock.style.setProperty('will-change','opacity, transform, filter');
+  lock.style.setProperty('will-change','opacity, transform');
   // Web Animations API torna a transição explícita e independente do CSS carregado.
   if(typeof lock.animate==='function'){
    try{
     var animation=lock.animate([
-     {opacity:1,transform:'scale(1)',filter:'blur(0px)'},
-     {opacity:.88,transform:'scale(1.025)',filter:'blur(1px)',offset:.48},
-     {opacity:0,transform:'scale(1.085)',filter:'blur(7px)'}
+     {opacity:1,transform:'translate3d(0,0,0) scale(1)'},
+     {opacity:.76,transform:'translate3d(0,-3px,0) scale(1.015)',offset:.55},
+     {opacity:0,transform:'translate3d(0,-8px,0) scale(1.035)'}
     ],{duration:duration,easing:'cubic-bezier(.22,.61,.36,1)',fill:'forwards'});
     lock._unlockAnimation=animation;
     animation.onfinish=finishUnlock;
     lock._unlockTimer=setTimeout(finishUnlock,duration+180);
    }catch(e){
     lock.classList.add('is-unlocking');
-    lock._unlockTimer=setTimeout(finishUnlock,760);
+    lock._unlockTimer=setTimeout(finishUnlock,duration+180);
    }
   }else{
    lock.classList.add('is-unlocking');
-   lock._unlockTimer=setTimeout(finishUnlock,760);
+   lock._unlockTimer=setTimeout(finishUnlock,duration+180);
   }
  }else{
   if(navigator.vibrate)try{navigator.vibrate(24)}catch(e){}
