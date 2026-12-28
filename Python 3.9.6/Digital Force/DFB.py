@@ -1930,6 +1930,59 @@ button{border:0;cursor:pointer}
  .note-editor{animation:none!important}
  #noteCards .note-card{transition:none!important}
 }
+
+/* V54 — Preto profundo para o Notas, com superfícies em grafite. */
+.notes-app,
+.note-editor{background:#000!important;color:#f2f2f2!important;color-scheme:dark!important}
+.notes-toolbar,.editor-toolbar{background:#050505!important;border-bottom:1px solid #1b1b1b!important}
+.notes-toolbar-title,.notes-heading{color:#f3f3f3!important}
+.notes-icon-btn,.editor-toolbar .notes-icon-btn{color:#c7c7c7!important}
+.notes-icon-btn:active,.editor-tool:active{background:#222!important}
+.notes-scroll,.editor-content{background:#000!important}
+.notes-search{background:#151515!important;border:1px solid #282828!important;color:#a9a9a9!important;box-shadow:none!important}
+.notes-search svg{stroke:#a9a9a9!important}
+.notes-search input{color:#f0f0f0!important}
+.notes-search input::placeholder{color:#858585!important}
+#noteCards .note-card{background:#111!important;border:1px solid #252525!important;box-shadow:0 2px 8px rgba(0,0,0,.28)!important}
+#noteCards .note-card:active{background:#1b1b1b!important}
+#noteCards .note-card-title{color:#f1f1f1!important}
+#noteCards .note-card-preview{color:#b8b8b8!important}
+#noteCards .note-card-meta{color:#888!important;border-color:#242424!important}
+#noteCards .note-card-date{color:#858585!important}
+#noteCards .note-card-pin{color:#c18c67!important}
+.notes-empty{color:#898989!important}
+.notes-fab{background:#b88763!important;color:#fffaf3!important;box-shadow:0 4px 12px rgba(0,0,0,.38)!important}
+.note-editor{background:#000!important}
+.editor-toolbar{background:#050505!important}
+.editor-toolbar .notes-icon-btn{color:#c7c7c7!important}
+.editor-save{background:#29211b!important;color:#e3b995!important}
+.editor-save:active{background:#3a2d23!important}
+.editor-content{background:#000!important}
+.editor-title{color:#f3f3f3!important}
+.editor-meta{color:#858585!important}
+.editor-meta-sep{color:#5c5c5c!important}
+.editor-lines{color:#d7d7d7!important}
+.editor-lines:focus{caret-color:#d5a27a!important}
+.editor-lines:empty:before{color:#747474!important}
+.editor-bottom{background:#080808!important;border-top:1px solid #202020!important;box-shadow:0 -3px 12px rgba(0,0,0,.32)!important}
+.editor-tool{color:#bdbdbd!important}
+.editor-tool:active{background:#242424!important}
+.editor-tool-separator{background:rgba(255,255,255,.13)!important}
+.notes-menu-layer{background:rgba(0,0,0,.58)!important}
+.notes-menu{background:#171717!important;border:1px solid #303030!important;box-shadow:0 10px 28px rgba(0,0,0,.48)!important}
+.notes-menu button{color:#ededed!important}
+.notes-menu button:active{background:#292929!important}
+.notes-menu .danger{color:#ff8b80!important}
+
+/* Saída da nota: movimento inverso da abertura, sem blur. */
+.note-editor.is-closing{animation:noteEditorExit 230ms cubic-bezier(.4,0,.2,1) both!important;will-change:transform,opacity!important;pointer-events:none!important}
+@keyframes noteEditorExit{
+ from{opacity:1;transform:translate3d(0,0,0) scale(1)}
+ to{opacity:0;transform:translate3d(0,12px,0) scale(.985)}
+}
+@media(prefers-reduced-motion:reduce){
+ .note-editor.is-closing{animation:none!important;will-change:auto!important}
+}
 </style>
 </head>
 <body>
@@ -3256,6 +3309,36 @@ function renderEditor(newNote,noteId){
  var picker=$('#noteImagePicker');if(picker)picker.addEventListener('change',function(){var f=picker.files&&picker.files[0];picker.value='';if(!f||!S.noteEditing)return;var reader=new FileReader();reader.onload=function(){noteInsertHtml('<div><img src="'+reader.result+'" alt="Imagem anexada"></div>');showToast('Imagem adicionada à nota')};reader.readAsDataURL(f)});
  saveNotesState();
 }
+function closeNoteEditor(showSaved){
+ if(!S.noteEditor||S.noteClosing)return;
+ S.noteClosing=true;
+ var editor=$('.note-editor',$overlay);
+ var focused=document.activeElement;
+ if(editor&&focused&&editor.contains(focused)&&typeof focused.blur==='function')focused.blur();
+ saveActiveNote();
+ S.noteEditing=false;
+ if(activeNote&&activeNote._new)activeNote=null;
+
+ var finished=false;
+ function finishClose(){
+  if(finished)return;
+  finished=true;
+  if(editor&&editor._noteCloseTimer){clearTimeout(editor._noteCloseTimer);editor._noteCloseTimer=null;}
+  if(S.open==='notes'){
+   renderNotes();
+   S.noteEditor=false;
+  }
+  S.noteClosing=false;
+  if(showSaved&&S.open==='notes')showToast('Nota salva');
+ }
+ var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(!editor||reduced){finishClose();return;}
+ editor.addEventListener('animationend',function(e){
+  if(e.target===editor&&e.animationName==='noteEditorExit')finishClose();
+ });
+ editor.classList.add('is-closing');
+ editor._noteCloseTimer=setTimeout(finishClose,270);
+}
 function insertEditorText(text){noteInsertHtml('<div>'+esc(String(text).replace(/^\n/,''))+'</div>');var body=$('#editorBody');if(body)body.scrollTop=body.scrollHeight;}
 function fallbackCopy(text){var t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();showToast(ok?'Nota copiada':'Não foi possível copiar')}
 function showNotesMenu(){
@@ -3459,20 +3542,9 @@ $overlay.addEventListener('click',function(e){
  else if(a==='sleep-cancel'){stopwatch.sleep.editing=false;renderStopwatch();}
  else if(a==='sleep-save'){var bed=$('#sleepBedtime'),wake=$('#sleepWake');if(!bed||!wake||!bed.value||!wake.value){showToast('Preencha os dois horários');}else{stopwatch.sleep.bedtime=bed.value;stopwatch.sleep.wake=wake.value;stopwatch.sleep.configured=true;stopwatch.sleep.editing=false;saveClockState();renderStopwatch();showToast('Rotina salva');}}
  else if(a==='open-note')renderEditor(false,b.dataset.noteId||'force');
- else if(a==='back-notes'){saveActiveNote();if(activeNote&&activeNote._new)activeNote=null;renderNotes();S.noteEditor=false;}
+ else if(a==='back-notes'){closeNoteEditor(false);}
  else if(a==='new-note')renderEditor(true);
- else if(a==='save-note'){
-  // Concluído salva e encerra a edição, mas mantém a nota aberta.
-  saveActiveNote();
-  S.noteEditing=false;
-  var focused=document.activeElement;
-  if(focused&&typeof focused.blur==='function')focused.blur();
-  var saveButton=$('.editor-save',$overlay),tools=$('#editorBottom'),metaTime=$('.editor-meta time',$overlay);
-  if(saveButton)saveButton.hidden=true;
-  if(tools)tools.hidden=true;
-  if(metaTime&&activeNote)metaTime.textContent=activeNote.updatedAt||noteTime(activeNote.id);
-  showToast('Nota salva');
- }
+ else if(a==='save-note'){closeNoteEditor(true);}
  else if(a==='pin-note'){if(!activeNote)activeNote=forcedNoteState;activeNote.pinned=!activeNote.pinned;saveNotesState();var layer=$('.notes-menu-layer',$overlay);if(layer)layer.remove();if(S.noteEditor)showToast(activeNote.pinned?'Nota fixada':'Nota desafixada');else renderNotes();}
  else if(a==='share'||a==='copy-note'){saveActiveNote();var sourceNote=activeNote||forcedNoteState;var txt=(sourceNote.title||'')+'\n'+(sourceNote.bodyText==null?defaultTextForNote(sourceNote):sourceNote.bodyText);if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){showToast('Nota copiada')}).catch(function(){fallbackCopy(txt)});else fallbackCopy(txt);var layer=$('.notes-menu-layer',$overlay);if(layer)layer.remove();}
  else if(a==='note-menu')showNotesMenu();
@@ -3499,7 +3571,7 @@ wallpaperPicker.addEventListener('change',function(){
  img.onerror=function(){URL.revokeObjectURL(url);showToast('Não foi possível abrir esta imagem')};img.src=url;
 });
 
-function back(){if(!S.open)return;if(S.open==='notes'&&S.noteEditor){saveActiveNote();if(activeNote&&activeNote._new)activeNote=null;renderNotes();S.noteEditor=false;return}closeApp()}
+function back(){if(!S.open)return;if(S.open==='notes'&&S.noteEditor){closeNoteEditor(false);return}closeApp()}
 window.addEventListener('keydown',function(e){var pv=$('#photosViewer');if(pv&&!pv.hidden&&S.open==='photos'){if(e.key==='ArrowLeft'){movePhoto(-1);return}else if(e.key==='ArrowRight'){movePhoto(1);return}}if(e.key==='Escape'||(e.key==='Backspace'&&e.target.tagName!=='INPUT'&&!e.target.isContentEditable)){e.preventDefault();back()}else if(e.key==='ArrowLeft'&&!S.open&&S.page>0)setPage(S.page-1,true);else if(e.key==='ArrowRight'&&!S.open&&S.page<PAGES.length-1)setPage(S.page+1,true)});
 /* Swipe de voltar dentro do app, sem barra de navegação inferior. */
 var backGesture=null;$overlay.addEventListener('pointerdown',function(e){var r=$overlay.getBoundingClientRect();if(!S.open||e.clientX-r.left>32)return;backGesture={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0}});
