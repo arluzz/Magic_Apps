@@ -1817,6 +1817,119 @@ button{border:0;cursor:pointer}
 .force-lock-eye svg{width:21px;height:21px;display:block}
 .force-lock-emergency{position:absolute!important;left:50%!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 24px)!important;transform:translateX(-50%)!important;order:6!important;min-width:104px;height:32px;margin:0!important;padding:0 16px;border:0!important;border-radius:9999px;background:rgba(12,11,10,.84)!important;color:rgba(255,255,255,.90);font-size:11px;font-weight:500;letter-spacing:.1px;box-shadow:0 3px 12px rgba(0,0,0,.24)}
 .force-lock-emergency:active{background:rgba(8,7,6,.96)!important}
+
+/* V53 — Notas: papel mineral quente e navegação com movimento de app nativo. */
+.notes-app,
+.note-editor{
+ background:#efede7!important;
+ color:#292d33!important;
+ color-scheme:light!important;
+}
+.notes-toolbar,
+.editor-toolbar{
+ background:#f4f1ea!important;
+ border-bottom:1px solid #e2ddd3!important;
+}
+.notes-toolbar-title{color:#30343a!important}
+.notes-icon-btn,
+.editor-toolbar .notes-icon-btn{color:#666c73!important}
+.notes-icon-btn:active,
+.editor-tool:active{background:#e7e2d9!important}
+.notes-scroll,
+.editor-content{background:#efede7!important}
+.notes-heading{color:#292e35!important}
+.notes-search{
+ background:#e4e0d7!important;
+ border:1px solid #ddd8ce!important;
+ color:#77766f!important;
+ box-shadow:inset 0 1px 1px rgba(44,39,31,.025)!important;
+}
+.notes-search svg{stroke:#77766f!important}
+.notes-search input{color:#30343a!important}
+.notes-search input::placeholder{color:#89877f!important}
+#noteCards{
+ display:flex!important;
+ flex-direction:column!important;
+ gap:10px!important;
+ padding:0 0 24px!important;
+ background:transparent!important;
+}
+#noteCards .note-card{
+ display:block!important;
+ margin:0!important;
+ padding:16px 16px 14px!important;
+ border:1px solid #e2ddd3!important;
+ border-radius:15px!important;
+ background:#f8f6f0!important;
+ box-shadow:0 2px 8px rgba(47,42,33,.045)!important;
+ transition:transform .16s cubic-bezier(.2,.8,.2,1),background .16s ease!important;
+}
+#noteCards .note-card:active{
+ transform:scale(.992)!important;
+ background:#f0ece3!important;
+}
+#noteCards .note-card-title{color:#30343a!important}
+#noteCards .note-card-preview{color:#686e75!important}
+#noteCards .note-card-meta{
+ color:#8a8982!important;
+ border-color:#e9e4da!important;
+}
+#noteCards .note-card-date{color:#89877f!important}
+#noteCards .note-card-pin{color:#9b6d4c!important}
+.notes-empty{color:#777970!important}
+.notes-fab{
+ background:#b88763!important;
+ color:#fffaf3!important;
+ box-shadow:0 4px 12px rgba(94,65,43,.20)!important;
+}
+.note-editor{background:#efede7!important}
+.editor-toolbar{background:#f4f1ea!important}
+.editor-toolbar .notes-icon-btn{color:#656b73!important}
+.editor-save{
+ background:#e9ddcd!important;
+ color:#805b3d!important;
+}
+.editor-save:active{background:#dfcfbc!important}
+.editor-content{background:#efede7!important}
+.editor-title{color:#2b3037!important}
+.editor-meta{color:#89877f!important}
+.editor-meta-sep{color:#b0a99d!important}
+.editor-lines{color:#41464d!important}
+.editor-lines:focus{caret-color:#9b6d4c!important}
+.editor-lines:empty:before{color:#9b988f!important}
+.editor-bottom{
+ background:#f6f3ec!important;
+ border-top:1px solid #e1dcd2!important;
+ box-shadow:0 -3px 12px rgba(50,43,33,.035)!important;
+}
+.editor-tool{color:#686e75!important}
+.editor-tool:active{background:#e7e2d9!important}
+.editor-tool-separator{background:rgba(69,62,50,.14)!important}
+.notes-menu-layer{background:rgba(37,34,29,.24)!important}
+.notes-menu{
+ background:#f8f5ee!important;
+ border:1px solid #e2ddd3!important;
+ box-shadow:0 10px 28px rgba(41,37,30,.16)!important;
+}
+.notes-menu button{color:#34383e!important}
+.notes-menu button:active{background:#ece7dd!important}
+.notes-menu .danger{color:#b44d43!important}
+
+/* Entrada em eixo Z: aproximação curta e fluida, sem filtro ou blur animado. */
+.note-editor{
+ animation:noteEditorEnter 300ms cubic-bezier(.16,1,.3,1) both!important;
+ transform-origin:50% 72%!important;
+ backface-visibility:hidden!important;
+}
+@keyframes noteEditorEnter{
+ from{opacity:.88;transform:translate3d(0,14px,0) scale(.985)}
+ 68%{opacity:1;transform:translate3d(0,-1px,0) scale(1.001)}
+ to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+ .note-editor{animation:none!important}
+ #noteCards .note-card{transition:none!important}
+}
 </style>
 </head>
 <body>
