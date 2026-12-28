@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v100-password-layout-polish';
+const CACHE_NAME = 'dfb-v101-password-layout-polish';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -2333,6 +2333,12 @@ button{border:0;cursor:pointer}
  width:100%!important;
  max-width:100%!important;
  box-sizing:border-box!important;
+}
+
+/* V101 — afasta mais o botão Emergência do input enquanto o teclado está aberto. */
+#forceLock.keyboard-active .force-lock-emergency{
+ margin-top:68px!important;
+ transform:translateY(24px)!important;
 }
 </style>
 </head>
