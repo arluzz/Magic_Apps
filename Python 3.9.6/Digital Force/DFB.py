@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v82-notes-create-fab';
+const CACHE_NAME = 'dfb-v83-notes-create-fab';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -427,7 +427,7 @@ button{background:#ff6a1f;border:0;font-weight:600}label{font-size:14px;color:#a
 #overlay.notes-overlay-mode .notes-fab{
  position:absolute!important;z-index:5!important;display:grid!important;place-items:center!important;
  width:56px!important;height:56px!important;right:20px!important;
- bottom:calc(env(safe-area-inset-bottom) + 22px)!important;padding:0!important;
+ bottom:calc(env(safe-area-inset-bottom) + 50px)!important;padding:0!important;
  border:1px solid #303030!important;border-radius:17px!important;
  background:#242424!important;color:#ffdf00!important;
  box-shadow:0 4px 18px rgba(0,0,0,.45)!important;cursor:pointer!important;
