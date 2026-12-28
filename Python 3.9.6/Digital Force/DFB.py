@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v98-password-layout-polish';
+const CACHE_NAME = 'dfb-v99-password-layout-polish';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -2293,19 +2293,23 @@ button{border:0;cursor:pointer}
  transform:translateY(18px)!important;
 }
 
-/* V98 — redução aplicada diretamente à caixa visível do input. */
+/* V99 — redução mais evidente da caixa visível do campo. */
 #forceLock .force-lock-form{
  width:100%!important;
 }
-#forceLock .force-lock-field{
- width:84%!important;
- max-width:100%!important;
+#forceLock form#forceLockForm .force-lock-field{
+ display:block!important;
+ width:68%!important;
+ max-width:none!important;
  margin-left:auto!important;
  margin-right:auto!important;
  box-sizing:border-box!important;
+ flex:none!important;
 }
 #forceLock form#forceLockForm input#forceLockCode{
+ display:block!important;
  width:100%!important;
+ max-width:100%!important;
  box-sizing:border-box!important;
 }
 </style>
