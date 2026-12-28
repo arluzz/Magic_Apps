@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v89-password-only-scale';
+const CACHE_NAME = 'dfb-v90-password-screen-scale';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -2195,18 +2195,24 @@ button{border:0;cursor:pointer}
 .notes-menu .danger{color:#ff8b80!important}
 
 
-/* V89 — escala ampliada somente na tela Digitar senha. */
+/* V90 — amplia toda a interface da tela de senha, sem dar zoom no wallpaper. */
+#forceLock .force-lock-top-lock{
+ transform:translateX(-50%) scale(1.16)!important;
+ transform-origin:center center!important;
+}
 #forceLock .force-lock-top-lock svg{
- width:31px!important;
- height:31px!important;
+ width:29px!important;
+ height:29px!important;
 }
 #forceLock .force-lock-prompt{
- font-size:15px!important;
+ transform:translateX(-50%) scale(1.16)!important;
+ transform-origin:center center!important;
+ font-size:16px!important;
 }
 #forceLock .force-lock-entry{
  top:43%!important;
  width:min(334px,87vw)!important;
- transform:translate3d(-50%,calc(-50% - var(--force-lock-keyboard-shift,0px)),0) scale(1.08)!important;
+ transform:translate3d(-50%,calc(-50% - var(--force-lock-keyboard-shift,0px)),0) scale(1.16)!important;
  transform-origin:center center!important;
  transition:transform .28s cubic-bezier(.22,.61,.36,1)!important;
  will-change:transform!important;
@@ -2228,6 +2234,7 @@ button{border:0;cursor:pointer}
  border-radius:24px!important;
  -webkit-border-radius:24px!important;
  clip-path:inset(0 round 24px)!important;
+ font-size:17px!important;
 }
 #forceLock .force-lock-field:focus-within{
  border-color:rgba(255,255,255,.13)!important;
