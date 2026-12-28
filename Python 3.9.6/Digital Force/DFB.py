@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v74-notes-black-unlock-screen';
+const CACHE_NAME = 'dfb-v75-notes-return-transition';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -1931,6 +1931,11 @@ button{border:0;cursor:pointer}
  #noteCards .note-card{transition:none!important}
 }
 
+/* A lista permanece montada sob o editor durante a transição de retorno. */
+.notes-return-underlay{position:absolute!important;inset:0!important;z-index:0!important;overflow:hidden!important;background:#000!important}
+.notes-return-underlay>.notes-app{z-index:0!important}
+.note-editor{z-index:2!important;}
+
 /* V54 — Preto profundo para o Notas, com superfícies em grafite. */
 .notes-app,
 .note-editor{background:#000!important;color:#f2f2f2!important;color-scheme:dark!important}
@@ -3178,7 +3183,8 @@ function renderNoteCard(note,now){
   '<div class="note-card-meta"><time class="note-card-date">'+esc(note.updatedAt||now)+'</time>'+
   (note.pinned?'<span class="note-card-pin">Fixada</span>':'')+'</div></div></article>';
 }
-function renderNotes(){
+function renderNotes(target){
+ var root=target||$overlay;
  S.noteEditing=false;
  /* O Admin escolhe a única nota permitida nesta tela. Nunca concatena
     Filmes, Baralho e Force: apenas uma delas entra no array renderizado. */
@@ -3186,15 +3192,15 @@ function renderNotes(){
  var now=noteTime();
  var all=selectedNote?[selectedNote]:[];
  var cards=selectedNote?renderNoteCard(selectedNote,now):'<div class="notes-empty">Nenhuma nota selecionada no Admin</div>';
- $overlay.innerHTML='<section class="notes-app" aria-label="Bloco de Notas">'+
+ root.innerHTML='<section class="notes-app" aria-label="Bloco de Notas">'+
   '<header class="notes-toolbar"><div class="notes-actions"><button type="button" class="notes-icon-btn" data-action="notes-back" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6M9 12h11"/></svg></button></div><div class="notes-toolbar-title">Bloco de Notas</div><div class="notes-actions"><button type="button" class="notes-icon-btn" data-action="note-menu" aria-label="Mais opções"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></div></header>'+
   '<div class="notes-scroll" id="notesListScroll"><h1 class="notes-heading">Notas</h1><label class="notes-search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="M16 16l4 4"/></svg><input id="noteSearch" type="search" placeholder="Pesquisar notas" autocomplete="off" aria-label="Pesquisar notas"></label><div class="notes-section-label">Notas</div><div id="noteCards">'+cards+'</div></div>'+
   '</section>';
- var search=$('#noteSearch');
+ var search=$('#noteSearch',root);
  search.addEventListener('input',function(){
   var q=search.value.trim().toLowerCase();
   var filtered=all.filter(function(n){return ((n.title||'')+' '+notePreviewText(n)).toLowerCase().indexOf(q)>=0;});
-  $('#noteCards').innerHTML=filtered.length?filtered.map(function(n){return renderNoteCard(n,now)}).join(''):'<div class="notes-empty">Nenhuma nota encontrada</div>';
+  $('#noteCards',root).innerHTML=filtered.length?filtered.map(function(n){return renderNoteCard(n,now)}).join(''):'<div class="notes-empty">Nenhuma nota encontrada</div>';
  });
 }
 function escapeEditorLines(text){return String(text||'').split('\n').map(function(line){return '<div>'+styledNoteText(line||'')+'</div>'}).join('')||'<div><br></div>';}
@@ -3319,6 +3325,13 @@ function closeNoteEditor(showSaved){
  S.noteEditing=false;
  if(activeNote&&activeNote._new)activeNote=null;
 
+ /* Monta a lista antes de mover o editor: nunca deixa o fundo do overlay
+    aparecer entre as duas telas. */
+ var underlay=document.createElement('div');
+ underlay.className='notes-return-underlay';
+ if(editor&&editor.parentNode)editor.parentNode.insertBefore(underlay,editor);
+ renderNotes(underlay);
+
  var finished=false;
  function finishClose(){
   if(finished)return;
@@ -3329,32 +3342,32 @@ function closeNoteEditor(showSaved){
    try{editor._noteExitAnimation.cancel()}catch(e){}
    editor._noteExitAnimation=null;
   }
-  if(editor)editor.style.removeProperty('will-change');
-  if(S.open==='notes'){
-   renderNotes();
-   S.noteEditor=false;
-  }
+  if(editor){editor.style.removeProperty('will-change');editor.remove();}
+  S.noteEditor=false;
   S.noteClosing=false;
   if(showSaved&&S.open==='notes')showToast('Nota salva');
  }
  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(!editor||reduced){finishClose();return;}
 
- editor.style.setProperty('will-change','transform, opacity');
+ editor.style.setProperty('will-change','transform');
  if(typeof editor.animate==='function'){
   try{
    var exitAnimation=editor.animate([
-    {opacity:1,transform:'translate3d(0,0,0) scale(1)'},
-    {opacity:0,transform:'translate3d(0,12px,0) scale(.985)'}
-   ],{duration:250,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+    {transform:'translate3d(0,0,0) scale(1)'},
+    {transform:'translate3d(100%,0,0) scale(.985)'}
+   ],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
    editor._noteExitAnimation=exitAnimation;
    exitAnimation.onfinish=finishClose;
-   editor._noteCloseTimer=setTimeout(finishClose,320);
+   editor._noteCloseTimer=setTimeout(finishClose,370);
    return;
   }catch(e){}
  }
- editor.classList.add('is-closing');
- editor._noteCloseTimer=setTimeout(finishClose,270);
+ editor.style.transition='transform 300ms cubic-bezier(.2,.8,.2,1)';
+ requestAnimationFrame(function(){
+  if(editor&&editor.isConnected)editor.style.transform='translate3d(100%,0,0) scale(.985)';
+ });
+ editor._noteCloseTimer=setTimeout(finishClose,370);
 }
 function insertEditorText(text){noteInsertHtml('<div>'+esc(String(text).replace(/^\n/,''))+'</div>');var body=$('#editorBody');if(body)body.scrollTop=body.scrollHeight;}
 function fallbackCopy(text){var t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();showToast(ok?'Nota copiada':'Não foi possível copiar')}
