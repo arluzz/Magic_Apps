@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v101-password-layout-polish';
+const CACHE_NAME = 'dfb-v102-password-layout-polish';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -2340,6 +2340,37 @@ button{border:0;cursor:pointer}
  margin-top:68px!important;
  transform:translateY(24px)!important;
 }
+
+/* V102 — campo um pouco mais largo; Emergência fica no rodapé até tocar no input. */
+#forceLock .force-lock-entry{
+ width:min(246px,68vw)!important;
+}
+#forceLock > .force-lock-emergency{
+ position:absolute!important;
+ left:50%!important;
+ top:auto!important;
+ right:auto!important;
+ bottom:calc(env(safe-area-inset-bottom) + 30px)!important;
+ transform:translateX(-50%)!important;
+ margin:0!important;
+ border:1px solid rgba(255,255,255,.12)!important;
+ background:rgba(12,11,10,.68)!important;
+ color:rgba(255,255,255,.84)!important;
+ box-shadow:0 3px 12px rgba(0,0,0,.24)!important;
+}
+#forceLock.keyboard-active .force-lock-entry > .force-lock-emergency{
+ position:relative!important;
+ left:auto!important;
+ top:auto!important;
+ right:auto!important;
+ bottom:auto!important;
+ align-self:center!important;
+ margin:48px 0 0!important;
+ transform:none!important;
+ border:1px solid rgba(255,255,255,.14)!important;
+ background:rgba(255,255,255,.09)!important;
+ color:rgba(255,255,255,.90)!important;
+}
 </style>
 </head>
 <body>
@@ -2360,8 +2391,8 @@ button{border:0;cursor:pointer}
       </button>
      </div>
     </form>
-    <button class="force-lock-emergency" id="forceLockEmergency" type="button">Emergência</button>
    </div>
+   <button class="force-lock-emergency" id="forceLockEmergency" type="button">Emergência</button>
   </section>
   <section class="home" id="home">
    <header class="home-head"></header>
@@ -2575,10 +2606,13 @@ function showForceLock(){
  }
 
  lock.hidden=false;
+ lock.classList.remove('keyboard-active');
  lock._keyboardBaseHeight=Math.max(lock.clientHeight||0,window.innerHeight||0,document.documentElement.clientHeight||0);
  var lockEntry=$('.force-lock-entry',lock);
+ var lockEmergency=$('#forceLockEmergency',lock);
  if(lockEntry)lockEntry.style.setProperty('--force-lock-keyboard-shift','0px');
- setTimeout(function(){if(!lock.hidden&&input){try{input.focus({preventScroll:true})}catch(e){input.focus()}}},120);
+ if(lockEmergency&&lockEmergency.parentNode!==lock)lock.appendChild(lockEmergency);
+ // A tela abre sem foco automático: o grupo só sobe após toque no campo.
 }
 function forceCodeToNumber(raw){
  var code=String(raw==null?'':raw).trim();
@@ -2720,8 +2754,10 @@ if(window.visualViewport){
 window.addEventListener('resize',scheduleForceLockKeyboardPosition);
 if(forceLockCode){
  forceLockCode.addEventListener('focus',function(){
-  var lock=$('#forceLock');
+  var lock=$('#forceLock'),entry=lock&&$('.force-lock-entry',lock);
   if(lock){
+   var emergency=$('#forceLockEmergency',lock);
+   if(entry&&emergency&&emergency.parentNode!==entry)entry.appendChild(emergency);
    lock._keyboardBaseHeight=measureForceLockBaseHeight(lock);
    lock.classList.add('keyboard-active');
    scheduleForceLockKeyboardPosition();
@@ -2734,6 +2770,13 @@ if(forceLockCode){
    var entry=$('.force-lock-entry',lock);
    if(entry)entry.style.setProperty('--force-lock-keyboard-shift','0px');
    lock._keyboardBaseHeight=measureForceLockBaseHeight(lock);
+   // Aguarda o clique no botão Emergência antes de recolocá-lo no rodapé.
+   setTimeout(function(){
+    var emergency=$('#forceLockEmergency',lock);
+    if(emergency&&lock&&!lock.classList.contains('keyboard-active')&&emergency.parentNode!==lock){
+     lock.appendChild(emergency);
+    }
+   },140);
   }
  });
 }
