@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v83-notes-create-fab';
+const CACHE_NAME = 'dfb-v84-password-emergency-layout';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -2194,6 +2194,39 @@ button{border:0;cursor:pointer}
 .notes-menu button:active{background:#292929!important}
 .notes-menu .danger{color:#ff8b80!important}
 
+
+/* V84 — tela Digitar senha: controles claros e emergência acima do teclado. */
+.force-lock-dim{
+ background:rgba(0,0,0,.36)!important;
+}
+.force-lock.keyboard-active .force-lock-dim{
+ background:rgba(0,0,0,.44)!important;
+}
+.force-lock-field{
+ border:1px solid rgba(255,255,255,.34)!important;
+ background:rgba(255,255,255,.19)!important;
+ box-shadow:0 6px 18px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.18)!important;
+}
+.force-lock-field:focus-within{
+ border-color:rgba(255,255,255,.52)!important;
+ background:rgba(255,255,255,.23)!important;
+}
+.force-lock-emergency{
+ background:rgba(255,255,255,.17)!important;
+ border:1px solid rgba(255,255,255,.24)!important;
+ color:rgba(255,255,255,.98)!important;
+ box-shadow:0 3px 12px rgba(0,0,0,.17)!important;
+ backdrop-filter:blur(10px)!important;
+ -webkit-backdrop-filter:blur(10px)!important;
+ transition:top .24s cubic-bezier(.2,.8,.2,1),background .18s ease!important;
+}
+.force-lock-emergency:active{
+ background:rgba(255,255,255,.26)!important;
+}
+.force-lock.keyboard-active .force-lock-emergency{
+ top:calc(43% - var(--force-lock-keyboard-shift,0px) + 38px)!important;
+ bottom:auto!important;
+}
 </style>
 </head>
 <body>
