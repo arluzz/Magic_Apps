@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v80-notes-icon-yellow-override';
+const CACHE_NAME = 'dfb-v81-notes-create-fab';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -418,6 +418,25 @@ button{background:#ff6a1f;border:0;font-weight:600}label{font-size:14px;color:#a
  background:#171717!important;
  border:1px solid #303030!important;
 }
+
+
+/* V59 — botão flutuante para criar notas e espaço para a lista não ficar coberta. */
+#overlay.notes-overlay-mode .notes-scroll{
+ padding-bottom:calc(env(safe-area-inset-bottom) + 112px)!important;
+}
+#overlay.notes-overlay-mode .notes-fab{
+ position:absolute!important;z-index:5!important;display:grid!important;place-items:center!important;
+ width:56px!important;height:56px!important;right:20px!important;
+ bottom:calc(env(safe-area-inset-bottom) + 22px)!important;padding:0!important;
+ border:1px solid #303030!important;border-radius:17px!important;
+ background:#242424!important;color:#ffdf00!important;
+ box-shadow:0 4px 18px rgba(0,0,0,.45)!important;cursor:pointer!important;
+}
+#overlay.notes-overlay-mode .notes-fab svg{
+ width:26px!important;height:26px!important;stroke:#ffdf00!important;
+ stroke-width:2.5!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+#overlay.notes-overlay-mode .notes-fab:active{transform:scale(.95)!important}
 
 </style></head>
 <body><h2>Filme forçado</h2>__MSG__
@@ -3378,11 +3397,12 @@ function renderNotes(target){
     Filmes, Baralho e Force: apenas uma delas entra no array renderizado. */
  var selectedNote=getSelectedNote();
  var now=noteTime();
- var all=selectedNote?[selectedNote]:[];
- var cards=selectedNote?renderNoteCard(selectedNote,now):'<div class="notes-empty">Nenhuma nota selecionada no Admin</div>';
+ var all=(selectedNote?[selectedNote]:[]).concat(customNotes);
+ var cards=all.length?all.map(function(note){return renderNoteCard(note,now)}).join(''):'<div class="notes-empty">Nenhuma nota ainda. Toque no + para criar uma.</div>';
  root.innerHTML='<section class="notes-app" aria-label="Bloco de Notas">'+
   '<header class="notes-toolbar"><div class="notes-actions"><button type="button" class="notes-icon-btn" data-action="notes-back" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6M9 12h11"/></svg></button></div><div class="notes-toolbar-title">Bloco de Notas</div><div class="notes-actions"><button type="button" class="notes-icon-btn" data-action="note-menu" aria-label="Mais opções"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></div></header>'+
   '<div class="notes-scroll" id="notesListScroll"><h1 class="notes-heading">Notas</h1><label class="notes-search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="M16 16l4 4"/></svg><input id="noteSearch" type="search" placeholder="Pesquisar notas" autocomplete="off" aria-label="Pesquisar notas"></label><div class="notes-section-label">Notas</div><div id="noteCards">'+cards+'</div></div>'+
+  '<button type="button" class="notes-fab" data-action="new-note" aria-label="Criar nova nota" title="Nova nota"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>'+
   '</section>';
  var search=$('#noteSearch',root);
  search.addEventListener('input',function(){
