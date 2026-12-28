@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v79-notes-strong-yellow-icons';
+const CACHE_NAME = 'dfb-v80-notes-icon-yellow-override';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -344,6 +344,79 @@ button{background:#ff6a1f;border:0;font-weight:600}label{font-size:14px;color:#a
 .photos-avatar:after{
  background:#34a853!important;
  border-color:#111214!important;
+}
+
+
+/* V58 — Override final: textos/superfícies neutros; amarelo vivo só em SVGs. */
+#overlay.notes-overlay-mode .notes-app,
+#overlay.notes-overlay-mode .note-editor{
+ background:#000!important;
+ color:#f1f1f1!important;
+}
+#overlay.notes-overlay-mode .notes-toolbar,
+#overlay.notes-overlay-mode .editor-toolbar,
+#overlay.notes-overlay-mode .editor-bottom{
+ background:#050505!important;
+ border-color:#242424!important;
+}
+#overlay.notes-overlay-mode .notes-toolbar-title,
+#overlay.notes-overlay-mode .notes-heading,
+#overlay.notes-overlay-mode .note-card-title,
+#overlay.notes-overlay-mode .note-card-preview,
+#overlay.notes-overlay-mode .note-card-meta,
+#overlay.notes-overlay-mode .note-card-date,
+#overlay.notes-overlay-mode .note-card-pin,
+#overlay.notes-overlay-mode .editor-title,
+#overlay.notes-overlay-mode .editor-meta,
+#overlay.notes-overlay-mode .editor-lines,
+#overlay.notes-overlay-mode .editor-info,
+#overlay.notes-overlay-mode .editor-save,
+#overlay.notes-overlay-mode .notes-menu button,
+#overlay.notes-overlay-mode .notes-empty,
+#overlay.notes-overlay-mode .editor-tool.format-text{
+ color:#f1f1f1!important;
+}
+#overlay.notes-overlay-mode .notes-search{
+ background:#111!important;
+ border:1px solid #292929!important;
+ color:#aaa!important;
+}
+#overlay.notes-overlay-mode #noteCards .note-card{
+ background:#101010!important;
+ border:1px solid #292929!important;
+ border-left:2px solid #292929!important;
+}
+#overlay.notes-overlay-mode .notes-fab,
+#overlay.notes-overlay-mode .editor-save{
+ background:#242424!important;
+ border:1px solid #303030!important;
+}
+#overlay.notes-overlay-mode .notes-icon-btn,
+#overlay.notes-overlay-mode .editor-tool{
+ color:#bdbdbd!important;
+}
+#overlay.notes-overlay-mode .notes-icon-btn svg,
+#overlay.notes-overlay-mode .notes-search svg,
+#overlay.notes-overlay-mode .notes-fab svg,
+#overlay.notes-overlay-mode .editor-tool svg{
+ color:#ffdf00!important;
+ stroke:#ffdf00!important;
+}
+#overlay.notes-overlay-mode .notes-icon-btn svg [fill]:not([fill="none"]),
+#overlay.notes-overlay-mode .notes-search svg [fill]:not([fill="none"]),
+#overlay.notes-overlay-mode .notes-fab svg [fill]:not([fill="none"]),
+#overlay.notes-overlay-mode .editor-tool svg [fill]:not([fill="none"]){
+ fill:#ffdf00!important;
+}
+#overlay.notes-overlay-mode .notes-icon-btn:active,
+#overlay.notes-overlay-mode .editor-tool:active{
+ background:#222!important;
+}
+#overlay.notes-overlay-mode .editor-lines:focus{caret-color:#f1f1f1!important}
+#overlay.notes-overlay-mode .editor-tool-separator{background:#303030!important}
+#overlay.notes-overlay-mode .notes-menu{
+ background:#171717!important;
+ border:1px solid #303030!important;
 }
 
 </style></head>
