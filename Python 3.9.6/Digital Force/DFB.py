@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v102-password-layout-polish';
+const CACHE_NAME = 'dfb-v103-keyboard-autofill-fix';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -1901,9 +1901,9 @@ button{border:0;cursor:pointer}
 .force-lock-entry{position:absolute!important;left:50%!important;top:calc(43% - var(--force-lock-keyboard-shift,0px))!important;transform:translate(-50%,-50%)!important;transition:top .24s cubic-bezier(.2,.8,.2,1)!important;will-change:top;order:5!important;width:min(260px,78vw)!important;margin:0!important;display:flex;flex-direction:column;align-items:center}
 .force-lock-form{width:100%;margin:0;padding:0;display:block;background:transparent;border:0;box-shadow:none}
 .force-lock-field{position:relative;width:100%;height:54px;border:1px solid rgba(255,255,255,.17)!important;border-radius:28px!important;background:rgba(255,255,255,.085)!important;box-shadow:0 6px 18px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.075)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:hidden!important;clip-path:inset(0 round 28px)}
-#forceLock form#forceLockForm input#forceLockCode{appearance:none!important;-webkit-appearance:none!important;display:block!important;box-sizing:border-box!important;width:100%!important;height:54px!important;min-height:54px!important;margin:0!important;padding:0 58px 0 20px!important;border:0!important;border-radius:28px!important;-webkit-border-radius:28px!important;clip-path:inset(0 round 28px)!important;outline:0!important;background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;color:#fff!important;font-size:16px!important;letter-spacing:2px;text-align:left;caret-color:#fff;color-scheme:dark;-webkit-text-security:disc}
-#forceLock form#forceLockForm input#forceLockCode:focus{border:0!important;background:transparent!important}
-#forceLock form#forceLockForm input#forceLockCode::-ms-reveal{display:none}
+#forceLock #forceLockForm input#forceLockCode{appearance:none!important;-webkit-appearance:none!important;display:block!important;box-sizing:border-box!important;width:100%!important;height:54px!important;min-height:54px!important;margin:0!important;padding:0 58px 0 20px!important;border:0!important;border-radius:28px!important;-webkit-border-radius:28px!important;clip-path:inset(0 round 28px)!important;outline:0!important;background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;color:#fff!important;font-size:16px!important;letter-spacing:2px;text-align:left;caret-color:#fff;color-scheme:dark;-webkit-text-security:disc}
+#forceLock #forceLockForm input#forceLockCode:focus{border:0!important;background:transparent!important}
+#forceLock #forceLockForm input#forceLockCode::-ms-reveal{display:none}
 .force-lock-eye{position:absolute;right:7px;top:7px;width:40px;height:40px;margin:0!important;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:rgba(255,255,255,.90);cursor:pointer}
 .force-lock-eye:active{background:rgba(255,255,255,.12)}
 .force-lock-eye svg{width:21px;height:21px;display:block}
@@ -2225,7 +2225,7 @@ button{border:0;cursor:pointer}
  -webkit-backdrop-filter:blur(5px)!important;
  clip-path:inset(0 round 24px)!important;
 }
-#forceLock form#forceLockForm input#forceLockCode{
+#forceLock #forceLockForm input#forceLockCode{
  height:48px!important;
  min-height:48px!important;
  border-radius:24px!important;
@@ -2297,7 +2297,7 @@ button{border:0;cursor:pointer}
 #forceLock .force-lock-form{
  width:100%!important;
 }
-#forceLock form#forceLockForm .force-lock-field{
+#forceLock #forceLockForm .force-lock-field{
  display:block!important;
  width:68%!important;
  max-width:none!important;
@@ -2306,7 +2306,7 @@ button{border:0;cursor:pointer}
  box-sizing:border-box!important;
  flex:none!important;
 }
-#forceLock form#forceLockForm input#forceLockCode{
+#forceLock #forceLockForm input#forceLockCode{
  display:block!important;
  width:100%!important;
  max-width:100%!important;
@@ -2321,7 +2321,7 @@ button{border:0;cursor:pointer}
  display:block!important;
  width:100%!important;
 }
-#forceLock form#forceLockForm .force-lock-field{
+#forceLock #forceLockForm .force-lock-field{
  display:block!important;
  width:100%!important;
  max-width:100%!important;
@@ -2329,7 +2329,7 @@ button{border:0;cursor:pointer}
  margin-right:0!important;
  box-sizing:border-box!important;
 }
-#forceLock form#forceLockForm input#forceLockCode{
+#forceLock #forceLockForm input#forceLockCode{
  width:100%!important;
  max-width:100%!important;
  box-sizing:border-box!important;
@@ -2371,6 +2371,18 @@ button{border:0;cursor:pointer}
  background:rgba(255,255,255,.09)!important;
  color:rgba(255,255,255,.90)!important;
 }
+
+/* V103 — Emergência não acompanha o input: fica na parte inferior visível, acima do teclado. */
+#forceLock.keyboard-active > .force-lock-emergency{
+ position:absolute!important;
+ left:50%!important;
+ top:var(--force-lock-emergency-top,calc(100% - 72px))!important;
+ right:auto!important;
+ bottom:auto!important;
+ transform:translateX(-50%)!important;
+ margin:0!important;
+ z-index:5!important;
+}
 </style>
 </head>
 <body>
@@ -2381,16 +2393,16 @@ button{border:0;cursor:pointer}
    <div class="force-lock-top-lock" aria-hidden="true">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10" width="15" height="11" rx="2.4"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/><path d="M12 14v3"/></svg>
    </div>
-   <div class="force-lock-prompt">Digite sua senha</div>
+   <div class="force-lock-prompt">Digite seu código</div>
    <div class="force-lock-entry">
-    <form class="force-lock-form" id="forceLockForm" autocomplete="off" data-form-type="other" role="presentation" novalidate>
+    <div class="force-lock-form" id="forceLockForm" role="presentation">
      <div class="force-lock-field">
-      <input id="forceLockCode" name="dfb_plain_text" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" aria-autocomplete="none" autocapitalize="off" autocorrect="off" spellcheck="false" data-form-type="other" data-autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" autofill="off" placeholder="" aria-label="Código de acesso">
-      <button class="force-lock-eye" id="forceLockEye" type="button" aria-label="Mostrar senha" aria-pressed="false">
+      <input id="forceLockCode" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" aria-autocomplete="none" autocapitalize="off" autocorrect="off" spellcheck="false" data-form-type="other" data-autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" autofill="off" placeholder="" aria-label="Código de acesso">
+      <button class="force-lock-eye" id="forceLockEye" type="button" aria-label="Mostrar código" aria-pressed="false">
        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 12s3.5-6 9.8-6 9.8 6 9.8 6-3.5 6-9.8 6-9.8-6-9.8-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>
       </button>
      </div>
-    </form>
+    </div>
    </div>
    <button class="force-lock-emergency" id="forceLockEmergency" type="button">Emergência</button>
   </section>
@@ -2700,11 +2712,7 @@ function unlockWithForce(raw){
  }
  return true;
 }
-var forceLockForm=$('#forceLockForm'),forceLockCode=$('#forceLockCode');
-if(forceLockForm)forceLockForm.addEventListener('submit',function(e){
- e.preventDefault();
- if(forceLockCode)unlockWithForce(forceLockCode.value);
-});
+var forceLockCode=$('#forceLockCode');
 function measureForceLockBaseHeight(lock){
  var viewport=window.visualViewport;
  return Math.max(
@@ -2715,10 +2723,11 @@ function measureForceLockBaseHeight(lock){
  );
 }
 function updateForceLockKeyboardPosition(){
- var lock=$('#forceLock'),entry=lock&&$('.force-lock-entry',lock);
+ var lock=$('#forceLock'),entry=lock&&$('.force-lock-entry',lock),emergency=lock&&$('#forceLockEmergency',lock);
  if(!lock||!entry||lock.hidden)return;
  if(!lock.classList.contains('keyboard-active')){
   entry.style.setProperty('--force-lock-keyboard-shift','0px');
+  lock.style.removeProperty('--force-lock-emergency-top');
   lock._keyboardBaseHeight=measureForceLockBaseHeight(lock);
   return;
  }
@@ -2726,11 +2735,21 @@ function updateForceLockKeyboardPosition(){
  var base=lock._keyboardBaseHeight||measureForceLockBaseHeight(lock);
  var visibleHeight=viewport&&viewport.height?viewport.height:(window.innerHeight||document.documentElement.clientHeight||0);
  var offsetTop=viewport?viewport.offsetTop:0;
- // O grupo inteiro acompanha a altura visível real; input e Emergência nunca se separam.
+ // Só o campo sobe com o teclado; Emergência fica separada, próxima à parte
+ // inferior da área que continua visível acima do teclado.
  var originalCenter=base*.43;
  var visibleCenter=offsetTop+visibleHeight*.43;
  var shift=Math.max(0,originalCenter-visibleCenter)*0.88;
  entry.style.setProperty('--force-lock-keyboard-shift',Math.round(shift)+'px');
+ if(emergency){
+  var lockRect=lock.getBoundingClientRect();
+  var buttonHeight=emergency.offsetHeight||32;
+  var bottomGap=26;
+  var top=offsetTop+visibleHeight-bottomGap-buttonHeight-lockRect.top;
+  var maxTop=Math.max(8,(lock.clientHeight||base)-buttonHeight-8);
+  top=Math.max(8,Math.min(maxTop,top));
+  lock.style.setProperty('--force-lock-emergency-top',Math.round(top)+'px');
+ }
 }
 function scheduleForceLockKeyboardPosition(){
  var lock=$('#forceLock');
@@ -2754,10 +2773,9 @@ if(window.visualViewport){
 window.addEventListener('resize',scheduleForceLockKeyboardPosition);
 if(forceLockCode){
  forceLockCode.addEventListener('focus',function(){
-  var lock=$('#forceLock'),entry=lock&&$('.force-lock-entry',lock);
+  var lock=$('#forceLock');
   if(lock){
-   var emergency=$('#forceLockEmergency',lock);
-   if(entry&&emergency&&emergency.parentNode!==entry)entry.appendChild(emergency);
+   if(lock._keyboardBlurTimer){clearTimeout(lock._keyboardBlurTimer);lock._keyboardBlurTimer=null;}
    lock._keyboardBaseHeight=measureForceLockBaseHeight(lock);
    lock.classList.add('keyboard-active');
    scheduleForceLockKeyboardPosition();
@@ -2766,17 +2784,17 @@ if(forceLockCode){
  forceLockCode.addEventListener('blur',function(){
   var lock=$('#forceLock');
   if(lock){
-   lock.classList.remove('keyboard-active');
-   var entry=$('.force-lock-entry',lock);
-   if(entry)entry.style.setProperty('--force-lock-keyboard-shift','0px');
-   lock._keyboardBaseHeight=measureForceLockBaseHeight(lock);
-   // Aguarda o clique no botão Emergência antes de recolocá-lo no rodapé.
-   setTimeout(function(){
-    var emergency=$('#forceLockEmergency',lock);
-    if(emergency&&lock&&!lock.classList.contains('keyboard-active')&&emergency.parentNode!==lock){
-     lock.appendChild(emergency);
-    }
-   },140);
+   // Mantém o botão na área visível enquanto o teclado fecha e o toque termina.
+   if(lock._keyboardBlurTimer)clearTimeout(lock._keyboardBlurTimer);
+   lock._keyboardBlurTimer=setTimeout(function(){
+    if(document.activeElement===forceLockCode){lock._keyboardBlurTimer=null;return;}
+    lock.classList.remove('keyboard-active');
+    var entry=$('.force-lock-entry',lock);
+    if(entry)entry.style.setProperty('--force-lock-keyboard-shift','0px');
+    lock.style.removeProperty('--force-lock-emergency-top');
+    lock._keyboardBaseHeight=measureForceLockBaseHeight(lock);
+    lock._keyboardBlurTimer=null;
+   },420);
   }
  });
 }
