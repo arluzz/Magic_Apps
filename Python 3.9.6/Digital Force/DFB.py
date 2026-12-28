@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v85-password-emergency-smooth';
+const CACHE_NAME = 'dfb-v86-password-keyboard-sync';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -2195,60 +2195,50 @@ button{border:0;cursor:pointer}
 .notes-menu .danger{color:#ff8b80!important}
 
 
-/* V85 — input e emergência movem juntos, com vidro mais discreto. */
-.force-lock-entry{
- width:min(320px,86vw)!important;
+/* V86 — input e Emergência deslocam juntos acompanhando o teclado. */
+#forceLock .force-lock-entry{
+ top:43%!important;
+ width:min(350px,90vw)!important;
+ transform:translate3d(-50%,calc(-50% - var(--force-lock-keyboard-shift,0px)),0)!important;
+ transition:transform .28s cubic-bezier(.22,.61,.36,1)!important;
+ will-change:transform!important;
 }
-.force-lock-field{
- height:50px!important;
- border:1px solid rgba(255,255,255,.15)!important;
- border-radius:26px!important;
- background:rgba(255,255,255,.095)!important;
- box-shadow:0 5px 14px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.07)!important;
- backdrop-filter:blur(7px)!important;
- -webkit-backdrop-filter:blur(7px)!important;
- clip-path:inset(0 round 26px)!important;
+#forceLock.keyboard-active .force-lock-entry{transition:none!important}
+#forceLock .force-lock-field{
+ height:48px!important;
+ border:1px solid rgba(255,255,255,.075)!important;
+ border-radius:24px!important;
+ background:rgba(255,255,255,.045)!important;
+ box-shadow:0 3px 10px rgba(0,0,0,.10)!important;
+ backdrop-filter:blur(5px)!important;
+ -webkit-backdrop-filter:blur(5px)!important;
+ clip-path:inset(0 round 24px)!important;
 }
 #forceLock form#forceLockForm input#forceLockCode{
- height:50px!important;
- min-height:50px!important;
- border-radius:26px!important;
- -webkit-border-radius:26px!important;
- clip-path:inset(0 round 26px)!important;
+ height:48px!important;
+ min-height:48px!important;
+ border-radius:24px!important;
+ -webkit-border-radius:24px!important;
+ clip-path:inset(0 round 24px)!important;
 }
-.force-lock-field:focus-within{
- border-color:rgba(255,255,255,.22)!important;
- background:rgba(255,255,255,.12)!important;
+#forceLock .force-lock-field:focus-within{
+ border-color:rgba(255,255,255,.11)!important;
+ background:rgba(255,255,255,.055)!important;
 }
-.force-lock-emergency,
-.force-lock.keyboard-active .force-lock-emergency{
+#forceLock .force-lock-emergency,
+#forceLock.keyboard-active .force-lock-emergency{
  position:relative!important;
- left:auto!important;
- top:auto!important;
- right:auto!important;
- bottom:auto!important;
- transform:none!important;
- align-self:center!important;
- display:inline-flex!important;
- align-items:center!important;
- justify-content:center!important;
- min-width:104px!important;
- height:32px!important;
- margin:11px 0 0!important;
- padding:0 16px!important;
- border:1px solid rgba(255,255,255,.13)!important;
- border-radius:9999px!important;
- background:rgba(255,255,255,.085)!important;
- color:rgba(255,255,255,.91)!important;
- box-shadow:0 3px 10px rgba(0,0,0,.12)!important;
- backdrop-filter:blur(7px)!important;
- -webkit-backdrop-filter:blur(7px)!important;
+ left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;
+ transform:none!important;align-self:center!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ min-width:104px!important;height:32px!important;margin:9px 0 0!important;padding:0 16px!important;
+ border:1px solid rgba(255,255,255,.065)!important;border-radius:9999px!important;
+ background:rgba(255,255,255,.035)!important;color:rgba(255,255,255,.88)!important;
+ box-shadow:0 3px 9px rgba(0,0,0,.10)!important;
+ backdrop-filter:blur(5px)!important;-webkit-backdrop-filter:blur(5px)!important;
  transition:background .18s ease!important;
 }
-.force-lock-emergency:active{
- background:rgba(255,255,255,.14)!important;
-}
-
+#forceLock .force-lock-emergency:active{background:rgba(255,255,255,.075)!important}
 </style>
 </head>
 <body>
@@ -2601,24 +2591,32 @@ function updateForceLockKeyboardPosition(){
  var base=lock._keyboardBaseHeight||measureForceLockBaseHeight(lock);
  var visibleHeight=viewport&&viewport.height?viewport.height:(window.innerHeight||document.documentElement.clientHeight||0);
  var offsetTop=viewport?viewport.offsetTop:0;
- // Mantém o campo na mesma proporção da área que continua visível acima do teclado.
- var originalCenter=base*.45;
- var visibleCenter=offsetTop+visibleHeight*.45;
+ // O grupo inteiro acompanha a altura visível real; input e Emergência nunca se separam.
+ var originalCenter=base*.43;
+ var visibleCenter=offsetTop+visibleHeight*.43;
  var shift=Math.max(0,originalCenter-visibleCenter);
  entry.style.setProperty('--force-lock-keyboard-shift',Math.round(shift)+'px');
 }
 function scheduleForceLockKeyboardPosition(){
- if(window.requestAnimationFrame)window.requestAnimationFrame(updateForceLockKeyboardPosition);
- setTimeout(updateForceLockKeyboardPosition,80);
- setTimeout(updateForceLockKeyboardPosition,180);
- setTimeout(updateForceLockKeyboardPosition,360);
- setTimeout(updateForceLockKeyboardPosition,520);
+ var lock=$('#forceLock');
+ if(!lock||lock.hidden||lock._keyboardPositionFrame)return;
+ if(window.requestAnimationFrame){
+  lock._keyboardPositionFrame=requestAnimationFrame(function(){
+   lock._keyboardPositionFrame=null;
+   updateForceLockKeyboardPosition();
+  });
+ }else{
+  lock._keyboardPositionFrame=setTimeout(function(){
+   lock._keyboardPositionFrame=null;
+   updateForceLockKeyboardPosition();
+  },16);
+ }
 }
 if(window.visualViewport){
- window.visualViewport.addEventListener('resize',updateForceLockKeyboardPosition);
- window.visualViewport.addEventListener('scroll',updateForceLockKeyboardPosition);
+ window.visualViewport.addEventListener('resize',scheduleForceLockKeyboardPosition);
+ window.visualViewport.addEventListener('scroll',scheduleForceLockKeyboardPosition);
 }
-window.addEventListener('resize',updateForceLockKeyboardPosition);
+window.addEventListener('resize',scheduleForceLockKeyboardPosition);
 if(forceLockCode){
  forceLockCode.addEventListener('focus',function(){
   var lock=$('#forceLock');
