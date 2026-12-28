@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v88-screen-density';
+const CACHE_NAME = 'dfb-v89-password-only-scale';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -494,7 +494,7 @@ INDEX_HTML = r'''<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=0.96,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0b0908">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2195,11 +2195,19 @@ button{border:0;cursor:pointer}
 .notes-menu .danger{color:#ff8b80!important}
 
 
-/* V88 — densidade visual leve e ajustes finais do campo de acesso. */
+/* V89 — escala ampliada somente na tela Digitar senha. */
+#forceLock .force-lock-top-lock svg{
+ width:31px!important;
+ height:31px!important;
+}
+#forceLock .force-lock-prompt{
+ font-size:15px!important;
+}
 #forceLock .force-lock-entry{
  top:43%!important;
  width:min(334px,87vw)!important;
- transform:translate3d(-50%,calc(-50% - var(--force-lock-keyboard-shift,0px)),0)!important;
+ transform:translate3d(-50%,calc(-50% - var(--force-lock-keyboard-shift,0px)),0) scale(1.08)!important;
+ transform-origin:center center!important;
  transition:transform .28s cubic-bezier(.22,.61,.36,1)!important;
  will-change:transform!important;
 }
