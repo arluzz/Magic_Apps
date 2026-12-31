@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v104-plain-text-input';
+const CACHE_NAME = 'dfb-v105-password-visibility';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -2383,6 +2383,40 @@ button{border:0;cursor:pointer}
  margin:0!important;
  z-index:5!important;
 }
+
+/* V105 — senha mascarada visualmente sem usar input type=password,
+   para que o teclado não ofereça integração com gerenciadores de senhas. */
+#forceLock #forceLockForm .force-lock-field{
+ display:flex!important;align-items:center!important;gap:7px!important;
+ padding:0 8px 0 14px!important;overflow:hidden!important;
+}
+#forceLock #forceLockForm input#forceLockCode{
+ flex:1 1 0!important;width:0!important;min-width:0!important;max-width:none!important;
+ height:46px!important;min-height:46px!important;padding:0 4px!important;
+ border:0!important;outline:0!important;background:transparent!important;
+ color:#fff!important;-webkit-text-security:disc!important;text-security:disc!important;
+}
+#forceLock #forceLockForm input#forceLockCode[data-visible="true"]{
+ -webkit-text-security:none!important;text-security:none!important;
+}
+#forceLock #forceLockForm button#forceLockToggle{
+ flex:none!important;display:grid!important;place-items:center!important;
+ width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;
+ background:transparent!important;color:rgba(255,255,255,.90)!important;
+ box-shadow:none!important;cursor:pointer!important;touch-action:manipulation!important;
+}
+#forceLock #forceLockForm button#forceLockToggle:active{
+ background:rgba(255,255,255,.12)!important;
+}
+#forceLock #forceLockForm button#forceLockToggle svg{
+ display:block!important;width:20px!important;height:20px!important;
+ fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;
+ stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+#forceLock #forceLockForm button#forceLockToggle:focus-visible{
+ outline:1px solid rgba(255,255,255,.65)!important;outline-offset:2px!important;
+}
 </style>
 </head>
 <body>
@@ -2397,7 +2431,7 @@ button{border:0;cursor:pointer}
    <div class="force-lock-entry">
     <div class="force-lock-form" id="forceLockForm" role="presentation">
      <div class="force-lock-field">
-      <input id="forceLockCode" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="" aria-label="Código de acesso">
+      <input id="forceLockCode" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-visible="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" placeholder="" aria-label="Senha de acesso"><button id="forceLockToggle" class="force-lock-toggle" type="button" aria-label="Mostrar senha" aria-controls="forceLockCode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg></button>
      </div>
     </div>
    </div>
@@ -2615,6 +2649,7 @@ function showForceLock(){
  }
 
  lock.hidden=false;
+ setForceLockVisibility(false);
  lock.classList.remove('keyboard-active');
  lock._keyboardBaseHeight=Math.max(lock.clientHeight||0,window.innerHeight||0,document.documentElement.clientHeight||0);
  var lockEntry=$('.force-lock-entry',lock);
@@ -2710,6 +2745,22 @@ function unlockWithForce(raw){
  return true;
 }
 var forceLockCode=$('#forceLockCode');
+var forceLockToggle=$('#forceLockToggle');
+function setForceLockVisibility(visible){
+ if(!forceLockCode||!forceLockToggle)return;
+ forceLockCode.setAttribute('data-visible',visible?'true':'false');
+ forceLockToggle.setAttribute('aria-pressed',visible?'true':'false');
+ forceLockToggle.setAttribute('aria-label',visible?'Ocultar senha':'Mostrar senha');
+ forceLockToggle.innerHTML=visible
+  ?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 6.2A10.9 10.9 0 0 1 12 6c6 0 9.5 6 9.5 6a16.2 16.2 0 0 1-3 3.6M6.2 6.2C3.8 7.8 2.5 12 2.5 12s3.5 6 9.5 6a10 10 0 0 0 3.3-.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>'
+  :'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg>';
+}
+if(forceLockToggle){
+ forceLockToggle.addEventListener('pointerdown',function(e){e.preventDefault()});
+ forceLockToggle.addEventListener('click',function(){
+  setForceLockVisibility(!forceLockCode||forceLockCode.getAttribute('data-visible')!=='true');
+ });
+}
 function measureForceLockBaseHeight(lock){
  var viewport=window.visualViewport;
  return Math.max(
