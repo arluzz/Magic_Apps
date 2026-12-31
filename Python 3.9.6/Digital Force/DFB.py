@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v108-mask-overlay';
+const CACHE_NAME = 'dfb-v109-notes-specificity-fix';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -2568,16 +2568,16 @@ button{border:0;cursor:pointer}
 #overlay.notes-overlay-mode .note-editor{animation:none!important}
 
 /* V107 — Notas: interface branca, direta e sem decoração de tema. */
-#overlay .dfb-real-notes,
-#overlay .dfb-real-notes-editor{
+#overlay.notes-overlay-mode .dfb-real-notes,
+#overlay.notes-overlay-mode .dfb-real-notes-editor{
  position:absolute!important;inset:0!important;
  display:flex!important;flex-direction:column!important;
  overflow:hidden!important;background:#fff!important;color:#252525!important;
  color-scheme:light!important;font-family:Roboto,"Segoe UI",system-ui,sans-serif!important;
  box-shadow:none!important;filter:none!important;animation:none!important;
 }
-#overlay .dfb-real-notes .notes-toolbar,
-#overlay .dfb-real-notes-editor .editor-toolbar{
+#overlay.notes-overlay-mode .dfb-real-notes .notes-toolbar,
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-toolbar{
  flex:none!important;display:flex!important;align-items:center!important;
  min-height:calc(58px + env(safe-area-inset-top))!important;
  height:calc(58px + env(safe-area-inset-top))!important;
@@ -2585,101 +2585,101 @@ button{border:0;cursor:pointer}
  background:#fff!important;border:0!important;border-bottom:1px solid #ededed!important;
  box-shadow:none!important;backdrop-filter:none!important;
 }
-#overlay .dfb-real-notes .notes-toolbar{justify-content:flex-start!important}
-#overlay .dfb-real-notes .notes-toolbar-title{
+#overlay.notes-overlay-mode .dfb-real-notes .notes-toolbar{justify-content:flex-start!important}
+#overlay.notes-overlay-mode .dfb-real-notes .notes-toolbar-title{
  flex:1!important;margin:0!important;padding:0 10px!important;
  text-align:left!important;color:#292929!important;
  font-size:18px!important;line-height:1.2!important;font-weight:500!important;
  letter-spacing:0!important;
 }
-#overlay .dfb-real-notes .notes-icon-btn,
-#overlay .dfb-real-notes-editor .notes-icon-btn,
-#overlay .dfb-real-notes-editor .editor-header-action{
+#overlay.notes-overlay-mode .dfb-real-notes .notes-icon-btn,
+#overlay.notes-overlay-mode .dfb-real-notes-editor .notes-icon-btn,
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-header-action{
  display:grid!important;place-items:center!important;flex:none!important;
  width:40px!important;height:40px!important;margin:0!important;padding:0!important;
  border:0!important;border-radius:50%!important;background:transparent!important;
  color:#555!important;box-shadow:none!important;
 }
-#overlay .dfb-real-notes .notes-icon-btn svg,
-#overlay .dfb-real-notes-editor .notes-icon-btn svg,
-#overlay .dfb-real-notes-editor .editor-header-action svg{
+#overlay.notes-overlay-mode .dfb-real-notes .notes-icon-btn svg,
+#overlay.notes-overlay-mode .dfb-real-notes-editor .notes-icon-btn svg,
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-header-action svg{
  width:21px!important;height:21px!important;
  fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;
  stroke-linecap:round!important;stroke-linejoin:round!important;
 }
-#overlay .dfb-real-notes .notes-icon-btn:active,
-#overlay .dfb-real-notes-editor .notes-icon-btn:active{
+#overlay.notes-overlay-mode .dfb-real-notes .notes-icon-btn:active,
+#overlay.notes-overlay-mode .dfb-real-notes-editor .notes-icon-btn:active{
  background:#f0f0f0!important;
 }
-#overlay .dfb-real-notes .notes-scroll{
+#overlay.notes-overlay-mode .dfb-real-notes .notes-scroll{
  flex:1!important;min-height:0!important;overflow:auto!important;
  padding:16px 18px calc(env(safe-area-inset-bottom) + 96px)!important;
  background:#fff!important;scrollbar-width:none!important;
 }
-#overlay .dfb-real-notes .notes-scroll::-webkit-scrollbar{display:none!important}
-#overlay .dfb-real-notes .notes-search{
+#overlay.notes-overlay-mode .dfb-real-notes .notes-scroll::-webkit-scrollbar{display:none!important}
+#overlay.notes-overlay-mode .dfb-real-notes .notes-search{
  display:flex!important;align-items:center!important;gap:10px!important;
  height:44px!important;margin:0 0 14px!important;padding:0 13px!important;
  border:0!important;border-radius:9px!important;background:#f1f1f1!important;
  color:#777!important;box-shadow:none!important;
 }
-#overlay .dfb-real-notes .notes-search svg{
+#overlay.notes-overlay-mode .dfb-real-notes .notes-search svg{
  flex:none!important;width:18px!important;height:18px!important;
  color:#777!important;stroke:currentColor!important;
 }
-#overlay .dfb-real-notes .notes-search input{
+#overlay.notes-overlay-mode .dfb-real-notes .notes-search input{
  flex:1!important;min-width:0!important;border:0!important;outline:0!important;
  background:transparent!important;color:#292929!important;
  font:400 14px Roboto,"Segoe UI",system-ui,sans-serif!important;
 }
-#overlay .dfb-real-notes .notes-search input::placeholder{color:#888!important}
-#overlay .dfb-real-notes .notes-section-label{display:none!important}
-#overlay .dfb-real-notes #noteCards{
+#overlay.notes-overlay-mode .dfb-real-notes .notes-search input::placeholder{color:#888!important}
+#overlay.notes-overlay-mode .dfb-real-notes .notes-section-label{display:none!important}
+#overlay.notes-overlay-mode .dfb-real-notes #noteCards{
  display:flex!important;flex-direction:column!important;gap:0!important;
  width:100%!important;margin:0!important;padding:0 0 18px!important;
  border:0!important;border-radius:0!important;background:#fff!important;
  box-shadow:none!important;
 }
-#overlay .dfb-real-notes #noteCards .note-card{
+#overlay.notes-overlay-mode .dfb-real-notes #noteCards .note-card{
  display:block!important;width:100%!important;min-height:0!important;
  margin:0!important;padding:14px 2px 13px!important;
  border:0!important;border-bottom:1px solid #ededed!important;
  border-radius:0!important;background:#fff!important;box-shadow:none!important;
  text-align:left!important;transform:none!important;transition:none!important;
 }
-#overlay .dfb-real-notes #noteCards .note-card:first-child{padding-top:8px!important}
-#overlay .dfb-real-notes #noteCards .note-card:last-child{border-bottom:0!important}
-#overlay .dfb-real-notes #noteCards .note-card:active{background:#f7f7f7!important}
-#overlay .dfb-real-notes #noteCards .note-card-main{
+#overlay.notes-overlay-mode .dfb-real-notes #noteCards .note-card:first-child{padding-top:8px!important}
+#overlay.notes-overlay-mode .dfb-real-notes #noteCards .note-card:last-child{border-bottom:0!important}
+#overlay.notes-overlay-mode .dfb-real-notes #noteCards .note-card:active{background:#f7f7f7!important}
+#overlay.notes-overlay-mode .dfb-real-notes #noteCards .note-card-main{
  display:block!important;width:100%!important;min-width:0!important;
 }
-#overlay .dfb-real-notes #noteCards .note-card-title{
+#overlay.notes-overlay-mode .dfb-real-notes #noteCards .note-card-title{
  margin:0 0 4px!important;color:#222!important;
  font-size:16px!important;line-height:21px!important;font-weight:600!important;
  letter-spacing:0!important;
 }
-#overlay .dfb-real-notes #noteCards .note-card-preview{
+#overlay.notes-overlay-mode .dfb-real-notes #noteCards .note-card-preview{
  display:-webkit-box!important;overflow:hidden!important;
  -webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
  margin:0!important;color:#666!important;font-size:13px!important;
  line-height:19px!important;font-weight:400!important;
  white-space:normal!important;overflow-wrap:anywhere!important;
 }
-#overlay .dfb-real-notes #noteCards .note-card-meta{
+#overlay.notes-overlay-mode .dfb-real-notes #noteCards .note-card-meta{
  display:flex!important;align-items:center!important;gap:7px!important;
  margin-top:6px!important;padding:0!important;border:0!important;
  color:#999!important;font-size:10px!important;line-height:15px!important;
 }
-#overlay .dfb-real-notes #noteCards .note-card-date{color:#999!important}
-#overlay .dfb-real-notes #noteCards .note-card-pin{
+#overlay.notes-overlay-mode .dfb-real-notes #noteCards .note-card-date{color:#999!important}
+#overlay.notes-overlay-mode .dfb-real-notes #noteCards .note-card-pin{
  margin-left:auto!important;color:#777!important;font-size:10px!important;
  font-weight:400!important;
 }
-#overlay .dfb-real-notes .notes-empty{
+#overlay.notes-overlay-mode .dfb-real-notes .notes-empty{
  padding:34px 8px!important;color:#888!important;
  font-size:13px!important;text-align:center!important;
 }
-#overlay .dfb-real-notes .notes-fab{
+#overlay.notes-overlay-mode .dfb-real-notes .notes-fab{
  position:absolute!important;right:20px!important;
  bottom:calc(env(safe-area-inset-bottom) + 20px)!important;
  z-index:5!important;display:grid!important;place-items:center!important;
@@ -2688,72 +2688,72 @@ button{border:0;cursor:pointer}
  background:#f4f4f4!important;color:#444!important;
  box-shadow:0 2px 5px rgba(0,0,0,.10)!important;
 }
-#overlay .dfb-real-notes .notes-fab svg{
+#overlay.notes-overlay-mode .dfb-real-notes .notes-fab svg{
  width:22px!important;height:22px!important;stroke:currentColor!important;
  stroke-width:2!important;stroke-linecap:round!important;
 }
-#overlay .dfb-real-notes-editor .editor-toolbar{justify-content:space-between!important}
-#overlay .dfb-real-notes-editor .editor-content{
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-toolbar{justify-content:space-between!important}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-content{
  flex:1!important;min-height:0!important;overflow:auto!important;
  padding:23px 20px calc(env(safe-area-inset-bottom) + 82px)!important;
  background:#fff!important;border:0!important;border-radius:0!important;
  box-shadow:none!important;scrollbar-width:none!important;
 }
-#overlay .dfb-real-notes-editor .editor-title{
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-title{
  display:block!important;width:100%!important;min-height:32px!important;
  margin:0 0 8px!important;padding:0!important;border:0!important;outline:0!important;
  background:transparent!important;color:#222!important;
  font:600 25px/1.3 Roboto,"Segoe UI",system-ui,sans-serif!important;
  letter-spacing:-.2px!important;overflow-wrap:anywhere!important;
 }
-#overlay .dfb-real-notes-editor .editor-meta{
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-meta{
  display:flex!important;align-items:center!important;gap:6px!important;
  margin:0 0 20px!important;color:#999!important;
  font-size:11px!important;line-height:16px!important;
 }
-#overlay .dfb-real-notes-editor .editor-meta-sep{color:#bbb!important}
-#overlay .dfb-real-notes-editor .editor-lines{
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-meta-sep{color:#bbb!important}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-lines{
  min-height:55vh!important;padding:0 0 30px!important;
  border:0!important;outline:0!important;background:transparent!important;
  color:#333!important;font:400 16px/1.7 Roboto,"Segoe UI",system-ui,sans-serif!important;
  letter-spacing:0!important;overflow-wrap:anywhere!important;
 }
-#overlay .dfb-real-notes-editor .editor-lines:focus{caret-color:#444!important}
-#overlay .dfb-real-notes-editor .editor-lines:empty:before{color:#aaa!important}
-#overlay .dfb-real-notes-editor .editor-save{
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-lines:focus{caret-color:#444!important}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-lines:empty:before{color:#aaa!important}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-save{
  min-width:0!important;height:36px!important;padding:0 10px!important;margin-left:3px!important;
  border:0!important;border-radius:7px!important;background:transparent!important;
  color:#444!important;font-size:14px!important;font-weight:500!important;
  box-shadow:none!important;
 }
-#overlay .dfb-real-notes-editor .editor-save:active{background:#f0f0f0!important}
-#overlay .dfb-real-notes-editor .editor-save[hidden]{display:none!important}
-#overlay .dfb-real-notes-editor .editor-bottom{
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-save:active{background:#f0f0f0!important}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-save[hidden]{display:none!important}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-bottom{
  position:absolute!important;left:0!important;right:0!important;bottom:0!important;
  display:flex!important;align-items:center!important;justify-content:flex-start!important;
  padding:0 16px calc(env(safe-area-inset-bottom) + 4px)!important;
  background:#fff!important;border-top:1px solid #ededed!important;
  box-shadow:none!important;backdrop-filter:none!important;
 }
-#overlay .dfb-real-notes-editor .editor-tool{
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-tool{
  width:42px!important;height:42px!important;border:0!important;
  border-radius:8px!important;background:transparent!important;color:#666!important;
 }
-#overlay .dfb-real-notes-editor .editor-tool svg{
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-tool svg{
  width:20px!important;height:20px!important;stroke:currentColor!important;
 }
-#overlay .dfb-real-notes-editor .editor-tool-separator{background:#e2e2e2!important}
-#overlay .dfb-real-notes-editor .editor-info{color:#888!important}
-#overlay .dfb-real-notes-editor .notes-menu-layer{background:rgba(0,0,0,.16)!important}
-#overlay .dfb-real-notes-editor .notes-menu{
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-tool-separator{background:#e2e2e2!important}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-info{color:#888!important}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .notes-menu-layer{background:rgba(0,0,0,.16)!important}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .notes-menu{
  background:#fff!important;border:1px solid #e8e8e8!important;
  border-radius:10px!important;box-shadow:0 3px 12px rgba(0,0,0,.12)!important;
 }
-#overlay .dfb-real-notes-editor .notes-menu button{color:#333!important}
-#overlay .dfb-real-notes-editor .notes-menu button:active{background:#f4f4f4!important}
-#overlay .dfb-real-notes-editor .notes-menu .danger{color:#a34840!important}
-#overlay .dfb-real-notes-editor .note-editor,
-#overlay .dfb-real-notes-editor{animation:none!important;filter:none!important}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .notes-menu button{color:#333!important}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .notes-menu button:active{background:#f4f4f4!important}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .notes-menu .danger{color:#a34840!important}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .note-editor,
+#overlay.notes-overlay-mode .dfb-real-notes-editor{animation:none!important;filter:none!important}
 
 /* V107 — área editável sem formulário para evitar sugestões de preenchimento do Android. */
 #forceLock #forceLockForm .force-lock-field{
@@ -2802,7 +2802,7 @@ button{border:0;cursor:pointer}
  display:none!important;
 }
 #forceLock #forceLockForm .force-lock-toggle{position:relative!important;z-index:3!important}
-#overlay .dfb-real-notes-editor .editor-bottom[hidden]{display:none!important}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-bottom[hidden]{display:none!important}
 </style>
 </head>
 <body>
