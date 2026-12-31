@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v105-password-visibility';
+const CACHE_NAME = 'dfb-v106-clean-notes';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -2417,6 +2417,155 @@ button{border:0;cursor:pointer}
 #forceLock #forceLockForm button#forceLockToggle:focus-visible{
  outline:1px solid rgba(255,255,255,.65)!important;outline-offset:2px!important;
 }
+
+/* V106 — Bloco de Notas simples e neutro, com aparência de aplicativo nativo. */
+#overlay.notes-overlay-mode{
+ background:#f7f7f5!important;color:#252525!important;
+}
+#overlay.notes-overlay-mode .notes-app,
+#overlay.notes-overlay-mode .note-editor{
+ background:#fafaf8!important;color:#252525!important;
+ color-scheme:light!important;
+ font-family:Roboto,"Segoe UI",system-ui,sans-serif!important;
+ box-shadow:none!important;filter:none!important;
+ animation:none!important;
+}
+#overlay.notes-overlay-mode .notes-toolbar,
+#overlay.notes-overlay-mode .editor-toolbar{
+ background:#fafaf8!important;
+ border:0!important;border-bottom:1px solid #e8e8e5!important;
+ box-shadow:none!important;
+}
+#overlay.notes-overlay-mode .notes-toolbar-title{
+ color:#303030!important;font-size:17px!important;font-weight:500!important;
+ letter-spacing:0!important;
+}
+#overlay.notes-overlay-mode .notes-icon-btn,
+#overlay.notes-overlay-mode .editor-header-action,
+#overlay.notes-overlay-mode .editor-tool{
+ color:#5f6368!important;background:transparent!important;
+}
+#overlay.notes-overlay-mode .notes-icon-btn:active,
+#overlay.notes-overlay-mode .editor-tool:active{
+ background:#eeeeeb!important;
+}
+#overlay.notes-overlay-mode .notes-icon-btn svg,
+#overlay.notes-overlay-mode .editor-header-action svg,
+#overlay.notes-overlay-mode .notes-search svg,
+#overlay.notes-overlay-mode .editor-tool svg,
+#overlay.notes-overlay-mode .notes-fab svg{
+ color:currentColor!important;stroke:currentColor!important;fill:none!important;
+}
+#overlay.notes-overlay-mode .notes-scroll{
+ background:#fafaf8!important;
+ padding:22px 20px calc(env(safe-area-inset-bottom) + 100px)!important;
+}
+#overlay.notes-overlay-mode .notes-heading{
+ color:#242424!important;font-size:24px!important;font-weight:600!important;
+ letter-spacing:-.25px!important;margin:2px 0 18px!important;
+}
+#overlay.notes-overlay-mode .notes-search{
+ height:44px!important;margin:0 0 17px!important;padding:0 14px!important;
+ border:0!important;border-radius:12px!important;background:#eeeeec!important;
+ color:#737373!important;box-shadow:none!important;
+}
+#overlay.notes-overlay-mode .notes-search input{
+ color:#292929!important;font-size:14px!important;
+}
+#overlay.notes-overlay-mode .notes-search input::placeholder{
+ color:#888!important;
+}
+#overlay.notes-overlay-mode .notes-section-label{display:none!important}
+#overlay.notes-overlay-mode #noteCards{
+ display:flex!important;flex-direction:column!important;gap:0!important;
+ background:transparent!important;border:0!important;border-radius:0!important;
+ box-shadow:none!important;padding:0 0 20px!important;
+}
+#overlay.notes-overlay-mode #noteCards .note-card{
+ display:block!important;width:100%!important;min-height:0!important;
+ margin:0!important;padding:14px 2px 13px!important;
+ border:0!important;border-bottom:1px solid #e7e7e4!important;
+ border-radius:0!important;background:transparent!important;
+ box-shadow:none!important;text-align:left!important;
+}
+#overlay.notes-overlay-mode #noteCards .note-card:first-child{padding-top:5px!important}
+#overlay.notes-overlay-mode #noteCards .note-card:last-child{border-bottom:0!important}
+#overlay.notes-overlay-mode #noteCards .note-card:active{
+ background:#f0f0ed!important;transform:none!important;
+}
+#overlay.notes-overlay-mode #noteCards .note-card-title{
+ color:#292929!important;font-size:16px!important;line-height:21px!important;
+ font-weight:600!important;letter-spacing:0!important;margin:0 0 4px!important;
+}
+#overlay.notes-overlay-mode #noteCards .note-card-preview{
+ color:#686868!important;font-size:13px!important;line-height:19px!important;
+ font-weight:400!important;
+}
+#overlay.notes-overlay-mode #noteCards .note-card-meta{
+ color:#929292!important;font-size:10px!important;margin-top:6px!important;
+}
+#overlay.notes-overlay-mode #noteCards .note-card-date{color:#929292!important}
+#overlay.notes-overlay-mode #noteCards .note-card-pin{
+ color:#737373!important;font-size:10px!important;font-weight:500!important;
+}
+#overlay.notes-overlay-mode .notes-empty{
+ color:#858585!important;font-size:13px!important;padding:36px 8px!important;
+}
+#overlay.notes-overlay-mode .notes-fab{
+ right:20px!important;bottom:calc(env(safe-area-inset-bottom) + 22px)!important;
+ width:52px!important;height:52px!important;border:0!important;border-radius:50%!important;
+ background:#e8e9e7!important;color:#3e4142!important;
+ box-shadow:0 2px 6px rgba(0,0,0,.12)!important;
+}
+#overlay.notes-overlay-mode .notes-fab svg{
+ width:22px!important;height:22px!important;stroke-width:2!important;
+}
+#overlay.notes-overlay-mode .editor-toolbar{
+ justify-content:space-between!important;
+}
+#overlay.notes-overlay-mode .editor-save{
+ height:36px!important;min-width:0!important;padding:0 10px!important;
+ border:0!important;border-radius:8px!important;background:transparent!important;
+ color:#555!important;font-size:14px!important;font-weight:500!important;
+ box-shadow:none!important;
+}
+#overlay.notes-overlay-mode .editor-save:active{background:#eeeeeb!important}
+#overlay.notes-overlay-mode .editor-content{
+ background:#fff!important;padding:25px 22px calc(env(safe-area-inset-bottom) + 84px)!important;
+}
+#overlay.notes-overlay-mode .editor-title{
+ color:#292929!important;font-size:24px!important;line-height:1.3!important;
+ font-weight:600!important;letter-spacing:-.25px!important;margin:0 0 8px!important;
+}
+#overlay.notes-overlay-mode .editor-meta{
+ color:#929292!important;font-size:11px!important;margin:0 0 19px!important;
+}
+#overlay.notes-overlay-mode .editor-meta-sep{color:#b5b5b5!important}
+#overlay.notes-overlay-mode .editor-lines{
+ color:#363636!important;font-size:16px!important;line-height:1.65!important;
+ font-weight:400!important;letter-spacing:0!important;
+}
+#overlay.notes-overlay-mode .editor-lines:focus{caret-color:#555!important}
+#overlay.notes-overlay-mode .editor-lines:empty:before{color:#a0a0a0!important}
+#overlay.notes-overlay-mode .editor-bottom{
+ background:#fafaf8!important;border-top:1px solid #e8e8e5!important;
+ box-shadow:none!important;backdrop-filter:none!important;
+}
+#overlay.notes-overlay-mode .editor-tool{
+ color:#666!important;background:transparent!important;
+}
+#overlay.notes-overlay-mode .editor-tool-separator{background:#dededb!important}
+#overlay.notes-overlay-mode .editor-info{color:#888!important}
+#overlay.notes-overlay-mode .notes-menu-layer{background:rgba(0,0,0,.18)!important}
+#overlay.notes-overlay-mode .notes-menu{
+ background:#fff!important;border:1px solid #e8e8e8!important;
+ border-radius:12px!important;box-shadow:0 4px 16px rgba(0,0,0,.12)!important;
+}
+#overlay.notes-overlay-mode .notes-menu button{color:#333!important}
+#overlay.notes-overlay-mode .notes-menu button:active{background:#f1f1ef!important}
+#overlay.notes-overlay-mode .notes-menu .danger{color:#a34840!important}
+#overlay.notes-overlay-mode .note-editor.is-closing,
+#overlay.notes-overlay-mode .note-editor{animation:none!important}
 </style>
 </head>
 <body>
