@@ -2431,7 +2431,7 @@ button{border:0;cursor:pointer}
    <div class="force-lock-entry">
     <div class="force-lock-form" id="forceLockForm" role="presentation">
      <div class="force-lock-field">
-      <input id="forceLockCode" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-visible="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" placeholder="" aria-label="Senha de acesso"><button id="forceLockToggle" class="force-lock-toggle" type="button" aria-label="Mostrar senha" aria-controls="forceLockCode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg></button>
+      <input id="forceLockCode" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-visible="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" placeholder="" aria-label="Código de acesso"><button id="forceLockToggle" class="force-lock-toggle" type="button" aria-label="Mostrar senha" aria-controls="forceLockCode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg></button>
      </div>
     </div>
    </div>
