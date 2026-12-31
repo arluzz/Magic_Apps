@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v109-notes-specificity-fix';
+const CACHE_NAME = 'dfb-v110-dark-notes-keyboard-fix';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -2803,6 +2803,177 @@ button{border:0;cursor:pointer}
 }
 #forceLock #forceLockForm .force-lock-toggle{position:relative!important;z-index:3!important}
 #overlay.notes-overlay-mode .dfb-real-notes-editor .editor-bottom[hidden]{display:none!important}
+
+/* V110 — Notas em modo escuro, discreto e coerente com o restante do sistema. */
+#overlay.notes-overlay-mode{
+ background:#101216!important;color:#e8eaed!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes,
+#overlay.notes-overlay-mode .dfb-real-notes-editor{
+ background:#101216!important;color:#e8eaed!important;
+ color-scheme:dark!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes .notes-toolbar,
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-toolbar{
+ background:#171a1f!important;border-bottom:1px solid #292e35!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes .notes-toolbar-title{
+ color:#eceff3!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes .notes-icon-btn,
+#overlay.notes-overlay-mode .dfb-real-notes-editor .notes-icon-btn,
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-header-action,
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-tool{
+ color:#c3cad3!important;background:transparent!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes .notes-icon-btn:active,
+#overlay.notes-overlay-mode .dfb-real-notes-editor .notes-icon-btn:active,
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-tool:active{
+ background:#292e35!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes .notes-icon-btn svg,
+#overlay.notes-overlay-mode .dfb-real-notes-editor .notes-icon-btn svg,
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-header-action svg,
+#overlay.notes-overlay-mode .dfb-real-notes .notes-search svg,
+#overlay.notes-overlay-mode .dfb-real-notes .notes-fab svg,
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-tool svg{
+ color:currentColor!important;stroke:currentColor!important;fill:none!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes .notes-scroll{
+ background:#101216!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes .notes-search{
+ background:#22262c!important;color:#9da5b0!important;
+ border:1px solid #2e333b!important;box-shadow:none!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes .notes-search input{
+ color:#eef0f4!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes .notes-search input::placeholder{
+ color:#939ba6!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes #noteCards{
+ background:transparent!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes #noteCards .note-card{
+ background:transparent!important;border-bottom:1px solid #292e35!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes #noteCards .note-card:active{
+ background:#191d22!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes #noteCards .note-card-title{
+ color:#edf0f4!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes #noteCards .note-card-preview{
+ color:#aab2bc!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes #noteCards .note-card-meta,
+#overlay.notes-overlay-mode .dfb-real-notes #noteCards .note-card-date{
+ color:#7f8995!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes #noteCards .note-card-pin{
+ color:#9ba4ae!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes .notes-empty{
+ color:#8e98a4!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes .notes-fab{
+ background:#252a31!important;color:#e1e5ea!important;
+ border:1px solid #373e47!important;box-shadow:0 2px 6px rgba(0,0,0,.24)!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-content{
+ background:#101216!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-title{
+ color:#edf0f4!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-meta{
+ color:#7f8995!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-meta-sep{
+ color:#606a76!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-lines{
+ color:#d9dee5!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-lines:focus{
+ caret-color:#e8eaed!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-lines:empty:before{
+ color:#78828e!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-save{
+ color:#d7dce3!important;background:transparent!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-save:active{
+ background:#292e35!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-bottom{
+ background:#171a1f!important;border-top:1px solid #292e35!important;
+ box-shadow:none!important;backdrop-filter:none!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-tool-separator{
+ background:#353b44!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .editor-info{
+ color:#7f8995!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .notes-menu-layer{
+ background:rgba(0,0,0,.42)!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .notes-menu{
+ background:#20242a!important;border:1px solid #363d46!important;
+ box-shadow:0 4px 16px rgba(0,0,0,.38)!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .notes-menu button{
+ color:#e6e9ee!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .notes-menu button:active{
+ background:#30363e!important;
+}
+#overlay.notes-overlay-mode .dfb-real-notes-editor .notes-menu .danger{
+ color:#ff8b80!important;
+}
+
+/* V110 — corrige alinhamento vertical/horizontal do campo contenteditable e sua máscara. */
+#forceLock #forceLockForm .force-lock-field{
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ box-sizing:border-box!important;position:relative!important;
+}
+#forceLock #forceLockForm .force-lock-code-surface{
+ display:block!important;flex:1 1 0!important;min-width:0!important;width:0!important;
+ height:46px!important;min-height:46px!important;max-height:46px!important;
+ margin:0!important;padding:0 4px!important;box-sizing:border-box!important;
+ border:0!important;outline:0!important;background:transparent!important;
+ color:transparent!important;-webkit-text-fill-color:transparent!important;
+ font:400 16px/46px Roboto,"Segoe UI",system-ui,sans-serif!important;
+ letter-spacing:2px!important;text-align:left!important;text-indent:0!important;
+ white-space:pre!important;overflow:hidden!important;overflow-wrap:normal!important;
+ vertical-align:middle!important;caret-color:#fff!important;
+}
+#forceLock #forceLockForm .force-lock-code-surface[data-visible="true"]{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+#forceLock #forceLockForm .force-lock-mask{
+ position:absolute!important;left:19px!important;right:54px!important;
+ top:0!important;bottom:0!important;transform:none!important;
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ overflow:hidden!important;white-space:pre!important;text-overflow:clip!important;
+ color:#fff!important;font:400 16px/46px Roboto,"Segoe UI",system-ui,sans-serif!important;
+ letter-spacing:2px!important;line-height:46px!important;
+ pointer-events:none!important;user-select:none!important;-webkit-user-select:none!important;
+}
+#forceLock #forceLockForm .force-lock-code-surface[data-visible="true"] + .force-lock-mask{
+ display:none!important;
+}
+
+/* V110 — desloca o campo pelo topo, sem alterar o alinhamento interno ou o cursor. */
+#forceLock .force-lock-entry{
+ top:calc(45% - var(--force-lock-keyboard-shift,0px))!important;
+ transform:translate3d(-50%,-50%,0) scale(1.12)!important;
+ transition:top .22s cubic-bezier(.22,.61,.36,1)!important;
+}
+#forceLock.keyboard-active .force-lock-entry{transition:none!important}
 </style>
 </head>
 <body>
@@ -3037,7 +3208,7 @@ function showForceLock(){
  lock.hidden=false;
  setForceLockVisibility(false);
  lock.classList.remove('keyboard-active');
- lock._keyboardBaseHeight=Math.max(lock.clientHeight||0,window.innerHeight||0,document.documentElement.clientHeight||0);
+ lock._keyboardBaseHeight=measureForceLockBaseHeight(lock);
  var lockEntry=$('.force-lock-entry',lock);
  var lockEmergency=$('#forceLockEmergency',lock);
  if(lockEntry)lockEntry.style.setProperty('--force-lock-keyboard-shift','0px');
@@ -3164,12 +3335,10 @@ if(forceLockToggle){
  });
 }
 function measureForceLockBaseHeight(lock){
- var viewport=window.visualViewport;
  return Math.max(
   lock&&lock.clientHeight||0,
   window.innerHeight||0,
-  document.documentElement.clientHeight||0,
-  viewport&&viewport.height||0
+  document.documentElement.clientHeight||0
  );
 }
 function updateForceLockKeyboardPosition(){
@@ -3178,23 +3347,22 @@ function updateForceLockKeyboardPosition(){
  if(!lock.classList.contains('keyboard-active')){
   entry.style.setProperty('--force-lock-keyboard-shift','0px');
   lock.style.removeProperty('--force-lock-emergency-top');
-  lock._keyboardBaseHeight=measureForceLockBaseHeight(lock);
   return;
  }
  var viewport=window.visualViewport;
  var base=lock._keyboardBaseHeight||measureForceLockBaseHeight(lock);
- var visibleHeight=viewport&&viewport.height?viewport.height:(window.innerHeight||document.documentElement.clientHeight||0);
- var offsetTop=viewport?viewport.offsetTop:0;
- // Só o campo sobe com o teclado; Emergência fica separada, próxima à parte
- // inferior da área que continua visível acima do teclado.
- var originalCenter=base*.43;
- var visibleCenter=offsetTop+visibleHeight*.43;
- var shift=Math.max(0,originalCenter-visibleCenter)*0.88;
+ var fallbackHeight=window.innerHeight||document.documentElement.clientHeight||base;
+ var visibleHeight=viewport&&viewport.height>0?viewport.height:Math.min(base,fallbackHeight);
+ var offsetTop=viewport&&Number.isFinite(viewport.offsetTop)?viewport.offsetTop:0;
+ // Centraliza a entrada dentro da parte da tela que continua visível acima do teclado.
+ var targetBeforeKeyboard=base*.45;
+ var targetWithKeyboard=offsetTop+visibleHeight*.45;
+ var shift=Math.max(0,targetBeforeKeyboard-targetWithKeyboard);
  entry.style.setProperty('--force-lock-keyboard-shift',Math.round(shift)+'px');
  if(emergency){
   var lockRect=lock.getBoundingClientRect();
   var buttonHeight=emergency.offsetHeight||32;
-  var bottomGap=26;
+  var bottomGap=22;
   var top=offsetTop+visibleHeight-bottomGap-buttonHeight-lockRect.top;
   var maxTop=Math.max(8,(lock.clientHeight||base)-buttonHeight-8);
   top=Math.max(8,Math.min(maxTop,top));
@@ -3230,9 +3398,13 @@ if(forceLockCode){
   var lock=$('#forceLock');
   if(lock){
    if(lock._keyboardBlurTimer){clearTimeout(lock._keyboardBlurTimer);lock._keyboardBlurTimer=null;}
-   lock._keyboardBaseHeight=measureForceLockBaseHeight(lock);
+   // Usa a altura guardada quando a tela de senha foi aberta, antes do teclado aparecer.
+   if(!lock._keyboardBaseHeight)lock._keyboardBaseHeight=measureForceLockBaseHeight(lock);
    lock.classList.add('keyboard-active');
    scheduleForceLockKeyboardPosition();
+   [80,180,320,520,760].forEach(function(delay){
+    setTimeout(scheduleForceLockKeyboardPosition,delay);
+   });
   }
  });
  forceLockCode.addEventListener('blur',function(){
