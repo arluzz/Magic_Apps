@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v106-clean-notes';
+const CACHE_NAME = 'dfb-v107-simple-notes-no-autofill';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -2566,6 +2566,219 @@ button{border:0;cursor:pointer}
 #overlay.notes-overlay-mode .notes-menu .danger{color:#a34840!important}
 #overlay.notes-overlay-mode .note-editor.is-closing,
 #overlay.notes-overlay-mode .note-editor{animation:none!important}
+
+/* V107 — Notas: interface branca, direta e sem decoração de tema. */
+#overlay .dfb-real-notes,
+#overlay .dfb-real-notes-editor{
+ position:absolute!important;inset:0!important;
+ display:flex!important;flex-direction:column!important;
+ overflow:hidden!important;background:#fff!important;color:#252525!important;
+ color-scheme:light!important;font-family:Roboto,"Segoe UI",system-ui,sans-serif!important;
+ box-shadow:none!important;filter:none!important;animation:none!important;
+}
+#overlay .dfb-real-notes .notes-toolbar,
+#overlay .dfb-real-notes-editor .editor-toolbar{
+ flex:none!important;display:flex!important;align-items:center!important;
+ min-height:calc(58px + env(safe-area-inset-top))!important;
+ height:calc(58px + env(safe-area-inset-top))!important;
+ padding:env(safe-area-inset-top) 14px 0!important;
+ background:#fff!important;border:0!important;border-bottom:1px solid #ededed!important;
+ box-shadow:none!important;backdrop-filter:none!important;
+}
+#overlay .dfb-real-notes .notes-toolbar{justify-content:flex-start!important}
+#overlay .dfb-real-notes .notes-toolbar-title{
+ flex:1!important;margin:0!important;padding:0 10px!important;
+ text-align:left!important;color:#292929!important;
+ font-size:18px!important;line-height:1.2!important;font-weight:500!important;
+ letter-spacing:0!important;
+}
+#overlay .dfb-real-notes .notes-icon-btn,
+#overlay .dfb-real-notes-editor .notes-icon-btn,
+#overlay .dfb-real-notes-editor .editor-header-action{
+ display:grid!important;place-items:center!important;flex:none!important;
+ width:40px!important;height:40px!important;margin:0!important;padding:0!important;
+ border:0!important;border-radius:50%!important;background:transparent!important;
+ color:#555!important;box-shadow:none!important;
+}
+#overlay .dfb-real-notes .notes-icon-btn svg,
+#overlay .dfb-real-notes-editor .notes-icon-btn svg,
+#overlay .dfb-real-notes-editor .editor-header-action svg{
+ width:21px!important;height:21px!important;
+ fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;
+ stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+#overlay .dfb-real-notes .notes-icon-btn:active,
+#overlay .dfb-real-notes-editor .notes-icon-btn:active{
+ background:#f0f0f0!important;
+}
+#overlay .dfb-real-notes .notes-scroll{
+ flex:1!important;min-height:0!important;overflow:auto!important;
+ padding:16px 18px calc(env(safe-area-inset-bottom) + 96px)!important;
+ background:#fff!important;scrollbar-width:none!important;
+}
+#overlay .dfb-real-notes .notes-scroll::-webkit-scrollbar{display:none!important}
+#overlay .dfb-real-notes .notes-search{
+ display:flex!important;align-items:center!important;gap:10px!important;
+ height:44px!important;margin:0 0 14px!important;padding:0 13px!important;
+ border:0!important;border-radius:9px!important;background:#f1f1f1!important;
+ color:#777!important;box-shadow:none!important;
+}
+#overlay .dfb-real-notes .notes-search svg{
+ flex:none!important;width:18px!important;height:18px!important;
+ color:#777!important;stroke:currentColor!important;
+}
+#overlay .dfb-real-notes .notes-search input{
+ flex:1!important;min-width:0!important;border:0!important;outline:0!important;
+ background:transparent!important;color:#292929!important;
+ font:400 14px Roboto,"Segoe UI",system-ui,sans-serif!important;
+}
+#overlay .dfb-real-notes .notes-search input::placeholder{color:#888!important}
+#overlay .dfb-real-notes .notes-section-label{display:none!important}
+#overlay .dfb-real-notes #noteCards{
+ display:flex!important;flex-direction:column!important;gap:0!important;
+ width:100%!important;margin:0!important;padding:0 0 18px!important;
+ border:0!important;border-radius:0!important;background:#fff!important;
+ box-shadow:none!important;
+}
+#overlay .dfb-real-notes #noteCards .note-card{
+ display:block!important;width:100%!important;min-height:0!important;
+ margin:0!important;padding:14px 2px 13px!important;
+ border:0!important;border-bottom:1px solid #ededed!important;
+ border-radius:0!important;background:#fff!important;box-shadow:none!important;
+ text-align:left!important;transform:none!important;transition:none!important;
+}
+#overlay .dfb-real-notes #noteCards .note-card:first-child{padding-top:8px!important}
+#overlay .dfb-real-notes #noteCards .note-card:last-child{border-bottom:0!important}
+#overlay .dfb-real-notes #noteCards .note-card:active{background:#f7f7f7!important}
+#overlay .dfb-real-notes #noteCards .note-card-main{
+ display:block!important;width:100%!important;min-width:0!important;
+}
+#overlay .dfb-real-notes #noteCards .note-card-title{
+ margin:0 0 4px!important;color:#222!important;
+ font-size:16px!important;line-height:21px!important;font-weight:600!important;
+ letter-spacing:0!important;
+}
+#overlay .dfb-real-notes #noteCards .note-card-preview{
+ display:-webkit-box!important;overflow:hidden!important;
+ -webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
+ margin:0!important;color:#666!important;font-size:13px!important;
+ line-height:19px!important;font-weight:400!important;
+ white-space:normal!important;overflow-wrap:anywhere!important;
+}
+#overlay .dfb-real-notes #noteCards .note-card-meta{
+ display:flex!important;align-items:center!important;gap:7px!important;
+ margin-top:6px!important;padding:0!important;border:0!important;
+ color:#999!important;font-size:10px!important;line-height:15px!important;
+}
+#overlay .dfb-real-notes #noteCards .note-card-date{color:#999!important}
+#overlay .dfb-real-notes #noteCards .note-card-pin{
+ margin-left:auto!important;color:#777!important;font-size:10px!important;
+ font-weight:400!important;
+}
+#overlay .dfb-real-notes .notes-empty{
+ padding:34px 8px!important;color:#888!important;
+ font-size:13px!important;text-align:center!important;
+}
+#overlay .dfb-real-notes .notes-fab{
+ position:absolute!important;right:20px!important;
+ bottom:calc(env(safe-area-inset-bottom) + 20px)!important;
+ z-index:5!important;display:grid!important;place-items:center!important;
+ width:52px!important;height:52px!important;padding:0!important;
+ border:1px solid #e7e7e7!important;border-radius:50%!important;
+ background:#f4f4f4!important;color:#444!important;
+ box-shadow:0 2px 5px rgba(0,0,0,.10)!important;
+}
+#overlay .dfb-real-notes .notes-fab svg{
+ width:22px!important;height:22px!important;stroke:currentColor!important;
+ stroke-width:2!important;stroke-linecap:round!important;
+}
+#overlay .dfb-real-notes-editor .editor-toolbar{justify-content:space-between!important}
+#overlay .dfb-real-notes-editor .editor-content{
+ flex:1!important;min-height:0!important;overflow:auto!important;
+ padding:23px 20px calc(env(safe-area-inset-bottom) + 82px)!important;
+ background:#fff!important;border:0!important;border-radius:0!important;
+ box-shadow:none!important;scrollbar-width:none!important;
+}
+#overlay .dfb-real-notes-editor .editor-title{
+ display:block!important;width:100%!important;min-height:32px!important;
+ margin:0 0 8px!important;padding:0!important;border:0!important;outline:0!important;
+ background:transparent!important;color:#222!important;
+ font:600 25px/1.3 Roboto,"Segoe UI",system-ui,sans-serif!important;
+ letter-spacing:-.2px!important;overflow-wrap:anywhere!important;
+}
+#overlay .dfb-real-notes-editor .editor-meta{
+ display:flex!important;align-items:center!important;gap:6px!important;
+ margin:0 0 20px!important;color:#999!important;
+ font-size:11px!important;line-height:16px!important;
+}
+#overlay .dfb-real-notes-editor .editor-meta-sep{color:#bbb!important}
+#overlay .dfb-real-notes-editor .editor-lines{
+ min-height:55vh!important;padding:0 0 30px!important;
+ border:0!important;outline:0!important;background:transparent!important;
+ color:#333!important;font:400 16px/1.7 Roboto,"Segoe UI",system-ui,sans-serif!important;
+ letter-spacing:0!important;overflow-wrap:anywhere!important;
+}
+#overlay .dfb-real-notes-editor .editor-lines:focus{caret-color:#444!important}
+#overlay .dfb-real-notes-editor .editor-lines:empty:before{color:#aaa!important}
+#overlay .dfb-real-notes-editor .editor-save{
+ min-width:0!important;height:36px!important;padding:0 10px!important;margin-left:3px!important;
+ border:0!important;border-radius:7px!important;background:transparent!important;
+ color:#444!important;font-size:14px!important;font-weight:500!important;
+ box-shadow:none!important;
+}
+#overlay .dfb-real-notes-editor .editor-save:active{background:#f0f0f0!important}
+#overlay .dfb-real-notes-editor .editor-save[hidden]{display:none!important}
+#overlay .dfb-real-notes-editor .editor-bottom{
+ position:absolute!important;left:0!important;right:0!important;bottom:0!important;
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ padding:0 16px calc(env(safe-area-inset-bottom) + 4px)!important;
+ background:#fff!important;border-top:1px solid #ededed!important;
+ box-shadow:none!important;backdrop-filter:none!important;
+}
+#overlay .dfb-real-notes-editor .editor-tool{
+ width:42px!important;height:42px!important;border:0!important;
+ border-radius:8px!important;background:transparent!important;color:#666!important;
+}
+#overlay .dfb-real-notes-editor .editor-tool svg{
+ width:20px!important;height:20px!important;stroke:currentColor!important;
+}
+#overlay .dfb-real-notes-editor .editor-tool-separator{background:#e2e2e2!important}
+#overlay .dfb-real-notes-editor .editor-info{color:#888!important}
+#overlay .dfb-real-notes-editor .notes-menu-layer{background:rgba(0,0,0,.16)!important}
+#overlay .dfb-real-notes-editor .notes-menu{
+ background:#fff!important;border:1px solid #e8e8e8!important;
+ border-radius:10px!important;box-shadow:0 3px 12px rgba(0,0,0,.12)!important;
+}
+#overlay .dfb-real-notes-editor .notes-menu button{color:#333!important}
+#overlay .dfb-real-notes-editor .notes-menu button:active{background:#f4f4f4!important}
+#overlay .dfb-real-notes-editor .notes-menu .danger{color:#a34840!important}
+#overlay .dfb-real-notes-editor .note-editor,
+#overlay .dfb-real-notes-editor{animation:none!important;filter:none!important}
+
+/* V107 — área editável sem formulário para evitar sugestões de preenchimento do Android. */
+#forceLock #forceLockForm .force-lock-field{
+ display:flex!important;align-items:center!important;gap:7px!important;
+ padding:0 8px 0 14px!important;overflow:hidden!important;
+}
+#forceLock #forceLockForm .force-lock-code-surface{
+ flex:1 1 0!important;display:block!important;width:0!important;min-width:0!important;
+ max-width:none!important;height:46px!important;min-height:46px!important;
+ margin:0!important;padding:12px 4px!important;border:0!important;outline:0!important;
+ background:transparent!important;color:#fff!important;caret-color:#fff!important;
+ text-align:left!important;white-space:nowrap!important;overflow:hidden!important;
+ overflow-wrap:normal!important;letter-spacing:2px!important;
+ -webkit-text-security:disc!important;text-security:disc!important;
+ user-select:text!important;-webkit-user-select:text!important;
+}
+#forceLock #forceLockForm .force-lock-code-surface[data-visible="true"]{
+ -webkit-text-security:none!important;text-security:none!important;
+}
+#forceLock #forceLockForm .force-lock-code-surface:focus{
+ border:0!important;outline:0!important;background:transparent!important;
+}
+#forceLock #forceLockForm .force-lock-code-surface:empty:before{
+ content:"";display:none!important;
+}
 </style>
 </head>
 <body>
@@ -2576,11 +2789,11 @@ button{border:0;cursor:pointer}
    <div class="force-lock-top-lock" aria-hidden="true">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10" width="15" height="11" rx="2.4"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/><path d="M12 14v3"/></svg>
    </div>
-   <div class="force-lock-prompt">Digite seu código</div>
+   <div class="force-lock-prompt">Digite sua senha</div>
    <div class="force-lock-entry">
     <div class="force-lock-form" id="forceLockForm" role="presentation">
      <div class="force-lock-field">
-      <input id="forceLockCode" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-visible="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" placeholder="" aria-label="Código de acesso"><button id="forceLockToggle" class="force-lock-toggle" type="button" aria-label="Mostrar senha" aria-controls="forceLockCode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg></button>
+      <div id="forceLockCode" class="force-lock-code-surface" contenteditable="true" role="textbox" aria-label="Senha" aria-multiline="false" aria-autocomplete="none" inputmode="text" enterkeyhint="done" autocapitalize="none" autocorrect="off" spellcheck="false" data-visible="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other"></div><button id="forceLockToggle" class="force-lock-toggle" type="button" aria-label="Mostrar senha" aria-controls="forceLockCode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg></button>
      </div>
     </div>
    </div>
@@ -2831,6 +3044,16 @@ function forceCodeToNumber(raw){
  }
  return (hash>>>0)||1;
 }
+function forceLockGetValue(element){
+ if(!element)return '';
+ if(typeof element.value==='string')return element.value;
+ return String(element.textContent||'').replace(/\u00a0/g,' ');
+}
+function forceLockSetValue(element,value){
+ if(!element)return;
+ if(typeof element.value==='string')element.value=String(value==null?'':value);
+ else element.textContent=String(value==null?'':value);
+}
 function unlockWithForce(raw){
  var lock=$('#forceLock'),input=$('#forceLockCode'),screen=$('#screen');
  if(lock&&lock._unlocking)return true;
@@ -2839,7 +3062,7 @@ function unlockWithForce(raw){
  S.seq=[];S.timerForce=value;saveSequence();
 
  // Fecha o teclado e deixa a tela inicial aparecer por trás do painel de bloqueio.
- if(input){input.blur();input.value='';}
+ if(input){input.blur();forceLockSetValue(input,'');}
  if($home){$home.style.removeProperty('display');$home.classList.remove('hidden');}
  if(screen)screen.classList.remove('force-lock-active');
 
@@ -2998,7 +3221,7 @@ if(forceLockCode){
 if(forceLockCode)forceLockCode.addEventListener('keydown',function(e){
  if(e.key==='Enter'){
   e.preventDefault();
-  unlockWithForce(this.value);
+  unlockWithForce(forceLockGetValue(this));
  }
 });
 var forceLockEmergency=$('#forceLockEmergency');
@@ -3800,9 +4023,9 @@ function renderNotes(target){
  var now=noteTime();
  var all=(selectedNote?[selectedNote]:[]).concat(customNotes);
  var cards=all.length?all.map(function(note){return renderNoteCard(note,now)}).join(''):'<div class="notes-empty">Nenhuma nota ainda. Toque no + para criar uma.</div>';
- root.innerHTML='<section class="notes-app" aria-label="Bloco de Notas">'+
-  '<header class="notes-toolbar"><div class="notes-actions"><button type="button" class="notes-icon-btn" data-action="notes-back" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6M9 12h11"/></svg></button></div><div class="notes-toolbar-title">Bloco de Notas</div><div class="notes-actions"><button type="button" class="notes-icon-btn" data-action="note-menu" aria-label="Mais opções"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></div></header>'+
-  '<div class="notes-scroll" id="notesListScroll"><h1 class="notes-heading">Notas</h1><label class="notes-search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="M16 16l4 4"/></svg><input id="noteSearch" type="search" placeholder="Pesquisar notas" autocomplete="off" aria-label="Pesquisar notas"></label><div class="notes-section-label">Notas</div><div id="noteCards">'+cards+'</div></div>'+
+ root.innerHTML='<section class="notes-app dfb-real-notes" aria-label="Bloco de Notas">'+
+  '<header class="notes-toolbar"><div class="notes-actions"><button type="button" class="notes-icon-btn" data-action="notes-back" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6M9 12h11"/></svg></button></div><div class="notes-toolbar-title">Notas</div><div class="notes-actions"><button type="button" class="notes-icon-btn" data-action="note-menu" aria-label="Mais opções"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></div></header>'+
+  '<div class="notes-scroll" id="notesListScroll"><label class="notes-search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="M16 16l4 4"/></svg><input id="noteSearch" type="search" placeholder="Pesquisar notas" autocomplete="off" aria-label="Pesquisar notas"></label><div class="notes-section-label">Notas</div><div id="noteCards">'+cards+'</div></div>'+
   '<button type="button" class="notes-fab" data-action="new-note" aria-label="Criar nova nota" title="Nova nota"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>'+
   '</section>';
  var search=$('#noteSearch',root);
@@ -3897,7 +4120,7 @@ function renderEditor(newNote,noteId){
  noteSavedRange=null;
  var title=activeNote.title||'Sem título',lines=noteHtmlForEditor(activeNote);
  var editable='true';
- $overlay.innerHTML='<section class="note-editor" aria-label="Bloco de Notas">'+
+ $overlay.innerHTML='<section class="note-editor dfb-real-notes-editor" aria-label="Bloco de Notas">'+
   '<header class="editor-toolbar"><div class="left"><button type="button" class="notes-icon-btn" data-action="back-notes" aria-label="Voltar às notas"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div><div class="right"><button type="button" class="notes-icon-btn editor-header-action" data-action="pin-note" aria-label="Fixar nota"><svg viewBox="0 0 24 24"><path d="M8 4h8l-1 6 3 3v2H6v-2l3-3zM12 15v6"/></svg></button><button type="button" class="notes-icon-btn editor-header-action" data-action="share" aria-label="Copiar nota"><svg viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button><button type="button" class="editor-save" data-action="save-note"'+(S.noteEditing?'':' hidden')+'>Concluído</button></div></header>'+
   '<div class="editor-content" id="editorContent"><div class="editor-title" id="editorTitle" contenteditable="'+editable+'" role="textbox" aria-label="Título da nota" spellcheck="false">'+esc(title)+'</div><div class="editor-meta"><span>Última edição</span><span class="editor-meta-sep">·</span><time>'+esc(activeNote.updatedAt||noteTime(activeNote.id))+'</time></div><div class="editor-lines" id="editorBody" contenteditable="'+editable+'" role="textbox" aria-label="Conteúdo da nota" spellcheck="false">'+lines+'</div></div>'+
   '<div class="editor-bottom" id="editorBottom"'+(S.noteEditing?'':' hidden')+'><div class="editor-format-group"><button type="button" class="editor-tool format-text" data-action="format-bold" aria-label="Negrito"><b>B</b></button><button type="button" class="editor-tool format-text italic" data-action="format-italic" aria-label="Itálico"><i>I</i></button><button type="button" class="editor-tool format-text underline" data-action="format-underline" aria-label="Sublinhado"><u>U</u></button></div><span class="editor-tool-separator"></span><button type="button" class="editor-tool" data-action="insert-list" aria-label="Lista com marcadores"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/></svg></button><button type="button" class="editor-tool" data-action="insert-numbered-list" aria-label="Lista numerada"><svg viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3 5h2v3M3 11h2l-2 2h2M3 17h2a1 1 0 0 1-2 1h2"/></svg></button><button type="button" class="editor-tool" data-action="insert-checklist" aria-label="Checklist"><svg viewBox="0 0 24 24"><path d="M10 6h10M10 18h10M3 6l2 2 3-4M3 16l2 2 3-4"/></svg></button><button type="button" class="editor-tool" data-action="add-image" aria-label="Adicionar imagem"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg></button><span class="editor-tool-separator"></span><button type="button" class="editor-tool" data-action="undo-note" aria-label="Desfazer"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h9a7 7 0 0 1 0 14h-2"/></svg></button><button type="button" class="editor-tool" data-action="redo-note" aria-label="Refazer"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5m5 5h-9a7 7 0 0 0 0 14h2"/></svg></button></div>'+
