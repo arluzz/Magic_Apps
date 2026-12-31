@@ -135,7 +135,7 @@ def manifest():
 
 
 SW_JS = r"""
-const CACHE_NAME = 'dfb-v107-simple-notes-no-autofill';
+const CACHE_NAME = 'dfb-v108-mask-overlay';
 const NOTES_LOGO_URL = 'https://play-lh.googleusercontent.com/VUmyYmxyoYYx8UFXOre1d-9__jMcf66yVKUInCw2Mfj2JJ9H_urA92Ga57Tu6J9ikCBG1kFlNX1vmo2HNOwUWg';
 const SETTINGS_ICON_URL = 'https://user.uploads.dev/file/aa159e4552c7eedf02632aeb193cd81c.png';
 const FILES_ICON_URL = 'https://user.uploads.dev/file/3649ea191a08df63364bd36607ac7672.png';
@@ -2779,6 +2779,30 @@ button{border:0;cursor:pointer}
 #forceLock #forceLockForm .force-lock-code-surface:empty:before{
  content:"";display:none!important;
 }
+
+/* V108 — mascara o texto editável por uma camada visual, sem input de formulário. */
+#forceLock #forceLockForm .force-lock-field{position:relative!important}
+#forceLock #forceLockForm .force-lock-code-surface{
+ color:transparent!important;-webkit-text-fill-color:transparent!important;
+ -webkit-text-security:none!important;text-security:none!important;
+ caret-color:#fff!important;outline:0!important;
+}
+#forceLock #forceLockForm .force-lock-code-surface[data-visible="true"]{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+#forceLock #forceLockForm .force-lock-mask{
+ position:absolute!important;left:18px!important;right:54px!important;top:50%!important;
+ transform:translateY(-50%)!important;z-index:2!important;
+ overflow:hidden!important;white-space:nowrap!important;text-overflow:clip!important;
+ color:#fff!important;font:400 16px Roboto,"Segoe UI",system-ui,sans-serif!important;
+ letter-spacing:2px!important;line-height:1!important;
+ pointer-events:none!important;user-select:none!important;-webkit-user-select:none!important;
+}
+#forceLock #forceLockForm .force-lock-code-surface[data-visible="true"] + .force-lock-mask{
+ display:none!important;
+}
+#forceLock #forceLockForm .force-lock-toggle{position:relative!important;z-index:3!important}
+#overlay .dfb-real-notes-editor .editor-bottom[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -2793,7 +2817,7 @@ button{border:0;cursor:pointer}
    <div class="force-lock-entry">
     <div class="force-lock-form" id="forceLockForm" role="presentation">
      <div class="force-lock-field">
-      <div id="forceLockCode" class="force-lock-code-surface" contenteditable="true" role="textbox" aria-label="Senha" aria-multiline="false" aria-autocomplete="none" inputmode="text" enterkeyhint="done" autocapitalize="none" autocorrect="off" spellcheck="false" data-visible="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other"></div><button id="forceLockToggle" class="force-lock-toggle" type="button" aria-label="Mostrar senha" aria-controls="forceLockCode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg></button>
+      <div id="forceLockCode" class="force-lock-code-surface" contenteditable="plaintext-only" role="textbox" aria-label="Senha" aria-multiline="false" aria-autocomplete="none" inputmode="text" enterkeyhint="done" autocapitalize="none" autocorrect="off" spellcheck="false" data-visible="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other"></div><span id="forceLockMask" class="force-lock-mask" aria-hidden="true"></span><button id="forceLockToggle" class="force-lock-toggle" type="button" aria-label="Mostrar senha" aria-controls="forceLockCode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg></button>
      </div>
     </div>
    </div>
@@ -3053,6 +3077,11 @@ function forceLockSetValue(element,value){
  if(!element)return;
  if(typeof element.value==='string')element.value=String(value==null?'':value);
  else element.textContent=String(value==null?'':value);
+ updateForceLockMask();
+}
+function updateForceLockMask(){
+ var mask=$('#forceLockMask'),text=forceLockGetValue(forceLockCode);
+ if(mask)mask.textContent=Array.from(text).map(function(){return '•'}).join('');
 }
 function unlockWithForce(raw){
  var lock=$('#forceLock'),input=$('#forceLockCode'),screen=$('#screen');
@@ -3121,6 +3150,7 @@ var forceLockToggle=$('#forceLockToggle');
 function setForceLockVisibility(visible){
  if(!forceLockCode||!forceLockToggle)return;
  forceLockCode.setAttribute('data-visible',visible?'true':'false');
+ updateForceLockMask();
  forceLockToggle.setAttribute('aria-pressed',visible?'true':'false');
  forceLockToggle.setAttribute('aria-label',visible?'Ocultar senha':'Mostrar senha');
  forceLockToggle.innerHTML=visible
@@ -3192,6 +3222,10 @@ if(window.visualViewport){
 }
 window.addEventListener('resize',scheduleForceLockKeyboardPosition);
 if(forceLockCode){
+ forceLockCode.addEventListener('input',updateForceLockMask);
+ forceLockCode.addEventListener('beforeinput',function(e){
+  if(e.inputType==='insertParagraph'||e.inputType==='insertLineBreak')e.preventDefault();
+ });
  forceLockCode.addEventListener('focus',function(){
   var lock=$('#forceLock');
   if(lock){
@@ -3224,6 +3258,7 @@ if(forceLockCode)forceLockCode.addEventListener('keydown',function(e){
   unlockWithForce(forceLockGetValue(this));
  }
 });
+updateForceLockMask();
 var forceLockEmergency=$('#forceLockEmergency');
 if(forceLockEmergency)forceLockEmergency.addEventListener('click',function(){
  showToast('Recurso de emergência não configurado nesta demonstração');
